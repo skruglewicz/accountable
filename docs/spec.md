@@ -221,7 +221,12 @@ JSON under `/api`.
 
 ### Look and feel
 
-The mockups settle the layout. They follow these rules, from the `brand` skill.
+The layout is settled by `docs/mockups/chosen.html`, with screenshots beside it. It combines two of the three mockups:
+
+- **Menu and pipeline from mockup 3:** the menu runs across the top, with "Add deal" at its right. Each board column has a solid header in its stage color, and each card has a probability bar.
+- **Dashboard from mockup 2:** it opens with one sentence in Instrument Serif about the follow-ups that are overdue and due today. Follow-ups and recent activity are on the left, with the headline figures and charts on the right.
+
+The other pages use the same menu, panels and type. Mockup code is for looking at only; the app is built with the libraries above. All pages follow these rules, from the `brand` skill.
 
 - **Fonts:** Instrument Sans for headings and body. JetBrains Mono for money, percentages, dates and counts. Instrument Serif for at most one accent line per page.
 - **Surfaces:** page `#F0F4F5` with white, rounded panels. No outlines, no border on one edge of a panel, no line across the top of the page. Gradients at most as a faint fill under the line chart.

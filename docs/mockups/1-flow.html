@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup 1, Flow: Accountable</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&amp;family=Instrument+Serif&amp;family=JetBrains+Mono:wght@400..700&amp;display=swap">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="shared.css">
+<style>
+.app { display: grid; grid-template-columns: 208px 1fr; min-height: 100vh; }
+aside { background: #fff; padding: 26px 14px; position: sticky; top: 0; height: 100vh; }
+.brand { font-size: 20px; font-weight: 700; letter-spacing: -.02em; padding: 0 12px 26px; }
+nav { display: grid; gap: 4px; }
+nav a { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; font-weight: 500; }
+nav a:hover { background: var(--page); text-decoration: none; }
+nav a[aria-current] { background: #d5f7ed; font-weight: 600; }
+main { padding: 26px 28px 36px; min-width: 0; }
+.top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 18px; }
+.hero { grid-column: span 12; padding: 26px 28px 30px; }
+.figures { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 24px; margin-bottom: 30px; }
+.figures dd.num { font-size: 27px; font-weight: 600; line-height: 1.3; margin: 0; }
+.figures dd { margin: 0; font-size: 13px; }
+.stages { display: grid; grid-template-columns: repeat(5, 1fr); margin: 10px 0 12px; }
+.stages b { font-size: 18px; font-weight: 600; }
+.stages .muted { font-size: 13px; }
+.row { margin: 0 0 16px; }
+.row div { display: flex; justify-content: space-between; }
+.fill { display: flex; flex-direction: column; }
+.fill #byStage { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+.track { position: relative; height: 44px; margin-top: 6px; }
+.track i { position: absolute; inset: 0 auto 0 0; border-radius: 0 4px 4px 0; }
+/* Board */
+[data-view=pipeline] { height: 100vh; display: flex; flex-direction: column; padding-bottom: 0; }
+.sums { display: flex; gap: 28px; align-items: baseline; }
+.sums b { font-size: 18px; }
+.board { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(6, minmax(180px, 1fr)); gap: 10px; overflow-x: auto; }
+.col { border-radius: 16px 16px 0 0; padding: 14px 10px 0; display: flex; flex-direction: column; min-height: 0; }
+.col header { padding: 0 6px 12px; }
+.col h2 { display: flex; align-items: center; gap: 8px; }
+.col h2 i { width: 12px; height: 12px; border-radius: 50%; }
+.col h2 .num { margin-left: auto; font-size: 13px; font-weight: 500; }
+.col dl { display: grid; grid-template-columns: auto auto; justify-content: space-between; margin-top: 8px; font-size: 13px; }
+.col dd { margin: 0; text-align: right; font-weight: 600; }
+.cards { overflow-y: auto; display: grid; gap: 8px; align-content: start; padding-bottom: 20px; scrollbar-width: none; flex: 1; }
+.card { background: #fff; border-radius: 12px; padding: 12px; cursor: grab; display: block; }
+.card:hover { text-decoration: none; box-shadow: 0 4px 14px rgb(7 59 76 / .14); }
+.card strong { font-weight: 600; line-height: 1.3; display: block; }
+.card .value { display: flex; justify-content: space-between; margin: 8px 0 2px; font-weight: 600; }
+.card .late { margin-top: 8px; }
+.add { display: flex; align-items: center; gap: 6px; padding: 8px 6px 12px; font-weight: 500; }
+</style></head><body>
+<div class="app">
+<aside><div class="brand">Accountable</div><nav aria-label="Main" data-slot="nav"></nav></aside>
+<main data-view="dashboard">
+  <div class="top"><div><h1>Dashboard</h1><span class="num muted">26 Dec 2026</span></div><button class="primary" id="add1"></button></div>
+  <div class="grid">
+    <section class="panel hero"><dl class="figures" id="figures"></dl>
+      <div class="head" style="margin:0"><h2>Sales funnel</h2><span class="muted">Value of all deals that reached each stage</span></div>
+      <div class="stages" id="stages"></div><div id="flow"></div></section>
+    <section class="panel" style="grid-column:span 7"><div class="head"><h2>Revenue won by month</h2><span class="muted">2026, US dollars</span></div><div id="line"></div></section>
+    <section class="panel" style="grid-column:span 5"><div class="head"><h2>Deals won by month</h2><span class="muted">2026</span></div><div id="bars"></div></section>
+    <section class="panel fill" style="grid-column:span 4"><div class="head"><h2>Open pipeline by stage</h2></div><div id="byStage"></div></section>
+    <section class="panel" style="grid-column:span 4"><div class="head"><h2>Follow-ups</h2><button class="quiet">Recently done</button></div><ul class="tasks" data-slot="tasks"></ul></section>
+    <section class="panel" style="grid-column:span 4"><div class="head"><h2>Recent activity</h2></div><ul class="activity" data-slot="log"></ul></section>
+  </div>
+</main>
+<main data-view="pipeline" hidden>
+  <div class="top"><h1>Pipeline</h1><div class="sums" id="sums"></div><button class="primary" id="add2"></button></div>
+  <div class="board" id="board"></div>
+</main></div>
+<script src="shared.js"></script><script>
+const $ = (id) => document.getElementById(id);
+$('add1').innerHTML = $('add2').innerHTML = M.icon('plus') + 'Add deal';
+$('figures').innerHTML = M.figures.map((f) => `<div><dt>${f.label}</dt><dd class="num">${f.value}</dd><dd class="muted">${f.note}</dd></div>`).join('');
+$('stages').innerHTML = M.funnel.map((s) => `<div><div>${s.id}</div><b class="num">${M.money(s.value)}</b><div class="muted num">${M.plural(s.count, 'deal')}</div></div>`).join('');
+const most = Math.max(...M.columns.slice(0, 4).map((c) => c.total));
+$('byStage').innerHTML = M.columns.slice(0, 4).map((c) => `<div class="row" ${M.tipAttr(c.id + ', expected', M.money(c.expected))}><div><span>${c.id}</span><b class="num">${M.money(c.total)}</b></div>
+  <div class="track"><i style="width:${c.total / most * 100}%;background:${c.tint}"></i><i style="width:${c.expected / most * 100}%;background:${c.color}"></i></div>
+  <div class="muted" style="margin-top:5px"><span>Expected</span><span class="num">${M.money(c.expected)}</span></div></div>`).join('') + '<p class="muted">The solid part of each bar is expected revenue.</p>';
+$('sums').innerHTML = `<span>Open deals <b class="num">${M.open.length}</b></span><span>Total value <b class="num">${M.money(M.total(M.open))}</b></span><span>Expected revenue <b class="num">${M.money(M.expected(M.open))}</b></span>`;
+$('board').innerHTML = M.columns.map((c) => `<section class="col" style="background:${c.tint}" aria-label="${c.id}"><header><h2><i style="background:${c.color}"></i>${c.id}<span class="num">${c.list.length}</span></h2>
+  <dl><dt>Total</dt><dd class="num">${M.money(c.total)}</dd><dt>Expected</dt><dd class="num">${M.money(c.expected)}</dd></dl></header>
+  <button class="add">${M.icon('plus', 16)}Add deal</button>
+  <div class="cards" tabindex="0" aria-label="${c.id} deals">${c.list.map((d) => `<a class="card" href="#"><strong>${d.name}</strong><span class="muted">${d.org}</span><div class="value num"><span>${M.money(d.value)}</span><span>${d.prob}%</span></div><span class="num muted">${M.date(d.close)}</span>${d.lateBy ? '<br>' + M.late(d) : ''}</a>`).join('')}</div></section>`).join('');
+M.init(() => {
+  M.line($('line'), { fill: '#06D6A0', h: 230 });
+  M.bars($('bars'), { rest: '#8FA6AE', h: 230 });
+  // Each stage is a flat stretch that narrows smoothly into the next, height in proportion to value.
+  M.svg($('flow'), 190, 'Sales funnel from New to Won', (w) => {
+    const step = w / 5, H = (i) => (M.funnel[i].value / M.funnel[0].value) * 190;
+    return M.funnel.map((s, i) => {
+      const x = i * step, e = x + step - (i < 4 ? 2 : 0), a = H(i) / 2, b = H(Math.min(i + 1, 4)) / 2, f = x + step * .42, m = (f + e) / 2;
+      return `<path fill="${s.color}" d="M${x} ${95 - a}H${f}C${m} ${95 - a} ${m} ${95 - b} ${e} ${95 - b}V${95 + b}C${m} ${95 + b} ${m} ${95 + a} ${f} ${95 + a}H${x}Z" ${M.tipAttr(s.id, M.money(s.value))}/>`;
+    }).join('');
+  });
+});
+</script></body></html>

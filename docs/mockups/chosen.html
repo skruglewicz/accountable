@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chosen design: Accountable</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&amp;family=Instrument+Serif&amp;family=JetBrains+Mono:wght@400..700&amp;display=swap">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="shared.css">
+<style>
+.menubar { display: flex; align-items: center; gap: 34px; padding: 20px 36px 0; }
+.brand { font-size: 21px; font-weight: 700; letter-spacing: -.02em; }
+nav { display: flex; gap: 4px; margin-right: auto; }
+nav a { padding: 9px 15px; border-radius: 99px; font-weight: 500; }
+nav a svg { display: none; }
+nav a:hover { background: #fff; text-decoration: none; }
+nav a[aria-current] { background: var(--midnight); color: #fff; }
+main { padding: 26px 36px 36px; }
+.intro { margin-bottom: 24px; }
+.say { font: 400 44px/1.08 var(--serif); letter-spacing: -.01em; margin-top: 4px; }
+.layout { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 20px; align-items: stretch; }
+.side { display: flex; flex-direction: column; gap: 20px; }
+.side .panel:last-child { flex: 1; }
+.tasks li { padding: 13px 0; }
+.tasks .what { font-size: 15px; }
+.charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; grid-template-rows: auto auto auto 1fr; }
+.wide { grid-column: span 2; }
+.figures { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 18px; }
+.figures dd { margin: 0; font-size: 13px; }
+.figures dd.num { font-size: 23px; font-weight: 600; line-height: 1.4; }
+.seg { display: flex; gap: 2px; height: 34px; margin: 6px 0 14px; }
+.seg i { border-radius: 4px; }
+table { width: 100%; border-collapse: collapse; }
+th { font-weight: 500; text-align: right; color: var(--slate); font-size: 13px; padding-bottom: 4px; }
+td { padding: 6px 0; text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+.fill { display: flex; flex-direction: column; }
+.fun { flex: 1; display: grid; grid-template-columns: 90px 1fr; gap: 10px 12px; align-items: center; }
+.fun .bar { height: 100%; display: flex; align-items: center; gap: 10px; }
+.fun .bar i { height: 100%; min-height: 30px; border-radius: 0 6px 6px 0; flex: none; }
+/* Board: solid stage headers */
+[data-view=pipeline] { height: calc(100vh - 62px); display: flex; flex-direction: column; padding-bottom: 0; }
+.top { display: flex; align-items: baseline; gap: 34px; margin-bottom: 18px; }
+.top h1 { margin-right: auto; }
+.top b { font-size: 22px; margin-left: 8px; }
+.board { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(6, minmax(200px, 1fr)); gap: 14px; overflow-x: auto; }
+.col { min-height: 0; display: flex; flex-direction: column; }
+.col header { border-radius: 18px; padding: 14px 16px 12px; }
+.col h2 { font-size: 19px; font-weight: 700; display: flex; justify-content: space-between; }
+.col header .num { font-size: 24px; font-weight: 700; letter-spacing: -.05em; }
+.col h2 .num { font-size: 19px; }
+.under { display: flex; justify-content: space-between; align-items: center; padding: 10px 4px; font-size: 13px; }
+.under button { width: 30px; height: 30px; border-radius: 50%; background: #fff; display: grid; place-items: center; }
+.under button:hover { background: var(--mist); }
+.cards { flex: 1; overflow-y: auto; scrollbar-width: none; display: grid; align-content: start; gap: 10px; padding-bottom: 20px; }
+.card { display: block; background: #fff; border-radius: 16px; padding: 14px 16px; cursor: grab; }
+.card:hover { text-decoration: none; box-shadow: 0 4px 14px rgb(7 59 76 / .14); }
+.card strong { display: block; font-size: 15px; font-weight: 600; line-height: 1.25; }
+.card .value { font-size: 19px; font-weight: 600; margin: 10px 0 6px; }
+.prob { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.prob span:first-child { flex: 1; height: 6px; border-radius: 3px; overflow: hidden; }
+.prob i { display: block; height: 100%; }
+.card .foot { margin-top: 8px; font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px; }
+</style></head><body>
+<header class="menubar"><div class="brand">Accountable</div><nav aria-label="Main" data-slot="nav"></nav><button class="primary" id="add"></button></header>
+<main data-view="dashboard">
+  <div class="intro"><span class="num muted">26 Dec 2026</span><h1 class="say" id="say"></h1></div>
+  <div class="layout">
+    <div class="side">
+      <section class="panel"><div class="head"><h2>Follow-ups</h2><button class="quiet">Recently done</button></div><ul class="tasks" data-slot="tasks"></ul></section>
+      <section class="panel"><div class="head"><h2>Recent activity</h2></div><ul class="activity" data-slot="log"></ul></section>
+    </div>
+    <div class="charts">
+      <section class="panel wide"><dl class="figures" id="figures"></dl></section>
+      <section class="panel wide"><div class="head"><h2>Revenue won by month</h2><span class="muted">2026, US dollars</span></div><div id="line"></div></section>
+      <section class="panel"><div class="head"><h2>Deals won by month</h2><span class="muted">One block per deal</span></div><div id="bars"></div></section>
+      <section class="panel"><div class="head"><h2>Open pipeline by stage</h2></div><div id="byStage"></div></section>
+      <section class="panel wide fill"><div class="head"><h2>Sales funnel</h2><span class="muted">Value of all deals that reached each stage</span></div><div class="fun" id="funnel"></div></section>
+    </div>
+  </div>
+</main>
+<main data-view="pipeline" hidden><div class="top" id="sums"></div><div class="board" id="board"></div></main>
+<script src="shared.js"></script><script>
+const $ = (id) => document.getElementById(id);
+$('add').innerHTML = M.icon('plus') + 'Add deal';
+const over = M.followUps.filter((f) => f.in < 0).length, today = M.followUps.filter((f) => f.in === 0).length;
+const words = ['No', 'One', 'Two', 'Three', 'Four'];
+$('say').textContent = `${words[over]} follow-ups are overdue and ${words[today].toLowerCase()} is due today.`;
+$('figures').innerHTML = M.figures.map((f) => `<div><dt>${f.label}</dt><dd class="num">${f.value}</dd><dd class="muted">${f.note}</dd></div>`).join('');
+const four = M.columns.slice(0, 4), all = M.total(M.open);
+const seg = (k) => `<div class="seg">${four.map((c) => `<i style="width:${c[k] / all * 100}%;background:${c.color}" ${M.tipAttr(c.id, M.money(c[k]))}></i>`).join('')}</div>`;
+$('byStage').innerHTML = `<div class="muted">Total value</div>${seg('total')}<div class="muted">Expected revenue, same scale</div>${seg('expected')}
+  <table><tr><th>Stage</th><th>Total</th><th>Expected</th></tr>${four.map((c) => `<tr><td><span class="key"><i style="background:${c.color}"></i>${c.id}</span></td><td class="num">${M.money(c.total)}</td><td class="num">${M.money(c.expected)}</td></tr>`).join('')}</table>`;
+$('funnel').innerHTML = M.funnel.map((s) => `<span>${s.id}</span><div class="bar" ${M.tipAttr(s.id, M.plural(s.count, 'deal'))}><i style="width:${s.value / M.funnel[0].value * 72}%;background:${s.color}"></i><b class="num">${M.money(s.value)}</b><span class="muted num">${M.plural(s.count, 'deal')}</span></div>`).join('');
+$('sums').innerHTML = `<h1>Pipeline</h1><span>Open deals<b class="num">${M.open.length}</b></span><span>Total value<b class="num">${M.money(M.total(M.open))}</b></span><span>Expected revenue<b class="num">${M.money(M.expected(M.open))}</b></span>`;
+$('board').innerHTML = M.columns.map((c, i) => `<section class="col" aria-label="${c.id}"><header style="background:${c.color};color:${i > 2 ? '#fff' : 'var(--midnight)'}"><h2>${c.id}<span class="num">${c.list.length}</span></h2><div class="num">${M.money(c.total)}</div></header>
+  <div class="under"><span><span class="num">${M.money(c.expected)}</span> expected</span><button aria-label="Add deal to ${c.id}">${M.icon('plus', 16)}</button></div>
+  <div class="cards" tabindex="0" aria-label="${c.id} deals">${c.list.map((d) => `<a class="card" href="#"><strong>${d.name}</strong><span class="muted">${d.org}</span><div class="value num">${M.money(d.value)}</div><div class="prob"><span style="background:${c.tint}"><i style="width:${d.prob}%;background:${c.color}"></i></span><span class="num">${d.prob}%</span></div><div class="foot"><span class="num muted">${M.date(d.close)}</span>${M.late(d)}</div></a>`).join('')}</div></section>`).join('');
+M.init(() => {
+  M.line($('line'), { color: '#06D6A0', width: 4, every: true, h: 270 });
+  M.bars($('bars'), { units: true, h: 290, size: 28 });
+});
+</script></body></html>
