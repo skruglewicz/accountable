@@ -154,13 +154,20 @@ Example: "Delete Priya Shah? 2 deals will stay, with no main contact. 4 activiti
 package.json          npm scripts and the workspace
 pyproject.toml, uv.lock
 scripts/              setup check run before dev, using only Node itself
-backend/app/          main, db (tables), schemas, rules (stage rules), dashboard, seed
-backend/app/routes/   organizations, contacts, deals, activities
+backend/app/          main, config (database file, ports, today's date), db (tables), schemas,
+                      rules (stage rules), timeline, dashboard (figures), seed (reset),
+                      sample_data (the records)
+backend/app/routes/   organizations, contacts, deals, activities, dashboard
 backend/data/         accountable.db (ignored by git)
-backend/tests/
+backend/tests/        also holds the test-only set of 1,000 of each kind of record
 frontend/src/         pages, components, api, lib (formatting, stages)
+frontend/src/components/   ui (shadcn/ui), board, dashboard, records
 e2e/
 ```
+
+- The backend runs as an app, not an installable package: uv manages its libraries, and the server and pytest are told that the code is in `backend/`.
+- Each test tool looks only in its own folders, because the repo also holds `course/` and `community_contributions/`.
+- The frontend keeps its own copy of the usual stage probabilities, so the form can fill them in. A browser test checks that they match the backend's.
 
 The browser talks to Vite on port 5173, which passes `/api` to FastAPI on port 8000. Both listen only on this computer (`127.0.0.1`), and the backend rejects requests addressed to any other host name, because there's no sign-in to protect the data.
 
