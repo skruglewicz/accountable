@@ -1,0 +1,24 @@
+import tailwindcss from '@tailwindcss/vite'
+import react from '@vitejs/plugin-react'
+import { fileURLToPath } from 'node:url'
+import { defineConfig } from 'vitest/config'
+
+const { ACCOUNTABLE_API_PORT: apiPort = '8000', ACCOUNTABLE_WEB_PORT: webPort = '5173' } = process.env
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+  server: {
+    host: '127.0.0.1',
+    port: Number(webPort),
+    strictPort: true,
+    proxy: { '/api': `http://127.0.0.1:${apiPort}` },
+  },
+  test: {
+    // The setup check in scripts/ is tested here too. Other folders in the repo are not ours to run.
+    dir: fileURLToPath(new URL('..', import.meta.url)),
+    include: ['frontend/src/**/*.test.{ts,tsx}', 'scripts/**/*.test.mjs'],
+    environment: 'jsdom',
+    setupFiles: ['./src/test-setup.ts'],
+  },
+})

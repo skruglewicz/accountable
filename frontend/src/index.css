@@ -1,0 +1,56 @@
+@import '@fontsource-variable/instrument-sans';
+@import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource/instrument-serif/400.css';
+@import 'tailwindcss';
+
+@theme {
+  /* Only the brand's colors exist: Tailwind's own are cleared. */
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-page: #f0f4f5;
+  --color-mist: #cdd8db;
+  --color-midnight: #073b4c;
+  --color-slate: #4a6b78;
+  --color-sea: #06d6a0;
+  --color-sea-hover: #05c493;
+  --color-marigold: #ffc145;
+  --color-coral: #f78c6b;
+  --color-cerulean: #118ab2;
+  --color-raspberry: #ef476f;
+
+  /* Darker shades, for small text on white or the page. */
+  --color-sea-ink: #04795b;
+  --color-marigold-ink: #8a5a00;
+  --color-coral-ink: #a8452a;
+  --color-cerulean-ink: #0c6a8a;
+  --color-raspberry-ink: #c81e4a;
+
+  --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+}
+
+@layer base {
+  body {
+    @apply bg-page font-sans text-sm text-midnight;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-cerulean);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

@@ -39,14 +39,14 @@ Then stop, so the work can be looked at and committed as "Build: phase 1", "Buil
 
 **Goal:** a fresh clone starts with one command and shows the empty shell of the app. Covers R45, R46, R48 and the menu in R1.
 
-- [ ] Root `package.json` with the npm workspace and the `dev`, `test` and `seed` scripts; `pyproject.toml` and `uv.lock`, with the backend run as an app, not an installable package
-- [ ] A setup check that runs before `npm run dev`, using only Node itself: installs what's missing, and says plainly if Node.js is too old, uv is missing or a port is taken. It can't report a missing Node.js, because it needs Node.js to run.
-- [ ] The backend, listening only on `127.0.0.1` and refusing other host names, with a setting for the database file, the ports and the date treated as today
-- [ ] All five tables with their limits and links, including `PRAGMA foreign_keys=ON` on each connection
-- [ ] A new database is created and filled at startup, and an existing one is left alone. A handful of placeholder records is enough until phase 2.
-- [ ] The frontend with the brand's colors, darker text shades and stored fonts, the top menu, and an empty page at each section's address
-- [ ] Shared parts: money and date formatting, loading, error and empty states, and messages
-- [ ] pytest, Vitest and Playwright running from `npm test`, on temporary databases and their own ports, each looking only in its own folders. The two unit suites run side by side, then the browser tests.
+- [x] Root `package.json` with the npm workspace and the `dev`, `test` and `seed` scripts; `pyproject.toml` and `uv.lock`, with the backend run as an app, not an installable package
+- [x] A setup check that runs before `npm run dev`, using only Node itself: installs what's missing, and says plainly if Node.js is too old, uv is missing or a port is taken. It can't report a missing Node.js, because it needs Node.js to run.
+- [x] The backend, listening only on `127.0.0.1` and refusing other host names, with a setting for the database file, the ports and the date treated as today
+- [x] All five tables with their limits and links, including `PRAGMA foreign_keys=ON` on each connection
+- [x] A new database is created and filled at startup, and an existing one is left alone. A handful of placeholder records is enough until phase 2.
+- [x] The frontend with the brand's colors, darker text shades and stored fonts, the top menu, and an empty page at each section's address
+- [x] Shared parts: money and date formatting, loading, error and empty states, and messages
+- [x] pytest, Vitest and Playwright running from `npm test`, on temporary databases and their own ports, each looking only in its own folders. The two unit suites run side by side, then the browser tests.
 
 **Check:** clone into a new folder and run `npm run dev`. Every menu item opens, the fonts load with the network off, and changes to the database survive a restart.
 

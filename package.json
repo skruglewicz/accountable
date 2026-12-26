@@ -1,0 +1,28 @@
+{
+  "name": "accountable",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "predev": "node scripts/setup.mjs --ports",
+    "dev": "concurrently --kill-others --names api,web \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "uv run --frozen --directory backend python -m app.main",
+    "dev:web": "npm run dev --workspace frontend",
+    "pretest": "node scripts/setup.mjs",
+    "test": "npm run test:unit && npm run test:e2e",
+    "test:unit": "concurrently --group --names api,web \"npm:test:api\" \"npm:test:web\"",
+    "test:api": "uv run --frozen pytest",
+    "test:web": "npm test --workspace frontend",
+    "test:e2e": "playwright test",
+    "seed": "uv run --frozen --directory backend python -m app.seed"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "concurrently": "^10.1.0"
+  }
+}
