@@ -3,7 +3,7 @@
 import os
 from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 # There's no sign-in, so the app must only ever be reachable from this computer.
@@ -20,8 +20,13 @@ class Settings:
     fixed_today: date | None = None
     """Set by tests, so they don't depend on the day they run."""
 
+    def now(self) -> datetime:
+        """The time on this computer, in its own time zone, on the day treated as today."""
+        now = datetime.now()
+        return datetime.combine(self.fixed_today or now.date(), now.time()).astimezone()
+
     def today(self) -> date:
-        return self.fixed_today or date.today()
+        return self.now().date()
 
 
 def load_settings(env: Mapping[str, str] = os.environ) -> Settings:

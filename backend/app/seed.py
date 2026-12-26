@@ -2,15 +2,14 @@
 
 from datetime import date
 
-from sqlalchemy import Connection, Engine, delete, insert, inspect
+from sqlalchemy import Connection, Engine, Table, delete, insert, inspect
 
 from app import sample_data
 from app.config import load_settings
-from app.db import metadata, open_database
+from app.db import claim_writing, metadata, open_database
 
 
-def fill(conn: Connection, today: date) -> None:
-    rows = sample_data.rows(today)
+def fill(conn: Connection, rows: dict[Table, list[dict]]) -> None:
     for table in metadata.sorted_tables:
         conn.execute(insert(table), rows[table])
 
@@ -20,16 +19,17 @@ def fill_if_new(engine: Engine, today: date) -> None:
     with engine.begin() as conn:
         if not inspect(conn).get_table_names():
             metadata.create_all(conn)
-            fill(conn, today)
+            fill(conn, sample_data.rows(today))
 
 
 def reset(engine: Engine, today: date) -> None:
     """Replaces every record. The file stays in place, because Windows won't delete one that's in use."""
+    fill_if_new(engine, today)
     with engine.begin() as conn:
-        metadata.create_all(conn)
+        claim_writing(conn)
         for table in reversed(metadata.sorted_tables):
             conn.execute(delete(table))
-        fill(conn, today)
+        fill(conn, sample_data.rows(today))
 
 
 if __name__ == "__main__":

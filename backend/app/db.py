@@ -6,6 +6,7 @@ from pathlib import Path
 from sqlalchemy import (
     CheckConstraint,
     Column,
+    Connection,
     Date,
     DateTime,
     Engine,
@@ -19,8 +20,10 @@ from sqlalchemy import (
     column,
     create_engine,
     event,
+    false,
     func,
     or_,
+    update,
 )
 
 OPEN_STAGES = ("New", "Qualified", "Proposal", "Negotiation")
@@ -168,6 +171,15 @@ stage_changes = Table(
     CheckConstraint(column("from_stage") != column("to_stage"), name="stage_changed"),
     **KEEP_IDS_UNIQUE,
 )
+
+
+def claim_writing(conn: Connection) -> None:
+    """Waits for this transaction's turn to write, before it reads anything.
+
+    SQLite refuses a transaction that reads, then writes after another has started writing. Two quick drags would do
+    that. Writing first, even to no rows, makes the second one wait instead.
+    """
+    conn.execute(update(organizations).where(false()).values(name=""))
 
 
 def open_database(file: Path) -> Engine:

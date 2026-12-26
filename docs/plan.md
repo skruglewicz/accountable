@@ -54,15 +54,15 @@ Then stop, so the work can be looked at and committed as "Build: phase 1", "Buil
 
 **Goal:** everything the app knows and decides, working and tested before any screen depends on it. Covers R6 to R11, R20 to R26, R37 (what counts as overdue), R41 to R44 and R47.
 
-- [ ] Read, add, change and delete for organizations, contacts and deals, with a message for each invalid field
-- [ ] The stage rules in one place, used by adding, editing and moving a deal: probability, timeline entry, close date, reopening, main contact becomes a customer, and furthest stage
-- [ ] `POST /deals/{id}/move`, with card order saved in the same transaction as the stage change
-- [ ] Activities and follow-ups, and the timelines for contacts and deals
-- [ ] Counts for the delete messages, and deletions that match the table in the spec
-- [ ] Late deals and overdue follow-ups, tested the day before, on and after the date
-- [ ] The full sample data, with stage histories that agree with each deal
-- [ ] `npm run seed`, which also works while the app is running
-- [ ] A test-only data set with 1,000 of each kind of record, in `backend/tests/`
+- [x] Read, add, change and delete for organizations, contacts and deals, with a message for each invalid field
+- [x] The stage rules in one place, used by adding, editing and moving a deal: probability, timeline entry, close date, reopening, main contact becomes a customer, and furthest stage
+- [x] `POST /deals/{id}/move`, with card order saved in the same transaction as the stage change
+- [x] Activities and follow-ups, and the timelines for contacts and deals
+- [x] Counts for the delete messages, and deletions that match the table in the spec
+- [x] Late deals and overdue follow-ups, tested the day before, on and after the date
+- [x] The full sample data, with stage histories that agree with each deal
+- [x] `npm run seed`, which also works while the app is running
+- [x] A test-only data set with 1,000 of each kind of record, in `backend/tests/`
 
 **Check:** each stage rule is tested through every route that can trigger it. A move that fails halfway leaves nothing changed. The sample data passes tests for R42 to R44.
 
