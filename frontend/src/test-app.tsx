@@ -1,0 +1,32 @@
+import { QueryClientProvider } from '@tanstack/react-query'
+import { render } from '@testing-library/react'
+import { createMemoryRouter } from 'react-router'
+import { RouterProvider } from 'react-router/dom'
+import { vi } from 'vitest'
+import { createClient } from './api/client'
+import { routes } from './routes'
+
+type Reply = { status?: number; body: unknown } | (() => Promise<never>)
+
+/** Stands in for the backend. `replies` is by request, such as "GET /deals"; anything else gets an empty list. */
+export function fakeBackend(replies: Record<string, Reply> = {}) {
+  const sent: { request: string; body: unknown }[] = []
+  vi.stubGlobal('fetch', async (address: string, { method = 'GET', body }: RequestInit = {}) => {
+    const request = `${method} ${address.replace('/api', '')}`
+    sent.push({ request, body: body ? JSON.parse(body as string) : undefined })
+    const reply = replies[request] ?? { body: [] }
+    if (typeof reply === 'function') return reply()
+    return new Response(JSON.stringify(reply.body), { status: reply.status ?? 200 })
+  })
+  return { sent, replies }
+}
+
+export function open(address: string, router = createMemoryRouter(routes, { initialEntries: [address] })) {
+  const client = createClient()
+  client.setDefaultOptions({ queries: { ...client.getDefaultOptions().queries, retryDelay: 0 } })
+  return render(
+    <QueryClientProvider client={client}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  )
+}

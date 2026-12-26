@@ -1,14 +1,12 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import { act } from 'react'
 import { createMemoryRouter } from 'react-router'
-import { RouterProvider } from 'react-router/dom'
 import { toast } from 'sonner'
-import { expect, test, vi } from 'vitest'
+import { beforeEach, expect, test, vi } from 'vitest'
 import { routes } from './routes'
+import { fakeBackend, open } from './test-app'
 
-function open(address: string) {
-  return render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: [address] })} />)
-}
+beforeEach(() => void fakeBackend())
 
 test.each([
   ['/', 'Dashboard'],
@@ -40,7 +38,7 @@ test('a page that breaks shows a plain message, and keeps the menu', () => {
     [{ ...layout, children: [{ ...layout.children![0], children: [{ path: '/broken', Component: Broken }] }] }] as typeof routes,
     { initialEntries: ['/broken'] },
   )
-  render(<RouterProvider router={router} />)
+  open('/broken', router)
   expect(screen.getByRole('alert').textContent).toContain("This page couldn't be shown.")
   expect(screen.getByRole('navigation', { name: 'Main' })).toBeTruthy()
 })

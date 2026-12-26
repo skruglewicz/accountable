@@ -36,3 +36,7 @@ test('button text is readable', () => {
   expect(contrast(color('midnight'), color('sea-hover'))).toBeGreaterThanOrEqual(4.5)
   expect(contrast(color('white'), color('raspberry-ink'))).toBeGreaterThanOrEqual(4.5)
 })
+
+test('the late badge is readable', () => {
+  expect(contrast(color('raspberry-ink'), color('raspberry-tint'))).toBeGreaterThanOrEqual(4.5)
+})

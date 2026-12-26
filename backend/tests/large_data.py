@@ -1,10 +1,15 @@
-"""For testing speed only: 1,000 of each kind of record, in every stage and status."""
+"""For testing speed only: 1,000 of each kind of record, in every stage and status.
 
+Run as a file, it fills the database named in ACCOUNTABLE_DB, which must be a test's own.
+"""
+
+import os
 from datetime import date, datetime, time, timedelta
 
 from sqlalchemy import Engine, Table, delete
 
-from app.db import OPEN_STAGES, STAGES, STATUSES, activities, contacts, deals, metadata, organizations, stage_changes
+from app.config import load_settings
+from app.db import OPEN_STAGES, STAGES, STATUSES, activities, contacts, deals, metadata, open_database, organizations, stage_changes
 from app.rules import USUAL_PROBABILITY
 from app.seed import fill
 
@@ -62,3 +67,10 @@ def load(engine: Engine, today: date) -> None:
         for table in reversed(metadata.sorted_tables):
             conn.execute(delete(table))
         fill(conn, rows(today))
+
+
+if __name__ == "__main__":
+    if not os.environ.get("ACCOUNTABLE_DB"):
+        raise SystemExit("Set ACCOUNTABLE_DB to a test's own database first. This replaces everything in it.")
+    settings = load_settings()
+    load(open_database(settings.database), settings.today())

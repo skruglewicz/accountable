@@ -2,6 +2,7 @@ import type { RouteObject } from 'react-router'
 import { Layout } from './components/layout'
 import { Broken } from './pages/broken'
 import { NotFound } from './pages/not-found'
+import { Pipeline } from './pages/pipeline'
 import { Section } from './pages/section'
 
 export const routes: RouteObject[] = [
@@ -15,7 +16,7 @@ export const routes: RouteObject[] = [
           { path: '/organizations', element: <Section title="Organizations" /> },
           { path: '/contacts', element: <Section title="Contacts" /> },
           { path: '/deals', element: <Section title="Deals" /> },
-          { path: '/pipeline', element: <Section title="Pipeline" /> },
+          { path: '/pipeline', Component: Pipeline },
           { path: '*', Component: NotFound },
         ],
       },

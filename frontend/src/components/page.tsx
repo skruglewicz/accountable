@@ -1,11 +1,14 @@
 import type { ReactNode } from 'react'
 
-/** A page's name, as its heading and in the browser tab, above its content. */
-export function Page({ title, children }: { title: string; children: ReactNode }) {
+/** A page's name, as its heading and in the browser tab, above its content. `beside` goes at the right of the name. */
+export function Page({ title, beside, children }: { title: string; beside?: ReactNode; children: ReactNode }) {
   return (
     <>
       <title>{`${title} · Accountable`}</title>
-      <h1 className="mb-5 text-[26px] leading-tight font-semibold tracking-tight">{title}</h1>
+      <div className="mb-5 flex items-baseline justify-between gap-8">
+        <h1 className="text-[26px] leading-tight font-semibold tracking-tight">{title}</h1>
+        {beside}
+      </div>
       {children}
     </>
   )

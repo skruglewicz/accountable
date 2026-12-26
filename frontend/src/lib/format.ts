@@ -32,3 +32,9 @@ export function formatMoment(moment: string) {
 export function lateBy(days: number) {
   return `Late by ${days} ${days === 1 ? 'day' : 'days'}`
 }
+
+/** Today on this computer, as a plain date such as 2026-12-25. */
+export function today() {
+  const now = new Date()
+  return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part) => String(part).padStart(2, '0')).join('-')
+}

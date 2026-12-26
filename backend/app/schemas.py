@@ -53,11 +53,15 @@ def blank_is_empty(text):
     return None if isinstance(text, str) and not text.strip() else text
 
 
-def text_only(value):
-    """Otherwise a number would be read as a count of days or seconds since 1970."""
-    if not isinstance(value, str):
-        raise ValueError("Not text")
-    return value
+def written_out(shape: str):
+    """Otherwise a number, even one in quotes, would be read as a count of seconds since 1970."""
+
+    def check(value):
+        if value is not None and not (isinstance(value, str) and re.fullmatch(shape, value)):
+            raise ValueError("Not written out")
+        return value
+
+    return BeforeValidator(check)
 
 
 def web_address(text: str) -> str:
@@ -74,8 +78,8 @@ Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 OptionalText = Annotated[Text | None, BeforeValidator(blank_is_empty)]
 Email = Annotated[Text, StringConstraints(pattern=rf"^[^\s@]+@{DOMAIN}$")]
 Website = Annotated[Text, AfterValidator(web_address)]
-Day = Annotated[date, BeforeValidator(text_only)]
-Moment = Annotated[AwareDatetime, BeforeValidator(text_only)]
+Day = Annotated[date, written_out(r"[1-9]\d{3}-\d\d-\d\d")]
+Moment = Annotated[AwareDatetime, written_out(r"[1-9]\d{3}-\d\d-\d\dT.+")]
 Id = Annotated[int, Field(strict=True, ge=1, le=LARGEST_ID)]
 Dollars = Annotated[int, Field(strict=True, ge=0, le=MOST_DOLLARS)]
 Percent = Annotated[int, Field(strict=True, ge=0, le=100)]
@@ -129,9 +133,7 @@ class NewDeal(DealChanges):
     name: Text
     stage: Literal[STAGES] = "New"
     value: Dollars
-    close_date: Annotated[date | None, BeforeValidator(lambda value: value and text_only(value))] = Field(
-        None, validate_default=True
-    )
+    close_date: Day | None = Field(None, validate_default=True)
 
     @field_validator("close_date")
     @classmethod

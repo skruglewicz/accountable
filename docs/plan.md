@@ -70,12 +70,12 @@ Then stop, so the work can be looked at and committed as "Build: phase 1", "Buil
 
 **Goal:** the riskiest screen, built early. Covers R5 for the board, R26 to R31 and the board part of R49.
 
-- [ ] **First, a bare board with 1,000 cards**, drawing only the cards in view, with dragging measured in the browser. If it stutters, stop and decide what to do before going further.
-- [ ] The board as in the chosen mockup: solid stage headers, cards with a probability bar, "Late" badges, and totals for each column and the board
-- [ ] Dragging to any place in any column, by mouse and by keyboard, including to cards not yet in view
-- [ ] Totals that change as the card lands, and a card that goes back with a message if the save fails
-- [ ] The question that asks for a new expected close date when a deal is reopened
-- [ ] The shared deal form, opened from the menu's "Add deal" and from each column at that stage
+- [x] **First, a bare board with 1,000 cards**, drawing only the cards in view, with dragging measured in the browser. If it stutters, stop and decide what to do before going further.
+- [x] The board as in the chosen mockup: solid stage headers, cards with a probability bar, "Late" badges, and totals for each column and the board
+- [x] Dragging to any place in any column, by mouse and by keyboard, including to cards not yet in view
+- [x] Totals that change as the card lands, and a card that goes back with a message if the save fails
+- [x] The question that asks for a new expected close date when a deal is reopened
+- [x] The shared deal form, opened from the menu's "Add deal" and from each column at that stage
 
 **Check:** browser tests for moving up, down, across, to Won, to Lost and back to open, each followed by a refresh. The bare board's measurements are written in `docs/STATUS.md`.
 

@@ -90,7 +90,8 @@ def _apply(deal: dict, changes: dict, today: date) -> dict:
     else:
         if stage != was and not changes.get("close_date"):
             after["close_date"] = today
-        if after["close_date"] > today:
+        # A date that isn't changing is left alone: travelling west can put today before the day a deal closed.
+        if after["close_date"] > today and (stage != was or "close_date" in changes):
             problems["close_date"] = f"A {stage.lower()} deal can't close in the future"
         if after["probability"] != USUAL_PROBABILITY[stage]:
             problems["probability"] = f"A {stage.lower()} deal's probability is always {USUAL_PROBABILITY[stage]}%"

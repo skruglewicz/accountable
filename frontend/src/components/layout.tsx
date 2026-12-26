@@ -1,4 +1,9 @@
-import { NavLink, Outlet } from 'react-router'
+import { Plus } from 'lucide-react'
+import { useCallback, useState } from 'react'
+import { NavLink, Outlet, useOutletContext } from 'react-router'
+import type { Stage } from '@/lib/stages'
+import { DealForm } from './records/deal-form'
+import { Button } from './ui/button'
 import { Toaster } from './ui/toaster'
 
 const sections = [
@@ -9,9 +14,19 @@ const sections = [
   { to: '/pipeline', name: 'Pipeline' },
 ]
 
+type LayoutContext = { addDeal: (stage: Stage) => void }
+
+/** Opens the "Add deal" form from any page, at a stage. */
+export function useAddDealForm() {
+  return useOutletContext<LayoutContext>().addDeal
+}
+
 export function Layout() {
+  const [adding, setAdding] = useState<Stage | null>(null)
+  const addDeal = useCallback((stage: Stage) => setAdding(stage), [])
   return (
-    <>
+    // A page marked data-fill, such as the board, takes the window's height and scrolls inside itself.
+    <div className="flex min-h-dvh flex-col has-data-fill:h-[max(100dvh,560px)]">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-9 focus:z-10 focus:rounded-full focus:bg-white focus:px-4 focus:py-2"
@@ -31,11 +46,16 @@ export function Layout() {
             </NavLink>
           ))}
         </nav>
+        <Button variant="primary" className="ml-auto" onClick={() => addDeal('New')}>
+          <Plus aria-hidden />
+          Add deal
+        </Button>
       </header>
-      <main id="main" tabIndex={-1} className="px-9 pt-7 pb-9 outline-none">
-        <Outlet />
+      <main id="main" tabIndex={-1} className="flex min-h-0 flex-1 flex-col px-9 pt-7 pb-9 outline-none has-data-fill:pb-0">
+        <Outlet context={{ addDeal } satisfies LayoutContext} />
       </main>
+      {adding && <DealForm stage={adding} onClose={() => setAdding(null)} />}
       <Toaster />
-    </>
+    </div>
   )
 }

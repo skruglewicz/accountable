@@ -61,6 +61,8 @@ def test_an_activity_belongs_to_one_contact_or_one_deal(api, people):
         ("type", "fax", "Choose note, call or email"),
         ("description", "  ", "Enter a description"),
         ("occurred_at", "yesterday", "Enter when it happened"),
+        ("occurred_at", "2027", "Enter when it happened"),
+        ("occurred_at", "0001-01-01T00:00:00+14:00", "Enter when it happened"),
         ("occurred_at", None, "Enter when it happened"),
         ("occurred_at", "2026-12-20T09:30:00", "Enter when it happened"),
         ("follow_up_date", "soon", "Choose a date"),

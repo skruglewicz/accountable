@@ -1,5 +1,7 @@
 """Adding, reading, changing and deleting organizations, contacts and deals, and what counts as valid."""
 
+from datetime import date
+
 import pytest
 
 DEAL = {"name": "Deal", "value": 5000, "close_date": "2027-01-31"}
@@ -165,6 +167,9 @@ def test_an_open_deal_may_have_any_probability(api, probability):
         ("deals", "stage", "Maybe", "Choose a stage"),
         ("deals", "close_date", "31/01/2027", "Choose a date"),
         ("deals", "close_date", 20000, "Choose a date"),
+        ("deals", "close_date", 0, "Choose a date"),
+        ("deals", "close_date", "86400", "Choose a date"),
+        ("deals", "close_date", "2027-01-31T00:00:00", "Choose a date"),
         ("contacts", "organization_id", 99, "That organization no longer exists. Choose another"),
         ("deals", "organization_id", 99, "That organization no longer exists. Choose another"),
         ("deals", "contact_id", 99, "That contact no longer exists. Choose another"),
@@ -229,3 +234,14 @@ def test_a_refused_change_changes_nothing(api):
     before = api.everything()
     refused(api, "PATCH", "/deals/1", name="New name", contact_id=99)
     assert api.everything() == before
+
+
+@pytest.mark.parametrize("stage", ["Won", "Lost"])
+def test_a_closed_deal_can_be_edited_and_moved_when_the_computers_date_goes_back(api, stage):
+    """Travelling west can put today before the day a deal closed."""
+    deal = api.deal(stage=stage, close_date="2026-12-26")
+    path = f"/deals/{deal['id']}"
+    api.set_today(date(2026, 12, 25))
+    assert api.patch(path, name="Renamed")["close_date"] == "2026-12-26"
+    assert api.post(f"{path}/move", 200, stage=stage)["close_date"] == "2026-12-26"
+    assert refused(api, "PATCH", path, close_date="2026-12-26").keys() == {"close_date"}

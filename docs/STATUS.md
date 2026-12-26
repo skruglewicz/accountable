@@ -1,4 +1,4 @@
-Phases 1 and 2 of `docs/plan.md` are done: the app starts with one command, and the backend has all its records, rules and sample data. The pages are still empty. Next: phase 3, the pipeline board.
+Phases 1 to 3 of `docs/plan.md` are done: the app starts with one command, the backend has all its records, rules and sample data, and the pipeline board works. The other four pages are still empty. Next: phase 4, tables and forms.
 
 ## Running it
 
@@ -12,7 +12,10 @@ Install [Node.js](https://nodejs.org) 24 or later and [uv](https://docs.astral.s
 
 - The setup check installs what's missing, and says so if Node.js is too old, uv is missing or a port is taken.
 - The database has its five tables, with their limits and links. It's created and filled on the first start and left alone after that.
-- The menu opens all five sections. Each page is empty for now.
+- The menu opens all five sections. Each page but Pipeline is empty for now.
+- **Pipeline:** cards can be dragged to any place in any column, and the totals change as they land. If a save fails, the card goes back with a message. Reopening a won or lost deal asks for a new close date.
+- **By keyboard:** Tab to a card, press Space to pick it up, move it with the arrow keys, Home or End, then press Space to drop it or Escape to cancel.
+- **Add deal** works from the menu on every page, and from each column at that stage.
 - The API under `/api` reads, adds, changes and deletes organizations, contacts, deals and activities. It also gives timelines, the counts for the delete messages, and which deals are late and which follow-ups are overdue. The dashboard's figures come in phase 6.
 - The stage rules are in `backend/app/rules.py`, used by adding, editing and moving a deal. Each change is saved whole or not at all, before the app reports success.
 - The full sample data: 25 organizations, 60 contacts, 70 deals and 150 activities.
@@ -22,8 +25,7 @@ Install [Node.js](https://nodejs.org) 24 or later and [uv](https://docs.astral.s
 ## Left open
 
 - A database made during phase 1 still holds the few placeholder records, because an existing database is never changed at startup. `npm run seed` replaces them with the full sample data.
-- The menu's "Add deal" button comes with its form in phase 3.
-- If the page is opened in the second before the backend is ready, its first request will fail. No page asks for data yet; the first one that does needs to try again by itself.
+- Clicking a card does nothing yet. It opens the deal once deals have a page, in phase 5.
 - Phase 1 was checked from a copy of the files in a new folder, because the work wasn't committed. A start from a real clone is in phase 7.
 - Mac and Linux are untested.
 
@@ -45,3 +47,8 @@ Install [Node.js](https://nodejs.org) 24 or later and [uv](https://docs.astral.s
   - A won or lost deal sent with any other probability is refused, not corrected.
   - An activity can't be moved to a different contact or deal.
   - A deal's value can be at most $1,000,000,000.
+- Built phase 3, with 365 backend, 100 frontend and 19 browser tests.
+  - **Dragging, measured in Chrome with 1,000 deals.** The bare board was measured first, then the finished one, with the same result: a steady 60 frames a second (16.7 ms each) while dragging up, down, across and scrolling at the edge. The worst single frame was 50 ms, seen once or not at all in a run, usually as a card was picked up. The board opened in under 250 ms. All 1,000 deals in one column did as well, with fewer than 10 cards drawn. `e2e/speed.spec.ts` keeps checking this.
+  - `@dnd-kit/sortable` isn't used. `@dnd-kit/core` does the dragging, and the landing place is worked out from TanStack Virtual's measurements, so it also works for cards that aren't drawn.
+  - Fixed four faults found in a review of phase 2: numbers in quotes, and a close date of 0, were accepted as dates; a time in the year 1 caused a server error; and a won or lost deal couldn't be edited or moved if the computer's date went back.
+  - Pages ask again by themselves for a few seconds if the backend isn't ready yet.
