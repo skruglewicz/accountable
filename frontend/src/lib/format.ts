@@ -30,8 +30,14 @@ export function formatMoment(moment: string) {
 }
 
 export function lateBy(days: number) {
-  return `Late by ${days} ${days === 1 ? 'day' : 'days'}`
+  return `Late by ${dayCount(days)}`
 }
+
+export function overdueBy(days: number) {
+  return `Overdue by ${dayCount(days)}`
+}
+
+const dayCount = (days: number) => `${days} ${days === 1 ? 'day' : 'days'}`
 
 /** Today on this computer, as a plain date such as 2026-12-25. */
 export function today() {

@@ -286,6 +286,20 @@ test('a card shows its details, and the totals add up', async ({ page, request }
   )
 })
 
+test('clicking a card opens its deal, and dragging one does not', async ({ page, request }) => {
+  const [first, second] = await savedOrder(request, 'Proposal')
+  await drag(page, first, 'Proposal', (await topOf(page, second)) + 60)
+  await drop(page)
+  await expect(card(page, first)).toBeVisible()
+  await expect(page).toHaveURL('/pipeline')
+  await card(page, first).click()
+  await expect(page.getByRole('heading', { level: 1, name: first })).toBeVisible()
+  await expect(page).toHaveURL(`/deals/${(await find(request, first)).id}`)
+  await page.goBack()
+  await card(page, second).press('Enter')
+  await expect(page.getByRole('heading', { level: 1, name: second })).toBeVisible()
+})
+
 test('a deal is added in a column, at the top', async ({ page, request }) => {
   await page.getByRole('button', { name: 'Add deal to Negotiation' }).click()
   const form = page.getByRole('dialog', { name: 'Add deal' })

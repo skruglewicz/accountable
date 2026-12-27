@@ -95,11 +95,11 @@ Then stop, so the work can be looked at and committed as "Build: phase 1", "Buil
 
 **Goal:** open any record and see everything about it. Covers R1 and R16 to R20.
 
-- [ ] Pages for an organization, a contact and a deal, with their linked records, edit and delete
-- [ ] The timeline, newest first, with stage changes that can't be edited
-- [ ] Logging, editing and deleting a note, call or email, with an optional follow-up date
-- [ ] Marking a follow-up done and not done
-- [ ] A clear page for a record that doesn't exist, and links to records from the tables and the board
+- [x] Pages for an organization, a contact and a deal, with their linked records, edit and delete
+- [x] The timeline, newest first, with stage changes that can't be edited
+- [x] Logging, editing and deleting a note, call or email, with an optional follow-up date
+- [x] Marking a follow-up done and not done
+- [x] A clear page for a record that doesn't exist, and links to records from the tables and the board
 
 **Check:** a contact's timeline shows activities and stage changes from the deals where they're the main contact, each naming its deal. Back returns to the same search and page of the table.
 

@@ -45,6 +45,39 @@ export type Deal = {
   updated_at: string
 }
 
+export type Activity = {
+  kind: 'activity'
+  id: number
+  type: 'note' | 'call' | 'email'
+  description: string
+  occurred_at: string
+  follow_up_date: string | null
+  done_at: string | null
+  /** Null unless there's a follow-up that isn't done and is past its date. */
+  overdue_days: number | null
+  /** It belongs to one contact or one deal, never both. */
+  contact_id: number | null
+  contact_name: string | null
+  deal_id: number | null
+  deal_name: string | null
+}
+
+/** Written by the app when a deal's stage changes. It can't be edited or deleted. */
+export type StageChange = {
+  kind: 'stage_change'
+  id: number
+  from_stage: Stage
+  to_stage: Stage
+  /** "Moved from New to Qualified" */
+  description: string
+  occurred_at: string
+  deal_id: number
+  deal_name: string
+}
+
+/** What a page about one record of each kind shows. */
+export type Records = { organizations: Organization; contacts: Contact; deals: Deal }
+
 /** How many records are linked to one, for the question asked before deleting it. */
 export type Links = {
   organizations: { contacts: number; deals: number }

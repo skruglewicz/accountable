@@ -5,7 +5,7 @@ test.beforeAll(loadSampleData)
 
 /** Presses Tab until something with this name has the keyboard. */
 async function tabTo(page: Page, name: string) {
-  for (let i = 0; i < 200; i++) {
+  for (let i = 0; i < 400; i++) {
     await page.keyboard.press('Tab')
     const label = await page.evaluate(() => {
       const at = document.activeElement as HTMLElement
@@ -66,4 +66,29 @@ test('a contact is added, sorted, edited and deleted without the mouse', async (
   await expect(question).toBeHidden()
   await expect(page.getByText('Aaron Able')).toHaveCount(0)
   await expect(page.getByRole('main')).toBeFocused()
+})
+
+test('an activity is logged, and its follow-up marked done, without the mouse', async ({ page }) => {
+  await page.goto('/contacts?search=priya+shah')
+  await expect(page.locator('tbody tr')).toHaveCount(1)
+  await tabTo(page, 'Priya Shah')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('list', { name: 'Timeline' })).toBeVisible()
+  await tabTo(page, 'Add activity')
+  await page.keyboard.press('Enter')
+  await expect(page.getByLabel('Type')).toBeFocused()
+  await page.keyboard.press('e')
+  await tabTo(page, 'Description *')
+  await page.keyboard.type('Sent the plan')
+  await tabTo(page, 'Follow-up date')
+  await page.keyboard.type('01052099')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Add activity' })).toBeFocused()
+  await expect(page.getByRole('listitem').filter({ hasText: 'Sent the plan' })).toContainText('Email')
+
+  await tabTo(page, 'Mark done: Sent the plan')
+  await page.keyboard.press('Space')
+  // The keyboard stays on the button, which now undoes it.
+  await expect(page.getByRole('button', { name: 'Mark not done: Sent the plan' })).toBeFocused()
 })

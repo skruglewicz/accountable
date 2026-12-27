@@ -3,23 +3,17 @@ import type { Organization } from '@/api/types'
 import { number, text, type Column } from '@/components/records/columns'
 import { OrganizationForm } from '@/components/records/organization-form'
 import { RecordsPage } from '@/components/records/records-page'
+import { RecordLink, shortAddress, WebsiteLink } from '@/components/records/values'
 import { formatMoney } from '@/lib/format'
 
-/** acme.com, from https://acme.com/ */
-const shortAddress = (website: string) => website.replace(/^https?:\/\//i, '').replace(/\/$/, '')
-
 const columns: Column<Organization>[] = [
-  text({ id: 'name', header: 'Name', value: ({ name }) => name, width: 'w-[24%]' }),
+  text({ id: 'name', header: 'Name', value: ({ name }) => name, cell: (organization) => <RecordLink to="organizations" {...organization} />, width: 'w-[24%]' }),
   text({ id: 'industry', header: 'Industry', value: ({ industry }) => industry, width: 'w-[18%]' }),
   text({
     id: 'website',
     header: 'Website',
     value: ({ website }) => website && shortAddress(website),
-    cell: ({ website }) => (
-      <a href={website!} target="_blank" rel="noreferrer" className="underline decoration-mist underline-offset-4 hover:decoration-midnight">
-        {shortAddress(website!)}
-      </a>
-    ),
+    cell: ({ website }) => <WebsiteLink website={website!} />,
     width: 'w-[22%]',
   }),
   number({ id: 'contacts', header: 'Contacts', value: ({ contacts }) => contacts, width: 'w-[10%]' }),

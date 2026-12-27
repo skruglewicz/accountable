@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { formatDate, formatMoment, formatMoney, formatShortMoney, lateBy } from './format'
+import { formatDate, formatMoment, formatMoney, formatShortMoney, lateBy, overdueBy } from './format'
 
 test.each([
   [0, '$0'],
@@ -36,4 +36,6 @@ test('a moment is shown in local time', () => {
 test('late wording', () => {
   expect(lateBy(1)).toBe('Late by 1 day')
   expect(lateBy(5)).toBe('Late by 5 days')
+  expect(overdueBy(1)).toBe('Overdue by 1 day')
+  expect(overdueBy(3)).toBe('Overdue by 3 days')
 })

@@ -6,10 +6,10 @@ import type { z } from 'zod'
 import { ApiError } from '@/api/client'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
-import { KINDS, sentence, type Kind } from '@/lib/kinds'
+import { KINDS, sentence, type AnyKind } from '@/lib/kinds'
 
 type Options<Fields, Sent> = {
-  kind: Kind
+  kind: AnyKind
   /** True when it's a new record. */
   adding: boolean
   /** What the fields hold when the form opens. */

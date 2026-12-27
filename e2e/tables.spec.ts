@@ -184,6 +184,17 @@ test('the status filter shows its counts and works together with search', async 
   await expect(filter.filter({ hasText: 'Lead' })).toHaveAttribute('aria-pressed', 'true')
 })
 
+test('choices made faster than the table is drawn are all kept', async ({ page }) => {
+  await openTable(page, '/contacts')
+  await page.evaluate(() => {
+    const button = (name: string) => [...document.querySelectorAll('button')].find((each) => each.innerText.startsWith(name))!
+    const [lead, email] = [button('Lead'), button('Email')]
+    lead.click()
+    email.click()
+  })
+  await expect(page).toHaveURL('/contacts?status=lead&sort=email')
+})
+
 test('typing in the middle of a search keeps the cursor where it is', async ({ page }) => {
   await openTable(page, '/contacts')
   await search(page).pressSequentially('pra shah')

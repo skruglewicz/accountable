@@ -24,7 +24,7 @@ const NOTHING = () => undefined
 const silent = { onDragStart: NOTHING, onDragMove: NOTHING, onDragOver: NOTHING, onDragEnd: NOTHING, onDragCancel: NOTHING }
 
 const INSTRUCTIONS =
-  'Press Space to pick up a card. Move it with the arrow keys, or Home and End, then press Space to drop it or Escape to cancel.'
+  'Press Enter to open a deal, or Space to pick up its card. Move it with the arrow keys, or Home and End, then press Space to drop it or Escape to cancel.'
 
 /** How many cards each column has, without the one being moved. */
 function othersIn(columns: Columns, { id }: Deal) {

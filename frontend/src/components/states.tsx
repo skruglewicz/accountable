@@ -1,3 +1,4 @@
+import type { UseQueryResult } from '@tanstack/react-query'
 import { CircleAlert, LoaderCircle } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Button } from './ui/button'
@@ -30,4 +31,18 @@ export function EmptyState({ message, action }: { message: string; action?: Reac
       {action}
     </div>
   )
+}
+
+type LoadedProps<Data> = {
+  query: Pick<UseQueryResult<Data>, 'data' | 'isPending' | 'refetch'>
+  /** What's being loaded, such as "deals". */
+  what: string
+  children: (data: Data) => ReactNode
+}
+
+/** Shows what was loaded, or how that's going. */
+export function Loaded<Data>({ query: { data, isPending, refetch }, what, children }: LoadedProps<Data>) {
+  if (data !== undefined) return children(data)
+  if (isPending) return <LoadingState label={`Loading ${what}`} />
+  return <ErrorState message={`The ${what} couldn't be loaded.`} onRetry={() => void refetch()} />
 }

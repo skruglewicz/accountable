@@ -1,4 +1,4 @@
-Phases 1 to 4 of `docs/plan.md` are done: the app starts with one command, and organizations, contacts and deals can be found, added, changed and deleted, in tables and on the pipeline board. The dashboard is still empty, and records have no pages of their own yet. Next: phase 5, record pages and timelines.
+Phases 1 to 5 of `docs/plan.md` are done: the app starts with one command, and organizations, contacts and deals can be found, added, changed and deleted, in tables, on the pipeline board and on pages of their own. Contacts and deals have timelines, where activities and follow-ups are logged. The dashboard is still empty. Next: phase 6, the dashboard.
 
 ## Running it
 
@@ -16,8 +16,10 @@ Install [Node.js](https://nodejs.org) 24 or later and [uv](https://docs.astral.s
 - **Organizations, Contacts and Deals** are tables with search, sorting and 50 rows to a page. Contacts can also be filtered by status, and each count follows the search. All of it is kept in the address, so refresh and Back return to the same view.
 - **Forms** add and edit each kind of record. Errors show beside their fields, and a failed save keeps what was typed. Editing sends only what changed, so it doesn't undo a change made elsewhere in the meantime.
 - **Deleting** asks first, names the record, and gives the real counts of what else is affected. It's permanent: there's no undo and no backup.
+- **Record pages:** every organization, contact and deal has its own page and address, with its details, the records it's linked to, edit and delete. Names in the tables and cards on the board open them. A record that doesn't exist says so, and leads back to its table.
+- **Timelines:** a contact's or a deal's page shows its activities and stage changes, newest first. A contact's includes those of the deals where they're the main contact, each naming its deal. Notes, calls and emails can be added, edited and deleted there, with an optional follow-up date that can be marked done and not done. Stage changes can't be changed.
 - **Pipeline:** cards can be dragged to any place in any column, and the totals change as they land. If a save fails, the card goes back with a message. Reopening a won or lost deal asks for a new close date.
-- **By keyboard:** Tab to a card, press Space to pick it up, move it with the arrow keys, Home or End, then press Space to drop it or Escape to cancel.
+- **By keyboard:** Tab to a card, press Enter to open its deal, or Space to pick it up, move it with the arrow keys, Home or End, then press Space to drop it or Escape to cancel.
 - **Add deal** works from the menu on every page, and from each column at that stage.
 - The API under `/api` reads, adds, changes and deletes organizations, contacts, deals and activities. It also gives timelines, the counts for the delete messages, and which deals are late and which follow-ups are overdue. The dashboard's figures come in phase 6.
 - The stage rules are in `backend/app/rules.py`, used by adding, editing and moving a deal. Each change is saved whole or not at all, before the app reports success.
@@ -28,7 +30,7 @@ Install [Node.js](https://nodejs.org) 24 or later and [uv](https://docs.astral.s
 ## Left open
 
 - A database made during phase 1 still holds the few placeholder records, because an existing database is never changed at startup. `npm run seed` replaces them with the full sample data.
-- Clicking a card, or a name in a table, does nothing yet. It opens the record once records have pages, in phase 5.
+- Follow-ups can only be seen on the contact's or deal's page until the dashboard lists them, in phase 6.
 - Phase 1 was checked from a copy of the files in a new folder, because the work wasn't committed. A start from a real clone is in phase 7.
 - Mac and Linux are untested.
 
@@ -61,3 +63,9 @@ Install [Node.js](https://nodejs.org) 24 or later and [uv](https://docs.astral.s
   - Search covers text columns only, not numbers or dates. Numbers sort largest first on the first click, and everything else from the start.
   - In the deal form, moving a saved deal to Won or Lost dates it today, even if it was late. Choosing its saved stage again brings back its own probability and date.
   - Fixed a fault from phase 3: closing a form lost the keyboard's place. It now goes back to the button that opened the form.
+- Built phase 5, with 365 backend, 208 frontend and 65 browser tests. The backend needed no changes.
+  - **Speed, measured in Chrome with 1,000 of each kind of record.** Each record page opened in under 400 ms, including a contact with 500 timeline entries. A long timeline starts with its latest 50 entries and a button to show them all, because drawing all 500 took close to a second. `e2e/speed.spec.ts` keeps checking this.
+  - Deleting a record from its page opens its table, and Back doesn't return to the record that's gone.
+  - An activity has no name, so the question before deleting one quotes its description.
+  - The form shows the time to the minute, but a time left alone keeps its seconds, so entries made within the same minute stay in order.
+  - Fixed a fault from phase 4: two quick clicks on a table, such as a status and then a heading, could lose the first one.

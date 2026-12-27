@@ -1,6 +1,6 @@
 import { expect, loadLargeData, loadSampleData, test } from './fixtures'
 
-// R49, with 1,000 of each kind of record. Phases 5 to 7 add the other pages.
+// R49, with 1,000 of each kind of record. Phases 6 and 7 add the dashboard.
 test.beforeAll(loadLargeData)
 test.afterAll(loadSampleData)
 
@@ -81,5 +81,20 @@ for (const [address, searchFor, column] of [
     console.log(address, { opened, sorted: sorted.map(Math.round), searched: Math.round(searched) })
     expect(opened).toBeLessThan(1000)
     expect(Math.max(...sorted, searched)).toBeLessThan(200)
+  })
+}
+
+// The first contact and the first deal have hundreds of entries in their timelines.
+for (const address of ['/organizations/1', '/contacts/1', '/deals/1']) {
+  test(`${address} opens within a second`, async ({ page }) => {
+    const last = page.getByRole(address.startsWith('/org') ? 'link' : 'listitem').filter({ hasText: address.startsWith('/org') ? 'Deal 0001' : 'Note' })
+    await page.goto(address)
+    await expect(last.first()).toBeVisible()
+    const started = Date.now()
+    await page.goto(address)
+    await expect(last.first()).toBeVisible()
+    const opened = Date.now() - started
+    console.log(address, { opened })
+    expect(opened).toBeLessThan(1000)
   })
 }

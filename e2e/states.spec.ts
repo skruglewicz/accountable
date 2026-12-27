@@ -31,3 +31,24 @@ for (const [address, what, add] of PAGES) {
     await expect(page.getByRole('dialog', { name: add })).toBeVisible()
   })
 }
+
+for (const [address, what] of [['/organizations/1', 'organization'], ['/contacts/1', 'contact'], ['/deals/1', 'deal'], ['/deals/1', 'timeline']]) {
+  test(`${address} while loading its ${what}, and after an error`, async ({ page }) => {
+    const main = page.getByRole('main')
+    const path = `**/api${address}${what === 'timeline' ? '/timeline' : ''}`
+    let answer = () => {}
+    const asked = new Promise<void>((done) => (answer = done))
+    await page.route(path, async (route) => {
+      await asked
+      await route.fulfill({ status: 500, json: null })
+    })
+    await page.goto(address)
+    await expect(main.getByText(`Loading ${what}`)).toBeVisible()
+    answer()
+    await expect(main.getByRole('alert')).toContainText(`The ${what} couldn't be loaded.`, { timeout: 10_000 })
+    await page.unroute(path)
+    await main.getByRole('button', { name: 'Try again' }).click()
+    await expect(main.getByRole('button', { name: 'Edit', exact: true })).toBeVisible()
+    await expect(main.getByRole('alert')).toBeHidden()
+  })
+}

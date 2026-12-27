@@ -1,7 +1,8 @@
 import { useDraggable, useDroppable } from '@dnd-kit/core'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { Plus } from 'lucide-react'
-import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, type KeyboardEvent } from 'react'
+import { useNavigate } from 'react-router'
 import type { Deal } from '@/api/types'
 import { totalsOf } from '@/lib/board'
 import { formatMoney } from '@/lib/format'
@@ -136,8 +137,23 @@ export const Column = memo(function Column({ stage, all, deals, space, register,
 
 const DraggableCard = memo(function DraggableCard({ deal }: { deal: Deal }) {
   const { setNodeRef, attributes, listeners } = useDraggable({ id: deal.id, attributes: { roleDescription: 'card' } })
+  const navigate = useNavigate()
+  const open = () => void navigate(`/deals/${deal.id}`)
   return (
-    <div ref={setNodeRef} data-deal={deal.id} {...attributes} {...listeners} className="cursor-grab rounded-2xl -outline-offset-3 focus-visible:-outline-offset-3">
+    <div
+      ref={setNodeRef}
+      data-deal={deal.id}
+      {...attributes}
+      {...listeners}
+      // dnd-kit keeps the click at the end of a drag to itself, so this is only ever a click.
+      onClick={open}
+      onKeyDown={(event: KeyboardEvent) => {
+        // Not while Enter is still held down from dropping the card.
+        if (event.key === 'Enter' && !event.repeat) open()
+        else listeners?.onKeyDown?.(event)
+      }}
+      className="cursor-grab rounded-2xl -outline-offset-3 focus-visible:-outline-offset-3"
+    >
       <Card deal={deal} className="transition-shadow hover:shadow-[0_4px_14px_rgb(7_59_76/0.14)]" />
     </div>
   )

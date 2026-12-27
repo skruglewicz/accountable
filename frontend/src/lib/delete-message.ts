@@ -1,4 +1,6 @@
-import type { Links } from '@/api/types'
+import type { Activity, Links } from '@/api/types'
+import { brief } from './activity-form'
+import { formatDate } from './format'
 
 function counts(...found: [number, string, string][]) {
   const some = found.filter(([count]) => count)
@@ -23,4 +25,10 @@ export function deleteMessage<Kind extends keyof Links>(kind: Kind, links: Links
   ]
     .filter(Boolean)
     .join(' ')
+}
+
+/** The same for an activity, which only ever takes its own follow-up with it. */
+export function deleteActivityMessage({ description, follow_up_date }: Pick<Activity, 'description' | 'follow_up_date'>) {
+  const followUp = follow_up_date ? ` Its follow-up for ${formatDate(follow_up_date)} will be deleted too.` : ''
+  return `“${brief(description)}”${followUp} This can't be undone.`
 }

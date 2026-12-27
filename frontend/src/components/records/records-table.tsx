@@ -1,8 +1,9 @@
 import { useTable } from '@tanstack/react-table'
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, ChevronsUpDown, Pencil, Plus, Search, Trash2 } from 'lucide-react'
-import { useMemo, type ComponentProps, type ReactNode } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
+import { IconButton } from '@/components/ui/icon-button'
 import { KINDS, type Kind } from '@/lib/kinds'
 import { readView, writeView, type Sort, type View } from '@/lib/table-view'
 import { cn } from '@/lib/utils'
@@ -60,9 +61,12 @@ export function RecordsTable<Record extends { id: number; name: string }>({
     getRowId: ({ id }) => String(id),
   })
 
-  /** Anything but a new page starts again from the first one. */
+  /**
+   * Anything but a new page starts again from the first one. Drawn at once, because the next change builds on the view
+   * that's drawn: a quick second click would otherwise undo the first, and the cursor would jump as a search is typed.
+   */
   function show(change: Partial<View>, options?: Parameters<typeof setAddress>[1]) {
-    setAddress(writeView({ ...view, page: 1, ...change }, rules), { preventScrollReset: true, ...options })
+    setAddress(writeView({ ...view, page: 1, ...change }, rules), { preventScrollReset: true, flushSync: true, ...options })
   }
 
   const rows = table.getRowModel().rows
@@ -86,8 +90,8 @@ export function RecordsTable<Record extends { id: number; name: string }>({
             spellCheck={false}
             className="w-full rounded-[10px] bg-page py-2.5 pr-3 pl-10 placeholder:text-slate"
             value={view.search}
-            // One step for Back however much is typed. Drawn at once, or the cursor would jump to the end.
-            onChange={({ target }) => show({ search: target.value }, { replace: true, flushSync: true })}
+            // One step for Back however much is typed.
+            onChange={({ target }) => show({ search: target.value }, { replace: true })}
           />
         </div>
         {statuses && (
@@ -224,16 +228,6 @@ function StatusFilter({ statuses, chosen, counts, onChoose }: StatusFilterProps)
         </button>
       ))}
     </div>
-  )
-}
-
-function IconButton(props: ComponentProps<'button'>) {
-  return (
-    <button
-      type="button"
-      className="inline-grid size-9 place-items-center rounded-full text-slate transition-colors hover:bg-mist hover:text-midnight [&_svg]:size-4"
-      {...props}
-    />
   )
 }
 
