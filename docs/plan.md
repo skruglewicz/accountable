@@ -107,12 +107,12 @@ Then stop, so the work can be looked at and committed as "Build: phase 1", "Buil
 
 **Goal:** the landing page, correct first and then beautiful. Covers R32 to R40.
 
-- [ ] `GET /dashboard`, with every figure tested against a small set of deals worked out by hand
-- [ ] The opening sentence, with wording for none, one and several follow-ups, overdue or due today
-- [ ] The headline figures, the revenue line chart, the deals won bar chart, open pipeline by stage and the sales funnel, as in the chosen mockup
-- [ ] Follow-ups with "Show all" and "Recently done", which can be marked done and not done
-- [ ] Recent activity
-- [ ] Figures that refresh when the page is opened or the window regains focus, and sensible charts when there's no data
+- [x] `GET /dashboard`, with every figure tested against a small set of deals worked out by hand
+- [x] The opening sentence, with wording for none, one and several follow-ups, overdue or due today
+- [x] The headline figures, the revenue line chart, the deals won bar chart, open pipeline by stage and the sales funnel, as in the chosen mockup
+- [x] Follow-ups with "Show all" and "Recently done", which can be marked done and not done
+- [x] Recent activity
+- [x] Figures that refresh when the page is opened or the window regains focus, and sensible charts when there's no data
 
 **Check:** in the browser, winning a deal changes the figures and charts, and adding a follow-up changes the list. The board and the dashboard show the same open pipeline and expected revenue.
 

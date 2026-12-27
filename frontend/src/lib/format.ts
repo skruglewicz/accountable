@@ -1,18 +1,25 @@
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
-const thousands = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
-const millions = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 })
+const upTo = (digits: number) => new Intl.NumberFormat('en-US', { maximumFractionDigits: digits })
+const [whole, tenths, exact] = [upTo(0), upTo(1), upTo(3)]
 
 /** $48,500 */
 export function formatMoney(dollars: number) {
   return money.format(dollars)
 }
 
-/** $48K, for chart axes only. */
+/** $48K, for the labels on a chart only. */
 export function formatShortMoney(dollars: number) {
-  if (dollars >= 999_500) return `$${millions.format(dollars / 1_000_000)}M`
-  if (dollars >= 1_000) return `$${thousands.format(dollars / 1_000)}K`
+  if (dollars >= 999_500) return `$${tenths.format(dollars / 1_000_000)}M`
+  if (dollars >= 1_000) return `$${whole.format(dollars / 1_000)}K`
+  return formatMoney(dollars)
+}
+
+/** $12.5K, for the marks along an axis. Not rounded, or marks close together would look the same. */
+export function formatAxisMoney(dollars: number) {
+  if (dollars >= 1_000_000) return `$${exact.format(dollars / 1_000_000)}M`
+  if (dollars >= 1_000) return `$${exact.format(dollars / 1_000)}K`
   return formatMoney(dollars)
 }
 
@@ -29,15 +36,33 @@ export function formatMoment(moment: string) {
   return `${at.getDate()} ${MONTHS[at.getMonth()]} ${at.getFullYear()}, ${time}`
 }
 
+/** "Today, 09:40", or just the date if it was before today. `today` is a plain date. */
+export function formatWhen(moment: string, today: string) {
+  const [date, time] = formatMoment(moment).split(', ')
+  return date === formatDate(today) ? `Today, ${time}` : date
+}
+
+const FULL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+const monthIndex = (month: string) => Number(month.slice(5, 7)) - 1
+
+/** Dec, from a month such as 2026-12. */
+export const monthShort = (month: string) => MONTHS[monthIndex(month)]
+
+/** December, from a month such as 2026-12. */
+export const monthName = (month: string) => FULL_MONTHS[monthIndex(month)]
+
+/** "1 deal" or "1,200 deals" */
+export function plural(count: number, one: string) {
+  return `${whole.format(count)} ${one}${count === 1 ? '' : 's'}`
+}
+
 export function lateBy(days: number) {
-  return `Late by ${dayCount(days)}`
+  return `Late by ${plural(days, 'day')}`
 }
 
 export function overdueBy(days: number) {
-  return `Overdue by ${dayCount(days)}`
+  return `Overdue by ${plural(days, 'day')}`
 }
-
-const dayCount = (days: number) => `${days} ${days === 1 ? 'day' : 'days'}`
 
 /** Today on this computer, as a plain date such as 2026-12-25. */
 export function today() {

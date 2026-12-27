@@ -1,9 +1,10 @@
+import { EMPTY_DASHBOARD } from '../frontend/src/lib/empty-dashboard'
 import { expect, test } from './fixtures'
 
 test.use({ allowed: /status of 500/ })
 
-// The dashboard joins these in phase 6.
 const PAGES = [
+  ['/', 'dashboard', 'Add deal'],
   ['/organizations', 'organizations', 'Add organization'],
   ['/contacts', 'contacts', 'Add contact'],
   ['/deals', 'deals', 'Add deal'],
@@ -24,9 +25,9 @@ for (const [address, what, add] of PAGES) {
     answer()
     await expect(main.getByRole('alert')).toContainText(`The ${what} couldn't be loaded.`, { timeout: 10_000 })
     await page.unroute(`**/api/${what}`)
-    await page.route(`**/api/${what}`, (route) => route.fulfill({ json: [] }))
+    await page.route(`**/api/${what}`, (route) => route.fulfill({ json: what === 'dashboard' ? EMPTY_DASHBOARD : [] }))
     await main.getByRole('button', { name: 'Try again' }).click()
-    await expect(main.getByText(`No ${what} yet.`)).toBeVisible()
+    await expect(main.getByText(`No ${what === 'dashboard' ? 'deals' : what} yet.`)).toBeVisible()
     await main.getByRole('button', { name: add }).click()
     await expect(page.getByRole('dialog', { name: add })).toBeVisible()
   })

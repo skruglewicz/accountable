@@ -1,4 +1,4 @@
-Phases 1 to 5 of `docs/plan.md` are done: the app starts with one command, and organizations, contacts and deals can be found, added, changed and deleted, in tables, on the pipeline board and on pages of their own. Contacts and deals have timelines, where activities and follow-ups are logged. The dashboard is still empty. Next: phase 6, the dashboard.
+Phases 1 to 6 of `docs/plan.md` are done: the app starts with one command, and organizations, contacts and deals can be found, added, changed and deleted, in tables, on the pipeline board and on pages of their own. Contacts and deals have timelines, where activities and follow-ups are logged. The dashboard shows the figures, the charts, and what to follow up. Next: phase 7, finishing and proving it.
 
 ## Running it
 
@@ -12,7 +12,9 @@ Install [Node.js](https://nodejs.org) 24 or later and [uv](https://docs.astral.s
 
 - The setup check installs what's missing, and says so if Node.js is too old, uv is missing or a port is taken.
 - The database has its five tables, with their limits and links. It's created and filled on the first start and left alone after that.
-- The menu opens all five sections. The dashboard is empty for now.
+- The menu opens all five sections.
+- **Dashboard:** opens with a sentence on the follow-ups that are overdue or due today. It shows revenue and deals won this month against last month, open pipeline, expected revenue, twelve months of wins as a line and as bars, open pipeline by stage, the sales funnel, and the ten latest activities and stage changes. It's up to date each time it's opened or the window regains focus.
+- **Follow-ups on the dashboard:** overdue first, eight at a time with "Show all". One marked done stays, crossed out, until you leave the page. "Recently done" lists the last ten, to mark any not done again.
 - **Organizations, Contacts and Deals** are tables with search, sorting and 50 rows to a page. Contacts can also be filtered by status, and each count follows the search. All of it is kept in the address, so refresh and Back return to the same view.
 - **Forms** add and edit each kind of record. Errors show beside their fields, and a failed save keeps what was typed. Editing sends only what changed, so it doesn't undo a change made elsewhere in the meantime.
 - **Deleting** asks first, names the record, and gives the real counts of what else is affected. It's permanent: there's no undo and no backup.
@@ -21,7 +23,7 @@ Install [Node.js](https://nodejs.org) 24 or later and [uv](https://docs.astral.s
 - **Pipeline:** cards can be dragged to any place in any column, and the totals change as they land. If a save fails, the card goes back with a message. Reopening a won or lost deal asks for a new close date.
 - **By keyboard:** Tab to a card, press Enter to open its deal, or Space to pick it up, move it with the arrow keys, Home or End, then press Space to drop it or Escape to cancel.
 - **Add deal** works from the menu on every page, and from each column at that stage.
-- The API under `/api` reads, adds, changes and deletes organizations, contacts, deals and activities. It also gives timelines, the counts for the delete messages, and which deals are late and which follow-ups are overdue. The dashboard's figures come in phase 6.
+- The API under `/api` reads, adds, changes and deletes organizations, contacts, deals and activities. It also gives timelines, the counts for the delete messages, and which deals are late and which follow-ups are overdue. `GET /api/dashboard` gives everything on the dashboard, worked out in `backend/app/dashboard.py`.
 - The stage rules are in `backend/app/rules.py`, used by adding, editing and moving a deal. Each change is saved whole or not at all, before the app reports success.
 - The full sample data: 25 organizations, 60 contacts, 70 deals and 150 activities.
 - With 1,000 of each kind of record, each API request took under 60 ms on this computer.
@@ -30,7 +32,6 @@ Install [Node.js](https://nodejs.org) 24 or later and [uv](https://docs.astral.s
 ## Left open
 
 - A database made during phase 1 still holds the few placeholder records, because an existing database is never changed at startup. `npm run seed` replaces them with the full sample data.
-- Follow-ups can only be seen on the contact's or deal's page until the dashboard lists them, in phase 6.
 - Phase 1 was checked from a copy of the files in a new folder, because the work wasn't committed. A start from a real clone is in phase 7.
 - Mac and Linux are untested.
 
@@ -69,3 +70,11 @@ Install [Node.js](https://nodejs.org) 24 or later and [uv](https://docs.astral.s
   - An activity has no name, so the question before deleting one quotes its description.
   - The form shows the time to the minute, but a time left alone keeps its seconds, so entries made within the same minute stay in order.
   - Fixed a fault from phase 4: two quick clicks on a table, such as a status and then a heading, could lose the first one.
+- Built phase 6, with 377 backend, 238 frontend and 77 browser tests.
+  - **Speed, measured in Chrome with 1,000 of each kind of record.** The dashboard opened in 400 ms, and "Show all" drew over 300 follow-ups in 137 ms. `e2e/speed.spec.ts` keeps checking this.
+  - Recharts draws the two monthly charts. The stage bars and the funnel are plain page elements, like the bars on the board's cards, because they have no axes.
+  - The monthly charts also have a table with exact amounts for screen readers. Pointing at a month shows its amount, and so do the arrow keys on the revenue chart.
+  - Above 24 wins in a month, the bars are solid, because a block for each deal would be too thin to count.
+  - Every page, not only the dashboard, now refreshes when the window regains focus. Before, only switching browser tabs did that.
+  - The browser tests' server has a cache of its own, so `npm test` also runs while the app is open.
+  - Fixed a fault from phase 5: a record's edit form, left open while the record was changed in another window, could undo that change when saved.

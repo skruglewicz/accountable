@@ -8,6 +8,8 @@ const { ACCOUNTABLE_API_PORT: apiPort = '8000', ACCOUNTABLE_WEB_PORT: webPort = 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+  // Two servers can't share a cache. The browser tests get their own, so they also run while the app is open.
+  cacheDir: webPort === '5173' ? undefined : `node_modules/.vite-${webPort}`,
   server: {
     host: '127.0.0.1',
     port: Number(webPort),

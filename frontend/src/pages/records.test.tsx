@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter } from 'react-router'
 import { expect, test } from 'vitest'
@@ -244,4 +244,17 @@ test('names in the tables open their records', async () => {
   expect(go('Network upgrade')).toBe('/deals/9')
   expect(go('Tarn Logistics')).toBe('/organizations/3')
   expect(go('Priya Shah')).toBe('/contacts/1')
+})
+
+test("a change made in another window while a form is open isn't undone by saving the form", async () => {
+  const { sent, replies } = openRecord('/deals/9', { 'PATCH /deals/9': { body: NETWORK } })
+  await screen.findByRole('heading', { level: 1, name: 'Network upgrade' })
+  await userEvent.click(screen.getByRole('button', { name: 'Edit' }))
+  const form = within(screen.getByRole('dialog', { name: 'Edit deal' }))
+  replies['GET /deals/9'] = { body: { ...NETWORK, value: 99000 } }
+  act(() => void window.dispatchEvent(new Event('focus')))
+  await screen.findByText('$99,000')
+  await userEvent.type(form.getByLabelText(/^Name/), ' two')
+  await userEvent.click(form.getByRole('button', { name: 'Save deal' }))
+  await waitFor(() => expect(sent.find(({ request }) => request === 'PATCH /deals/9')?.body).toEqual({ name: 'Network upgrade two' }))
 })

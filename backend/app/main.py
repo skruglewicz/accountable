@@ -11,7 +11,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from app import seed
 from app.config import ALLOWED_HOSTS, HOST, Settings, load_settings
 from app.db import open_database
-from app.routes import activities, contacts, deals, organizations
+from app.routes import activities, contacts, dashboard, deals, organizations
 from app.rules import Invalid
 from app.schemas import field_messages
 
@@ -46,7 +46,7 @@ def create_app(settings: Settings) -> FastAPI:
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=ALLOWED_HOSTS)
     app.add_exception_handler(RequestValidationError, refuse_request)
     app.add_exception_handler(Invalid, refuse_change)
-    for section in (organizations, contacts, deals, activities):
+    for section in (organizations, contacts, deals, activities, dashboard):
         app.include_router(section.router, prefix="/api")
     return app
 

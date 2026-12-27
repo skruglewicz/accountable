@@ -1,4 +1,4 @@
-import { QueryClient } from '@tanstack/react-query'
+import { focusManager, QueryClient } from '@tanstack/react-query'
 
 /** A request that didn't work, with a plain message, and one for each field if the input was the problem. */
 export class ApiError extends Error {
@@ -29,6 +29,17 @@ export async function request<T>(method: string, path: string, body?: unknown): 
   if (reply.ok && found !== null) return found
   throw new ApiError(found?.detail ?? (reply.status < 500 || found ? 'Something went wrong.' : UNREACHABLE), reply.status, found?.fields)
 }
+
+// By itself, the library only notices a tab being hidden and shown. Coming back from another window counts too.
+focusManager.setEventListener((onFocus) => {
+  const refocused = () => onFocus()
+  window.addEventListener('visibilitychange', refocused)
+  window.addEventListener('focus', refocused)
+  return () => {
+    window.removeEventListener('visibilitychange', refocused)
+    window.removeEventListener('focus', refocused)
+  }
+})
 
 export function createClient() {
   return new QueryClient({

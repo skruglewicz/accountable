@@ -28,13 +28,14 @@ export function RecordPage<K extends Kind>(props: RecordPageProps<K>) {
 
 function Found<K extends Kind>({ kind, id, Form, children }: RecordPageProps<K> & { id: number }) {
   const query = useQuery(oneRecord(kind, id) as UseQueryOptions<Records[K]>)
-  const [open, setOpen] = useState<'form' | 'delete'>()
+  // As it was when the form opened. It may be read again meanwhile, and the form sends only what differs from this.
+  const [editing, setEditing] = useState<Records[K]>()
+  const [deleting, setDeleting] = useState(false)
   const navigate = useNavigate()
   const { one } = KINDS[kind]
   // Checked before what was loaded earlier, in case it has been deleted since.
   if (query.error instanceof ApiError && query.error.status === 404) return <Missing kind={kind} />
   const record = query.data
-  const close = () => setOpen(undefined)
 
   return (
     <Page
@@ -42,11 +43,11 @@ function Found<K extends Kind>({ kind, id, Form, children }: RecordPageProps<K> 
       beside={
         record && (
           <div className="flex shrink-0 gap-2.5">
-            <Button className="bg-white" onClick={() => setOpen('form')}>
+            <Button className="bg-white" onClick={() => setEditing(record)}>
               <Pencil aria-hidden />
               Edit
             </Button>
-            <Button className="bg-white" onClick={() => setOpen('delete')}>
+            <Button className="bg-white" onClick={() => setDeleting(true)}>
               <Trash2 aria-hidden />
               Delete
             </Button>
@@ -57,12 +58,12 @@ function Found<K extends Kind>({ kind, id, Form, children }: RecordPageProps<K> 
       <Loaded query={query} what={one}>
         {children}
       </Loaded>
-      {record && open === 'form' && <Form record={record} onClose={close} />}
-      {record && open === 'delete' && (
+      {editing && <Form record={editing} onClose={() => setEditing(undefined)} />}
+      {record && deleting && (
         <DeleteDialog
           kind={kind}
           record={record}
-          onClose={close}
+          onClose={() => setDeleting(false)}
           // In place of this page, so Back doesn't return to a record that's gone.
           onDeleted={() => void navigate(`/${kind}`, { replace: true })}
         />

@@ -2,10 +2,11 @@ import { notifyManager, queryOptions, useMutation } from '@tanstack/react-query'
 import { useCallback, useState } from 'react'
 import { toast } from 'sonner'
 import { applyMove, type Move } from '@/lib/board'
+import { byDueDate } from '@/lib/dashboard'
 import { today } from '@/lib/format'
 import type { AnyKind, Kind } from '@/lib/kinds'
 import { request } from './client'
-import type { Activity, Contact, Deal, Links, Organization, Records, StageChange } from './types'
+import type { Activity, Contact, DashboardData, Deal, Links, Organization, Records, StageChange } from './types'
 
 export const allDeals = queryOptions({ queryKey: ['deals'], queryFn: () => request<Deal[]>('GET', '/deals') })
 export const allContacts = queryOptions({ queryKey: ['contacts'], queryFn: () => request<Contact[]>('GET', '/contacts') })
@@ -13,6 +14,8 @@ export const allOrganizations = queryOptions({
   queryKey: ['organizations'],
   queryFn: () => request<Organization[]>('GET', '/organizations'),
 })
+
+export const dashboard = queryOptions({ queryKey: ['dashboard'], queryFn: () => request<DashboardData>('GET', '/dashboard') })
 
 export const oneRecord = <K extends Kind>(kind: K, id: number) =>
   queryOptions({ queryKey: ['record', kind, id], queryFn: () => request<Records[K]>('GET', `/${kind}/${id}`) })
@@ -34,6 +37,27 @@ export function useSave<Sent>(kind: AnyKind) {
     mutationFn: ({ id, values }: { id?: number; values: Sent }) =>
       id === undefined ? request('POST', `/${kind}`, values) : request('PATCH', `/${kind}/${id}`, values),
     onSuccess: (_saved, _sent, _result, { client }) => void client.invalidateQueries(),
+  })
+}
+
+/** Marks a follow-up done or not done, from the dashboard's lists. */
+export function useMarkDone() {
+  return useMutation({
+    mutationFn: ({ id, done }: { id: number; done: boolean }) => request<Activity>('PATCH', `/activities/${id}`, { done }),
+    onSuccess: async (saved, { done }, _result, { client }) => {
+      // It changes lists at once. A dashboard asked for before the save would put it back for a moment.
+      await client.cancelQueries({ queryKey: dashboard.queryKey })
+      client.setQueryData(dashboard.queryKey, (data) => {
+        if (!data) return data
+        const without = (list: Activity[]) => list.filter(({ id }) => id !== saved.id)
+        const [waiting, finished] = [without(data.follow_ups), without(data.recently_done)]
+        return done
+          ? { ...data, follow_ups: waiting, recently_done: [saved, ...finished] }
+          : { ...data, follow_ups: [...waiting, saved].sort(byDueDate), recently_done: finished }
+      })
+      void client.invalidateQueries()
+    },
+    onError: (error) => toast.error(`The follow-up wasn't changed. ${error.message}`),
   })
 }
 

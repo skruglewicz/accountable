@@ -2,7 +2,7 @@
 
 from datetime import date
 
-from sqlalchemy import ColumnElement, Connection, select
+from sqlalchemy import ColumnElement, Connection, select, true
 
 from app.db import activities, contacts, deals, stage_changes
 from app.rules import days_past
@@ -24,12 +24,32 @@ def one_activity(conn: Connection, activity_id: int, today: date) -> dict:
     return _activities(conn, activities.c.id == activity_id, today)[0]
 
 
+def follow_ups(conn: Connection, today: date) -> list[dict]:
+    """Those not done yet, soonest first, so overdue ones lead."""
+    waiting = activities.c.follow_up_date.is_not(None) & activities.c.done_at.is_(None)
+    return _activities(conn, waiting, today, (activities.c.follow_up_date, activities.c.id))
+
+
+def recently_done(conn: Connection, today: date, most: int) -> list[dict]:
+    latest_done = (activities.c.done_at.desc(), activities.c.id.desc())
+    return _activities(conn, activities.c.done_at.is_not(None), today, latest_done, most)
+
+
+def latest(conn: Connection, today: date, most: int) -> list[dict]:
+    """The latest activities and stage changes on every record, together."""
+    logged = _activities(conn, true(), today, (activities.c.occurred_at.desc(), activities.c.id.desc()), most)
+    moved = _stage_changes(conn, true(), (stage_changes.c.changed_at.desc(), stage_changes.c.id.desc()), most)
+    return _newest_first(logged, moved)[:most]
+
+
 def _newest_first(*lists: list[dict]) -> list[dict]:
     entries = [entry for found in lists for entry in found]
     return sorted(entries, key=lambda entry: (entry["occurred_at"], entry["kind"], entry["id"]), reverse=True)
 
 
-def _activities(conn: Connection, which: ColumnElement[bool], today: date) -> list[dict]:
+def _activities(
+    conn: Connection, which: ColumnElement[bool], today: date, order: tuple[ColumnElement, ...] = (), most: int | None = None
+) -> list[dict]:
     found = conn.execute(
         select(
             activities.c.id,
@@ -49,6 +69,8 @@ def _activities(conn: Connection, which: ColumnElement[bool], today: date) -> li
             )
         )
         .where(which)
+        .order_by(*order)
+        .limit(most)
     )
     return [
         {
@@ -60,7 +82,9 @@ def _activities(conn: Connection, which: ColumnElement[bool], today: date) -> li
     ]
 
 
-def _stage_changes(conn: Connection, which: ColumnElement[bool]) -> list[dict]:
+def _stage_changes(
+    conn: Connection, which: ColumnElement[bool], order: tuple[ColumnElement, ...] = (), most: int | None = None
+) -> list[dict]:
     found = conn.execute(
         select(
             stage_changes.c.id,
@@ -72,6 +96,8 @@ def _stage_changes(conn: Connection, which: ColumnElement[bool]) -> list[dict]:
         )
         .join_from(stage_changes, deals)
         .where(which)
+        .order_by(*order)
+        .limit(most)
     )
     return [
         {"kind": "stage_change", **row, "description": f"Moved from {row['from_stage']} to {row['to_stage']}"}

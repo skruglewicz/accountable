@@ -84,3 +84,22 @@ export type Links = {
   contacts: { deals: number; activities: number }
   deals: { activities: number; stage_changes: number }
 }
+
+type Totals = { count: number; value: number; expected: number }
+
+/** Everything on the dashboard, worked out by the backend. */
+export type DashboardData = {
+  /** The date the backend treats as today. */
+  today: string
+  /** Deals won in each of the last twelve months, such as 2026-12, ending with this one. */
+  months: { month: string; revenue: number; deals: number }[]
+  open: Totals
+  stages: ({ stage: Stage } & Totals)[]
+  /** All deals that reached each stage. */
+  funnel: { stage: Stage; count: number; value: number }[]
+  /** Not done yet, soonest first. */
+  follow_ups: Activity[]
+  /** The last ten marked done, latest first. */
+  recently_done: Activity[]
+  recent: (Activity | StageChange)[]
+}

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { ArrowRight, Check, Mail, NotebookText, Pencil, Phone, Plus, Trash2, type LucideIcon } from 'lucide-react'
+import { Check, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { timelineOf, useSave } from '@/api/queries'
@@ -13,9 +13,8 @@ import { brief, TYPE_NAMES } from '@/lib/activity-form'
 import { formatDate, formatMoment } from '@/lib/format'
 import { ActivityForm } from './activity-form'
 import { DeleteActivityDialog } from './delete-dialog'
+import { EntryIcon } from './entry-icon'
 import { RecordLink } from './values'
-
-const ICONS: Record<Activity['type'], LucideIcon> = { note: NotebookText, call: Phone, email: Mail }
 
 /** How many entries a long timeline starts with. Drawing hundreds at once would be slow. */
 const FIRST = 50
@@ -76,13 +75,10 @@ type EntryProps = {
 
 function Entry({ entry, nameDeal, onEdit, onDelete }: EntryProps) {
   const activity = entry.kind === 'activity' ? entry : null
-  const Icon = activity ? ICONS[activity.type] : ArrowRight
   const name = brief(entry.description)
   return (
     <li className="flex gap-3.5 rounded-xl py-2.5">
-      <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-page">
-        <Icon className="size-4" />
-      </span>
+      <EntryIcon entry={entry} />
       <div className="min-w-0 flex-1">
         <p className="font-medium whitespace-pre-wrap wrap-anywhere">{entry.description}</p>
         <p className="mt-0.5 flex flex-wrap gap-x-3 text-[13px] text-slate">

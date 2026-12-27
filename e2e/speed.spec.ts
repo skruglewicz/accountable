@@ -1,6 +1,6 @@
 import { expect, loadLargeData, loadSampleData, test } from './fixtures'
 
-// R49, with 1,000 of each kind of record. Phases 6 and 7 add the dashboard.
+// R49, with 1,000 of each kind of record.
 test.beforeAll(loadLargeData)
 test.afterAll(loadSampleData)
 
@@ -83,6 +83,26 @@ for (const [address, searchFor, column] of [
     expect(Math.max(...sorted, searched)).toBeLessThan(200)
   })
 }
+
+test('the dashboard opens within a second, and shows every follow-up within 200 ms', async ({ page }) => {
+  const drawn = page.locator('.recharts-line-curve')
+  await page.goto('/')
+  await expect(drawn).toBeVisible()
+  const started = Date.now()
+  await page.goto('/')
+  await expect(drawn).toBeVisible()
+  const opened = Date.now() - started
+  const showedAll = await page.evaluate(async () => {
+    const from = performance.now()
+    ;[...document.querySelectorAll('button')].find((each) => each.innerText.startsWith('Show all'))!.click()
+    await new Promise((done) => requestAnimationFrame(() => setTimeout(done)))
+    return performance.now() - from
+  })
+  expect(await page.getByRole('checkbox').count()).toBeGreaterThan(100)
+  console.log('/', { opened, showedAll: Math.round(showedAll) })
+  expect(opened).toBeLessThan(1000)
+  expect(showedAll).toBeLessThan(200)
+})
 
 // The first contact and the first deal have hundreds of entries in their timelines.
 for (const address of ['/organizations/1', '/contacts/1', '/deals/1']) {

@@ -4,6 +4,7 @@ import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { vi } from 'vitest'
 import { createClient } from './api/client'
+import { EMPTY_DASHBOARD } from './lib/empty-dashboard'
 import { routes } from './routes'
 
 type Reply = { status?: number; body: unknown } | (() => Promise<never>)
@@ -14,7 +15,7 @@ export function fakeBackend(replies: Record<string, Reply> = {}) {
   vi.stubGlobal('fetch', async (address: string, { method = 'GET', body }: RequestInit = {}) => {
     const request = `${method} ${address.replace('/api', '')}`
     sent.push({ request, body: body ? JSON.parse(body as string) : undefined })
-    const reply = replies[request] ?? { body: [] }
+    const reply = replies[request] ?? { body: request === 'GET /dashboard' ? EMPTY_DASHBOARD : [] }
     if (typeof reply === 'function') return reply()
     return new Response(reply.status === 204 ? null : JSON.stringify(reply.body), { status: reply.status ?? 200 })
   })

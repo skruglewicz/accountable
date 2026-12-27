@@ -92,3 +92,24 @@ test('an activity is logged, and its follow-up marked done, without the mouse', 
   // The keyboard stays on the button, which now undoes it.
   await expect(page.getByRole('button', { name: 'Mark not done: Sent the plan' })).toBeFocused()
 })
+
+test('a follow-up is marked done on the dashboard, and undone, without the mouse', async ({ page }) => {
+  await page.goto('/')
+  const first = page.getByRole('region', { name: 'Follow-ups' }).getByRole('checkbox').first()
+  await expect(first).toBeVisible()
+  const name = (await first.getAttribute('aria-label'))!
+  await tabTo(page, name)
+  await page.keyboard.press('Space')
+  await expect(first).toBeChecked()
+  await expect(first).toBeFocused()
+
+  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press('Enter')
+  const back = page.getByRole('button', { name: 'Back to follow-ups' })
+  await expect(back).toBeFocused()
+  await tabTo(page, name)
+  await page.keyboard.press('Space')
+  const undone = page.getByRole('checkbox', { name, exact: true })
+  await expect(undone).not.toBeChecked()
+  await expect(undone).toBeFocused()
+})

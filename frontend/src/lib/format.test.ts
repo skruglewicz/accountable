@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { formatDate, formatMoment, formatMoney, formatShortMoney, lateBy, overdueBy } from './format'
+import { formatAxisMoney, formatDate, formatMoment, formatMoney, formatShortMoney, formatWhen, lateBy, overdueBy, plural } from './format'
 
 test.each([
   [0, '$0'],
@@ -38,4 +38,19 @@ test('late wording', () => {
   expect(lateBy(5)).toBe('Late by 5 days')
   expect(overdueBy(1)).toBe('Overdue by 1 day')
   expect(overdueBy(3)).toBe('Overdue by 3 days')
+})
+
+test('a recent moment shows its time today, and its date before that', () => {
+  expect(formatWhen('2026-12-26T09:40:00', '2026-12-26')).toBe('Today, 09:40')
+  expect(formatWhen('2026-12-25T23:59:00', '2026-12-26')).toBe('25 Dec 2026')
+})
+
+test('a count agrees with its word', () => {
+  expect(plural(0, 'deal')).toBe('0 deals')
+  expect(plural(1, 'deal')).toBe('1 deal')
+  expect(plural(1200, 'deal')).toBe('1,200 deals')
+})
+
+test('marks along an axis are never rounded into each other', () => {
+  expect([0, 500, 1000, 1500, 12_500, 1_250_000].map(formatAxisMoney)).toEqual(['$0', '$500', '$1K', '$1.5K', '$12.5K', '$1.25M'])
 })
