@@ -85,7 +85,8 @@ export function RecordsTable<Record extends { id: number; name: string }>({
           <input
             type="search"
             aria-label={`Search ${plural}`}
-            placeholder={`Search ${plural}`}
+            name="search"
+            placeholder={`Search ${plural}…`}
             autoComplete="off"
             spellCheck={false}
             className="w-full rounded-[10px] bg-page py-2.5 pr-3 pl-10 placeholder:text-slate"
@@ -238,8 +239,8 @@ function PageButton({ label, available, onClick, children }: PageButtonProps) {
   return (
     <Button
       aria-label={label}
-      aria-disabled={!available || undefined}
-      className="px-2.5 aria-disabled:cursor-default aria-disabled:opacity-40 aria-disabled:hover:bg-page"
+      busy={!available}
+      className="px-2.5 aria-disabled:opacity-40 aria-disabled:hover:bg-page"
       onClick={() => available && onClick()}
     >
       {children}

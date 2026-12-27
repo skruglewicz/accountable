@@ -5,7 +5,7 @@ import { EmptyState, ErrorState, LoadingState } from './states'
 
 test('loading is announced', () => {
   render(<LoadingState label="Loading deals" />)
-  expect(screen.getByRole('status').textContent).toBe('Loading deals')
+  expect(screen.getByRole('status').textContent).toBe('Loading deals…')
 })
 
 test('an error is announced, and can be tried again', () => {

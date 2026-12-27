@@ -231,7 +231,7 @@ test.each([
 
 test('a record that fails to load can be tried again', async () => {
   const { replies } = openRecord('/deals/9', { 'GET /deals/9': { status: 500, body: {} } })
-  expect(screen.getByRole('status').textContent).toBe('Loading deal')
+  expect(screen.getByRole('status').textContent).toBe('Loading deal…')
   expect((await screen.findByRole('alert')).textContent).toContain("The deal couldn't be loaded.")
   replies['GET /deals/9'] = { body: NETWORK }
   await userEvent.click(screen.getByRole('button', { name: 'Try again' }))

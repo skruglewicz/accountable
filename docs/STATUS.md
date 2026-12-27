@@ -1,12 +1,19 @@
-Phases 1 to 6 of `docs/plan.md` are done: the app starts with one command, and organizations, contacts and deals can be found, added, changed and deleted, in tables, on the pipeline board and on pages of their own. Contacts and deals have timelines, where activities and follow-ups are logged. The dashboard shows the figures, the charts, and what to follow up. Next: phase 7, finishing and proving it.
+The MVP is finished: all seven phases of `docs/plan.md` are done, and all eight success criteria in `docs/intent.md` are met. How each was shown is [below](#success-criteria).
 
 ## Running it
 
-Install [Node.js](https://nodejs.org) 24 or later and [uv](https://docs.astral.sh/uv) first. The first run needs the internet; after that, nothing does.
+**Install these first**, then open a new terminal so it finds them:
 
-- `npm run dev` starts Accountable at http://127.0.0.1:5173
-- `npm test` runs every test, on temporary databases
-- `npm run seed` replaces all data with the sample data. This is permanent: there's no undo and no backup.
+- [Node.js](https://nodejs.org) 24 or later. The installer for the LTS version is the simplest choice.
+- [uv](https://docs.astral.sh/uv/getting-started/installation/), which also gets the right Python for you.
+
+**Then, in the project's folder:**
+
+- `npm run dev` starts Accountable. Open http://127.0.0.1:5173 in a browser. The first start installs what's needed, which takes a minute or two and needs the internet. After that, nothing does. Press Ctrl+C in the terminal to stop it.
+- `npm run seed` resets the data: it replaces everything with the sample data, whether or not the app is running.
+- `npm test` runs every test, on databases of their own, so your data isn't touched. It takes about four minutes, and needs Google Chrome.
+
+**Resetting and deleting are permanent.** There's no undo and no backup. To keep a copy of your data, stop the app and copy `backend/data/accountable.db` somewhere safe.
 
 ## What works now
 
@@ -16,24 +23,38 @@ Install [Node.js](https://nodejs.org) 24 or later and [uv](https://docs.astral.s
 - **Dashboard:** opens with a sentence on the follow-ups that are overdue or due today. It shows revenue and deals won this month against last month, open pipeline, expected revenue, twelve months of wins as a line and as bars, open pipeline by stage, the sales funnel, and the ten latest activities and stage changes. It's up to date each time it's opened or the window regains focus.
 - **Follow-ups on the dashboard:** overdue first, eight at a time with "Show all". One marked done stays, crossed out, until you leave the page. "Recently done" lists the last ten, to mark any not done again.
 - **Organizations, Contacts and Deals** are tables with search, sorting and 50 rows to a page. Contacts can also be filtered by status, and each count follows the search. All of it is kept in the address, so refresh and Back return to the same view.
-- **Forms** add and edit each kind of record. Errors show beside their fields, and a failed save keeps what was typed. Editing sends only what changed, so it doesn't undo a change made elsewhere in the meantime.
+- **Forms** add and edit each kind of record. Errors show beside their fields, and a failed save keeps what was typed. Editing sends only what changed, so it doesn't undo a change made elsewhere in the meantime. Back, a refresh or closing the tab asks first if something typed would be lost.
 - **Deleting** asks first, names the record, and gives the real counts of what else is affected. It's permanent: there's no undo and no backup.
 - **Record pages:** every organization, contact and deal has its own page and address, with its details, the records it's linked to, edit and delete. Names in the tables and cards on the board open them. A record that doesn't exist says so, and leads back to its table.
 - **Timelines:** a contact's or a deal's page shows its activities and stage changes, newest first. A contact's includes those of the deals where they're the main contact, each naming its deal. Notes, calls and emails can be added, edited and deleted there, with an optional follow-up date that can be marked done and not done. Stage changes can't be changed.
 - **Pipeline:** cards can be dragged to any place in any column, and the totals change as they land. If a save fails, the card goes back with a message. Reopening a won or lost deal asks for a new close date.
-- **By keyboard:** Tab to a card, press Enter to open its deal, or Space to pick it up, move it with the arrow keys, Home or End, then press Space to drop it or Escape to cancel.
+- **By keyboard:** everything works without the mouse, and motion is off when the computer asks for less. On the board, Tab to a card, press Enter to open its deal, or Space to pick it up, move it with the arrow keys, Home or End, then press Space to drop it or Escape to cancel.
 - **Add deal** works from the menu on every page, and from each column at that stage.
 - The API under `/api` reads, adds, changes and deletes organizations, contacts, deals and activities. It also gives timelines, the counts for the delete messages, and which deals are late and which follow-ups are overdue. `GET /api/dashboard` gives everything on the dashboard, worked out in `backend/app/dashboard.py`.
 - The stage rules are in `backend/app/rules.py`, used by adding, editing and moving a deal. Each change is saved whole or not at all, before the app reports success.
 - The full sample data: 25 organizations, 60 contacts, 70 deals and 150 activities.
 - With 1,000 of each kind of record, each API request took under 60 ms on this computer.
-- Ready for later phases: the brand's colors and fonts, money and date formatting, buttons, messages, and the loading, error and empty states.
 
 ## Left open
 
 - A database made during phase 1 still holds the few placeholder records, because an existing database is never changed at startup. `npm run seed` replaces them with the full sample data.
-- Phase 1 was checked from a copy of the files in a new folder, because the work wasn't committed. A start from a real clone is in phase 7.
 - Mac and Linux are untested.
+- The tables have no migration tool yet. Add Alembic before the first change to them, or existing data could stop opening.
+
+## Success criteria
+
+The eight in `docs/intent.md`, with how each was shown to be met on 27 Dec 2026, on Windows 11 with Chrome.
+
+| Criterion | How it was shown |
+|---|---|
+| 1. Starts with one command | A fresh clone started with `npm run dev` and opened on the dashboard, with sample data on every screen. `start.spec`, `test_startup` and `test_seed` |
+| 2. Add, find, sort, edit, delete | Done by hand in the clone, and still there after a restart. The reset brought the sample data back. `tables.spec`, `forms.spec`, `test_records`, `test_delete` |
+| 3. Filter and linked records | Walkthrough, `tables.spec`, `records.spec` |
+| 4. Pipeline and stage rules | A deal was dragged through Proposal, Won, Negotiation and Lost, with the totals, dates and contact's status checked. `pipeline.spec`, `test_stage_rules`, `test_move` |
+| 5. Timelines and follow-ups | A call logged with a follow-up for today appeared in the timeline and on the dashboard, and was marked done. `timeline.spec`, `test_activities`, `test_dates` |
+| 6. Dashboard matches the data | Winning a $27,500 deal raised revenue won by exactly that. `dashboard.spec`, and `test_dashboard` against deals worked out by hand |
+| 7. Sharp and on brand | Every screen compared with the chosen mockup and the brand at 1280, 1440 and 1920 pixels wide, a `web-design-guidelines` review with its findings fixed, and no problems found by the axe accessibility checker |
+| 8. Used end to end | The walkthrough: 32 steps of a salesperson's work in a visible Chrome window, driven by a script, each screen checked by eye, with nothing in the console |
 
 ## History
 
@@ -78,3 +99,9 @@ Install [Node.js](https://nodejs.org) 24 or later and [uv](https://docs.astral.s
   - Every page, not only the dashboard, now refreshes when the window regains focus. Before, only switching browser tabs did that.
   - The browser tests' server has a cache of its own, so `npm test` also runs while the app is open.
   - Fixed a fault from phase 5: a record's edit form, left open while the record was changed in another window, could undo that change when saved.
+- Built phase 7, with 377 backend, 238 frontend and 86 browser tests.
+  - **Speed, measured in Chrome with 1,000 of each kind of record.** Every page opened in under 450 ms (the limit is 1 second). Sorting took at most 110 ms and searching at most 42 ms (the limit is 200 ms). Dragging a card held 60 frames a second, with no slow frames.
+  - **Keyboard.** Browser tests now cover every kind of action without the mouse, and that nothing moves when the computer asks for less motion. They found one fault: when a save or a deletion failed, the keyboard lost its place. Fixed.
+  - **Review.** Also fixed: something typed in a form was lost without warning on Back or a refresh; the question on reopening a deal didn't go to the missing date; "Loading" and the search boxes now end in "…"; and panel titles sat lower than in the mockup.
+  - **Review, left as they are.** Headings aren't in title case and dates aren't in the computer's own format, because the spec and the brand settle both. The dashboard's "Show all" and "Recently done" aren't in the address, because the list starts afresh each time it's opened (R38). A card on the board is a button, not a link, so it can't be opened in a new tab; the deal's name in the table can.
+  - **Offline.** The clone was started again with downloads blocked for its programs, and used in a Chrome that could reach only this computer. The computer's own network stayed on. Every section and the fonts worked, and nothing asked for the internet.

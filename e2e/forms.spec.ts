@@ -92,3 +92,39 @@ test.describe('when a save fails', () => {
     await expect(page.getByRole('dialog').getByLabel('Phone')).toHaveValue('555 0199')
   })
 })
+
+test("leaving with something typed asks first, and staying keeps it", async ({ page }) => {
+  await page.goto('/deals')
+  const open = page.locator('tbody tr').first().getByRole('link').first()
+  const deal = (await open.textContent())!
+  await open.click()
+  for (const add of [page.getByRole('main').getByRole('button', { name: 'Edit', exact: true }), page.getByRole('banner').getByRole('button', { name: 'Add deal' })]) {
+    await expect(page.getByRole('heading', { level: 1, name: deal })).toBeVisible()
+    await add.click()
+    const name = page.getByRole('dialog').getByLabel('Name')
+    await name.fill('Half typed')
+
+    const asked: string[] = []
+    page.once('dialog', (question) => (asked.push(question.type()), question.dismiss()))
+    await page.evaluate(() => history.back())
+    await expect.poll(() => asked).toEqual(['confirm'])
+    await expect(page).toHaveURL(/deals\/\d+$/)
+    await expect(name).toHaveValue('Half typed')
+
+    page.once('dialog', (question) => (asked.push(question.type()), question.dismiss()))
+    await page.evaluate(() => void setTimeout(() => location.reload()))
+    await expect.poll(() => asked).toEqual(['confirm', 'beforeunload'])
+    await expect(name).toHaveValue('Half typed')
+
+    page.once('dialog', (question) => question.accept())
+    await page.evaluate(() => history.back())
+    await expect(page).toHaveURL('/deals')
+    await expect(page.getByRole('dialog')).toBeHidden()
+    await page.goForward()
+  }
+
+  // With nothing typed, nothing is asked.
+  await page.getByRole('main').getByRole('button', { name: 'Edit', exact: true }).click()
+  await page.goBack()
+  await expect(page).toHaveURL('/deals')
+})

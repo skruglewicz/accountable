@@ -13,7 +13,8 @@ test('the board opens within a second, and dragging a card is smooth', async ({ 
   const started = Date.now()
   await page.goto('/pipeline')
   await expect(cards.first()).toBeVisible()
-  expect(Date.now() - started).toBeLessThan(1000)
+  const opened = Date.now() - started
+  expect(opened).toBeLessThan(1000)
 
   const box = (await cards.first().boundingBox())!
   await page.mouse.move(box.x + 40, box.y + 30)
@@ -36,6 +37,7 @@ test('the board opens within a second, and dragging a card is smooth', async ({ 
   await page.waitForTimeout(500)
   const frames = await page.evaluate(() => (window as unknown as { frames: number[] }).frames)
   await page.mouse.up()
+  console.log('/pipeline', { opened, slowestFrame: Math.round(Math.max(...frames)), slow: frames.filter((length) => length > 34).length, of: frames.length })
   // A dropped frame or two can be the computer's doing. More than one in fifty would be seen.
   expect(frames.length).toBeGreaterThan(50)
   expect(frames.filter((length) => length > 34).length / frames.length).toBeLessThan(0.02)

@@ -6,7 +6,7 @@ import { fakeBackend, open } from '@/test-app'
 test('the board says when it is loading', async () => {
   fakeBackend({ 'GET /deals': () => new Promise(() => {}) })
   open('/pipeline')
-  expect((await screen.findByRole('status')).textContent).toBe('Loading deals')
+  expect((await screen.findByRole('status')).textContent).toBe('Loading deals…')
 })
 
 test('a board that fails to load can be tried again', async () => {

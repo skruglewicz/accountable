@@ -18,7 +18,7 @@ export function Dialog({ title, description, onClose, onCloseAutoFocus, children
   return (
     <Radix.Root open onOpenChange={(open) => !open && onClose()}>
       <Radix.Portal>
-        <Radix.Overlay className="fixed inset-0 z-20 grid place-items-center overflow-y-auto bg-midnight/50 p-6">
+        <Radix.Overlay className="fixed inset-0 z-20 grid place-items-center overflow-y-auto overscroll-contain bg-midnight/50 p-6">
           <Radix.Content
             onInteractOutside={(event) => event.preventDefault()}
             onCloseAutoFocus={(event) => {

@@ -1,6 +1,6 @@
 import { Plus } from 'lucide-react'
 import { useCallback, useState } from 'react'
-import { NavLink, Outlet, ScrollRestoration, useOutletContext } from 'react-router'
+import { NavLink, Outlet, ScrollRestoration, useLocation, useOutletContext } from 'react-router'
 import type { Stage } from '@/lib/stages'
 import { DealForm } from './records/deal-form'
 import { Button } from './ui/button'
@@ -22,8 +22,11 @@ export function useAddDealForm() {
 }
 
 export function Layout() {
-  const [adding, setAdding] = useState<Stage | null>(null)
-  const addDeal = useCallback((stage: Stage) => setAdding(stage), [])
+  const { key: page } = useLocation()
+  // Only for the page it was opened on, so Back closes it.
+  const [adding, setAdding] = useState<{ stage: Stage; page: string } | null>(null)
+  if (adding && adding.page !== page) setAdding(null)
+  const addDeal = useCallback((stage: Stage) => setAdding({ stage, page }), [page])
   return (
     // A page marked data-fill, such as the board, takes the window's height and scrolls inside itself.
     <div className="flex min-h-dvh flex-col has-data-fill:h-[max(100dvh,560px)]">
@@ -34,7 +37,7 @@ export function Layout() {
         Skip to content
       </a>
       <header className="flex items-center gap-8 px-9 pt-5">
-        <span className="text-[21px] font-bold tracking-tight">Accountable</span>
+        <span translate="no" className="text-[21px] font-bold tracking-tight">Accountable</span>
         <nav aria-label="Main" className="flex gap-1">
           {sections.map(({ to, name }) => (
             <NavLink
@@ -54,7 +57,7 @@ export function Layout() {
       <main id="main" tabIndex={-1} className="flex min-h-0 flex-1 flex-col px-9 pt-7 pb-9 outline-none has-data-fill:pb-0">
         <Outlet context={{ addDeal } satisfies LayoutContext} />
       </main>
-      {adding && <DealForm stage={adding} onClose={() => setAdding(null)} />}
+      {adding && <DealForm stage={adding.stage} onClose={() => setAdding(null)} />}
       <Toaster />
       <ScrollRestoration />
     </div>

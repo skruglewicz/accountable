@@ -25,7 +25,7 @@ export function DeleteDialog({ kind, record, onClose, onDeleted }: DeleteDialogP
           ? deleteMessage(kind, links.data)
           : links.isError
             ? `What's linked to this ${one} couldn't be checked. ${links.error.message}`
-            : `Checking what's linked to this ${one}`
+            : `Checking what's linked to this ${one}…`
       }
       ready={!!links.data}
       onRetry={links.isError && !links.data ? () => void links.refetch() : undefined}
@@ -68,6 +68,7 @@ function DeleteQuestion({ kind, id, title, description, ready, onRetry, onClose,
   const deleted = useRef(false)
 
   async function remove() {
+    if (isPending) return
     try {
       await mutateAsync(id)
     } catch {
@@ -103,8 +104,8 @@ function DeleteQuestion({ kind, id, title, description, ready, onRetry, onClose,
           </Button>
         )}
         <Button onClick={onClose}>Cancel</Button>
-        <Button variant="delete" disabled={!ready || isPending} onClick={() => void remove()}>
-          {isPending ? 'Deleting' : `Delete ${one}`}
+        <Button variant="delete" disabled={!ready} busy={isPending} onClick={() => void remove()}>
+          {isPending ? 'Deleting…' : `Delete ${one}`}
         </Button>
       </div>
     </Dialog>

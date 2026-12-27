@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { Deal } from '@/api/types'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
@@ -18,10 +18,12 @@ export function ReopenDialog({ deal, stage, onReopen, onCancel }: ReopenDialogPr
   const [date, setDate] = useState('')
   const [error, setError] = useState<string>()
 
+  const input = useRef<HTMLInputElement>(null)
+
   function send() {
-    if (!date) return setError('Choose a new expected close date')
-    if (date < today()) return setError('Choose today or a later date')
-    onReopen(date)
+    if (date >= today()) return onReopen(date)
+    setError(date ? 'Choose today or a later date' : 'Choose a new expected close date')
+    input.current?.focus()
   }
 
   return (
@@ -40,8 +42,18 @@ export function ReopenDialog({ deal, stage, onReopen, onCancel }: ReopenDialogPr
         }}
       >
         <Field label="Expected close date" required mono error={error}>
-          {(input) => (
-            <input type="date" min={today()} max="9999-12-31" value={date} onChange={({ target }) => setDate(target.value)} {...input} />
+          {(field) => (
+            <input
+              ref={input}
+              type="date"
+              name="close_date"
+              autoComplete="off"
+              min={today()}
+              max="9999-12-31"
+              value={date}
+              onChange={({ target }) => setDate(target.value)}
+              {...field}
+            />
           )}
         </Field>
         <div className="mt-6 flex justify-end gap-2.5">

@@ -6,7 +6,7 @@ export function Choices({ from, current }: { from: Choice[] | undefined; current
   const missing = current?.id && !known.some(({ id }) => id === current.id) ? [{ id: current.id, name: current.name ?? '' }] : []
   return (
     <>
-      <option value="">{from ? 'None' : 'Loading'}</option>
+      <option value="">{from ? 'None' : 'Loading…'}</option>
       {[...known, ...missing]
         .sort((a, b) => a.name.localeCompare(b.name))
         .map(({ id, name }) => (

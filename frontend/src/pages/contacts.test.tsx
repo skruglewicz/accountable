@@ -128,7 +128,7 @@ test('a search with no matches says so, and can be cleared', async () => {
 test('while loading, after an error, and with no contacts', async () => {
   const { replies } = fakeBackend({ 'GET /contacts': { status: 500, body: {} } })
   open('/contacts')
-  expect(screen.getByRole('status').textContent).toBe('Loading contacts')
+  expect(screen.getByRole('status').textContent).toBe('Loading contacts…')
   expect((await screen.findByRole('alert')).textContent).toContain("The contacts couldn't be loaded.")
   replies['GET /contacts'] = { body: [] }
   await userEvent.click(screen.getByRole('button', { name: 'Try again' }))

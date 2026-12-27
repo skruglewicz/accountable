@@ -120,13 +120,13 @@ Then stop, so the work can be looked at and committed as "Build: phase 1", "Buil
 
 **Goal:** all eight success criteria in `docs/intent.md` met, with evidence. Covers R5 and R49 everywhere.
 
-- [ ] Speed measured on every page with 1,000 of each kind of record
-- [ ] Every action done by keyboard alone, and motion off when the computer asks for less
-- [ ] A review with the `web-design-guidelines` skill, with the findings fixed
-- [ ] Every screen compared with the chosen mockup and the `brand` skill at 1280, 1440 and 1920 pixels wide
-- [ ] A full walkthrough in a real browser as a salesperson: every section and every action, with a clean console
-- [ ] A start from a fresh clone, then use with the network off
-- [ ] `docs/STATUS.md` with how to install Node.js and uv first, how to start, reset and test the app, and a warning that resetting and deleting are permanent
+- [x] Speed measured on every page with 1,000 of each kind of record
+- [x] Every action done by keyboard alone, and motion off when the computer asks for less
+- [x] A review with the `web-design-guidelines` skill, with the findings fixed
+- [x] Every screen compared with the chosen mockup and the `brand` skill at 1280, 1440 and 1920 pixels wide
+- [x] A full walkthrough in a real browser as a salesperson: every section and every action, with a clean console
+- [x] A start from a fresh clone, then use with the network off
+- [x] `docs/STATUS.md` with how to install Node.js and uv first, how to start, reset and test the app, and a warning that resetting and deleting are permanent
 
 **Check:** go through the success criteria table at the end of `docs/spec.md` line by line, and note in `docs/STATUS.md` how each one was shown to be met.
 
