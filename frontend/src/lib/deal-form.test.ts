@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
-import { blankDeal, chooseContact, chooseStage, dealSchema } from './deal-form'
+import type { Deal } from '@/api/types'
+import { blankDeal, chooseContact, chooseStage, dealChanges, dealFields, dealSchema } from './deal-form'
 
 const TODAY = '2026-12-26'
 const good = { ...blankDeal('New', TODAY), name: ' Network upgrade ', value: '48500', close_date: '2027-01-31' }
@@ -70,4 +71,51 @@ test('choosing a main contact fills in an empty organization and leaves a filled
   expect(chooseContact({ ...good, organization_id: '5' }, '7', contacts)).toBe('5')
   expect(chooseContact(good, '8', contacts)).toBe('')
   expect(chooseContact(good, '', contacts)).toBe('')
+})
+
+const saved = {
+  id: 9, name: 'Payroll', organization_id: 3, contact_id: 7, stage: 'Proposal', value: 20000, probability: 60, close_date: '2026-12-01',
+} as Deal
+const won = { ...saved, stage: 'Won', probability: 100, close_date: '2026-12-10' } as Deal
+
+test('a saved deal fills in the form', () => {
+  expect(dealFields(saved)).toEqual({
+    name: 'Payroll', stage: 'Proposal', value: '20000', probability: '60', close_date: '2026-12-01', organization_id: '3', contact_id: '7',
+  })
+  expect(dealFields({ ...saved, organization_id: null }).organization_id).toBe('')
+})
+
+test('closing a saved deal in the form dates it today, even if it was late', () => {
+  expect(chooseStage(dealFields(saved), 'Won', TODAY, saved)).toEqual({ probability: '100', close_date: TODAY })
+  expect(chooseStage(dealFields(won), 'Lost', TODAY, won)).toEqual({ probability: '0', close_date: TODAY })
+})
+
+test('choosing the saved stage again brings back its own probability and date', () => {
+  const chosen = { ...dealFields(saved), stage: 'Won' as const, probability: '100', close_date: TODAY }
+  expect(chooseStage(chosen, 'Proposal', TODAY, saved)).toEqual({ probability: '60', close_date: '2026-12-01' })
+  expect(chooseStage(chosen, 'New', TODAY, saved)).toEqual({ probability: '10', close_date: '2026-12-01' })
+})
+
+test('reopening a saved deal asks for a new date, today or later', () => {
+  expect(chooseStage(dealFields(won), 'New', TODAY, won)).toEqual({ probability: '10', close_date: '' })
+  const reopened = { ...dealFields(won), stage: 'New' as const, probability: '10' }
+  // A date chosen since is kept when the stage is changed again.
+  expect(chooseStage({ ...reopened, close_date: '2027-02-01' }, 'Qualified', TODAY, won).close_date).toBe('2027-02-01')
+  const check = (close_date: string) => dealSchema(TODAY, won).safeParse({ ...reopened, close_date }).error?.issues[0].message
+  expect(check('2026-12-25')).toBe('Choose today or a later date')
+  expect(check(TODAY)).toBeUndefined()
+})
+
+test("a closing date that isn't changing is left alone, even if today is now before it", () => {
+  const check = (close_date: string) => dealSchema('2026-12-09', won).safeParse({ ...dealFields(won), close_date }).success
+  expect(check('2026-12-10')).toBe(true)
+  expect(check('2026-12-11')).toBe(false)
+})
+
+test('editing sends what changed, and what the stage and main contact would otherwise fill in', () => {
+  const sent = (fields: object) => dealChanges(saved, dealSchema(TODAY, saved).parse({ ...dealFields(saved), ...fields }))
+  expect(sent({})).toEqual({})
+  expect(sent({ value: '$25,000' })).toEqual({ value: 25000 })
+  expect(sent({ stage: 'Negotiation' })).toEqual({ stage: 'Negotiation', probability: 60, close_date: '2026-12-01' })
+  expect(sent({ contact_id: '' })).toEqual({ contact_id: null, organization_id: 3 })
 })

@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query'
-import { render } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { vi } from 'vitest'
@@ -16,7 +16,7 @@ export function fakeBackend(replies: Record<string, Reply> = {}) {
     sent.push({ request, body: body ? JSON.parse(body as string) : undefined })
     const reply = replies[request] ?? { body: [] }
     if (typeof reply === 'function') return reply()
-    return new Response(JSON.stringify(reply.body), { status: reply.status ?? 200 })
+    return new Response(reply.status === 204 ? null : JSON.stringify(reply.body), { status: reply.status ?? 200 })
   })
   return { sent, replies }
 }
@@ -29,4 +29,12 @@ export function open(address: string, router = createMemoryRouter(routes, { init
       <RouterProvider router={router} />
     </QueryClientProvider>,
   )
+}
+
+/** What each cell in the table says, row by row, without the headings. */
+export function tableRows() {
+  return screen
+    .getAllByRole('row')
+    .slice(1)
+    .map((row) => [...row.children].map((cell) => cell.textContent))
 }

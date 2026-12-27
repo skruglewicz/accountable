@@ -1,6 +1,6 @@
 import { expect, loadLargeData, loadSampleData, test } from './fixtures'
 
-// R49, with 1,000 of each kind of record. Phase 7 adds the other pages.
+// R49, with 1,000 of each kind of record. Phases 5 to 7 add the other pages.
 test.beforeAll(loadLargeData)
 test.afterAll(loadSampleData)
 
@@ -40,3 +40,46 @@ test('the board opens within a second, and dragging a card is smooth', async ({ 
   expect(frames.length).toBeGreaterThan(50)
   expect(frames.filter((length) => length > 34).length / frames.length).toBeLessThan(0.02)
 })
+
+for (const [address, searchFor, column] of [
+  ['/organizations', 'health', 'Open value'],
+  ['/contacts', 'person5', 'Email'],
+  ['/deals', 'deal 09', 'Stage'],
+]) {
+  test(`${address} opens within a second, and searches and sorts within 200 ms`, async ({ page }) => {
+    const rows = page.locator('tbody tr')
+    await page.goto(address)
+    await expect(rows.first()).toBeVisible()
+    const started = Date.now()
+    await page.goto(address)
+    await expect(rows.first()).toBeVisible()
+    const opened = Date.now() - started
+
+    /** How long until the change has been drawn, measured inside the page. */
+    const timed = (change: 'search' | 'sort') =>
+      page.evaluate(
+        async ({ change, searchFor, column }) => {
+          const drawn = () => new Promise((done) => requestAnimationFrame(() => setTimeout(done)))
+          const table = () => document.querySelector('table')!
+          const before = table().innerText
+          const from = performance.now()
+          if (change === 'search') {
+            const input = document.querySelector<HTMLInputElement>('input[type=search]')!
+            Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, searchFor)
+            input.dispatchEvent(new Event('input', { bubbles: true }))
+          } else {
+            ;[...document.querySelectorAll<HTMLElement>('th button')].find((each) => each.innerText.trim() === column)!.click()
+          }
+          do await drawn()
+          while (table().innerText === before && performance.now() - from < 2000)
+          return performance.now() - from
+        },
+        { change, searchFor, column },
+      )
+    const sorted = [await timed('sort'), await timed('sort')]
+    const searched = await timed('search')
+    console.log(address, { opened, sorted: sorted.map(Math.round), searched: Math.round(searched) })
+    expect(opened).toBeLessThan(1000)
+    expect(Math.max(...sorted, searched)).toBeLessThan(200)
+  })
+}

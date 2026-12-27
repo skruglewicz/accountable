@@ -1,6 +1,6 @@
 import { Plus } from 'lucide-react'
 import { useCallback, useState } from 'react'
-import { NavLink, Outlet, useOutletContext } from 'react-router'
+import { NavLink, Outlet, ScrollRestoration, useOutletContext } from 'react-router'
 import type { Stage } from '@/lib/stages'
 import { DealForm } from './records/deal-form'
 import { Button } from './ui/button'
@@ -56,6 +56,7 @@ export function Layout() {
       </main>
       {adding && <DealForm stage={adding} onClose={() => setAdding(null)} />}
       <Toaster />
+      <ScrollRestoration />
     </div>
   )
 }

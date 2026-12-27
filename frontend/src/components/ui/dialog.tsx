@@ -1,6 +1,6 @@
 import { X } from 'lucide-react'
 import { Dialog as Radix } from 'radix-ui'
-import type { ComponentProps, ReactNode } from 'react'
+import { useState, type ComponentProps, type ReactNode } from 'react'
 
 type DialogProps = {
   title: string
@@ -13,17 +13,24 @@ type DialogProps = {
 
 /** A question or a form over the page. Escape closes it, but a stray click outside doesn't, so typing isn't lost. */
 export function Dialog({ title, description, onClose, onCloseAutoFocus, children }: DialogProps) {
+  // Radix only knows a button that's its own trigger, and these dialogs are opened from anywhere.
+  const [opener] = useState(() => document.activeElement)
   return (
     <Radix.Root open onOpenChange={(open) => !open && onClose()}>
       <Radix.Portal>
         <Radix.Overlay className="fixed inset-0 z-20 grid place-items-center overflow-y-auto bg-midnight/50 p-6">
           <Radix.Content
             onInteractOutside={(event) => event.preventDefault()}
-            onCloseAutoFocus={onCloseAutoFocus}
+            onCloseAutoFocus={(event) => {
+              onCloseAutoFocus?.(event)
+              if (event.defaultPrevented) return
+              event.preventDefault()
+              if (opener instanceof HTMLElement) opener.focus()
+            }}
             {...(!description && { 'aria-describedby': undefined })}
             className="relative w-full max-w-[520px] rounded-2xl bg-white p-7 outline-none"
           >
-            <Radix.Title className="pr-10 text-xl font-semibold tracking-tight">{title}</Radix.Title>
+            <Radix.Title className="pr-10 text-xl font-semibold tracking-tight wrap-anywhere">{title}</Radix.Title>
             {description && <Radix.Description className="mt-1.5 text-slate">{description}</Radix.Description>}
             <div className="mt-5">{children}</div>
             <Radix.Close

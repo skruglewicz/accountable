@@ -44,3 +44,10 @@ export type Deal = {
   created_at: string
   updated_at: string
 }
+
+/** How many records are linked to one, for the question asked before deleting it. */
+export type Links = {
+  organizations: { contacts: number; deals: number }
+  contacts: { deals: number; activities: number }
+  deals: { activities: number; stage_changes: number }
+}

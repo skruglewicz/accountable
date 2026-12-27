@@ -83,11 +83,11 @@ Then stop, so the work can be looked at and committed as "Build: phase 1", "Buil
 
 **Goal:** every organization, contact and deal can be found, added, changed and deleted. Covers R2 to R4, R7 to R10 in the forms, R12 to R15 and R41.
 
-- [ ] One shared table: search, sorting, 50 rows to a page, and all of it kept in the address
-- [ ] Organizations, Contacts and Deals tables with the columns in the spec
-- [ ] The contact status filter with its counts, working together with search
-- [ ] Organization and contact forms, and editing with the deal form from phase 3
-- [ ] The delete question, with the record's name and real counts
+- [x] One shared table: search, sorting, 50 rows to a page, and all of it kept in the address
+- [x] Organizations, Contacts and Deals tables with the columns in the spec
+- [x] The contact status filter with its counts, working together with search
+- [x] Organization and contact forms, and editing with the deal form from phase 3
+- [x] The delete question, with the record's name and real counts
 
 **Check:** for each table, a browser test adds, finds, sorts, edits and deletes a record, and the result is still there after a refresh. Blanks sort last, and stages sort in pipeline order.
 

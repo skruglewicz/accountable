@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import type { Deal } from '@/api/types'
+import { changed, link, name } from './fields'
 import { formatMoney } from './format'
 import { isOpen, STAGES, USUAL_PROBABILITY, type Stage } from './stages'
 
@@ -15,13 +17,11 @@ export type DealFields = {
   contact_id: string
 }
 
-const link = z.string().transform((id) => (id ? Number(id) : null))
-
 /** Checks the fields and turns them into what the backend expects. The messages match the backend's. */
-export function dealSchema(today: string) {
+export function dealSchema(today: string, saved?: Deal) {
   return z
     .object({
-      name: z.string().trim().min(1, 'Enter a name'),
+      name,
       stage: z.enum(STAGES),
       value: z
         .string()
@@ -43,12 +43,13 @@ export function dealSchema(today: string) {
       contact_id: link,
     })
     .superRefine((deal, context) => {
-      if (!isOpen(deal.stage) && deal.close_date > today) {
-        context.addIssue({
-          code: 'custom',
-          path: ['close_date'],
-          message: `A ${deal.stage.toLowerCase()} deal can't close in the future`,
-        })
+      const refuse = (message: string) => context.addIssue({ code: 'custom', path: ['close_date'], message })
+      if (!isOpen(deal.stage)) {
+        // A date that isn't changing is left alone, as in the backend.
+        const unchanged = deal.stage === saved?.stage && deal.close_date === saved.close_date
+        if (deal.close_date > today && !unchanged) refuse(`A ${deal.stage.toLowerCase()} deal can't close in the future`)
+      } else if (saved && !isOpen(saved.stage) && deal.close_date < today) {
+        refuse('Choose today or a later date')
       }
     })
 }
@@ -67,13 +68,41 @@ export function blankDeal(stage: Stage, today: string): DealFields {
   }
 }
 
-/** What else changes in the form when a stage is chosen. */
-export function chooseStage(fields: DealFields, stage: Stage, today: string) {
+export function dealFields(deal: Deal): DealFields {
+  return {
+    name: deal.name,
+    stage: deal.stage,
+    value: String(deal.value),
+    probability: String(deal.probability),
+    close_date: deal.close_date,
+    organization_id: String(deal.organization_id ?? ''),
+    contact_id: String(deal.contact_id ?? ''),
+  }
+}
+
+/** What to send for a saved deal. */
+export function dealChanges(saved: Deal, deal: DealToSend) {
+  const changes = changed(saved, deal)
+  // The backend fills these in when they're left out, so what the form shows is always sent.
+  if (changes.stage) Object.assign(changes, { probability: deal.probability, close_date: deal.close_date })
+  if (changes.contact_id !== undefined) changes.organization_id = deal.organization_id
+  return changes
+}
+
+/** What else changes in the form when a stage is chosen. `saved` is the deal as it was, when editing one. */
+export function chooseStage(fields: DealFields, stage: Stage, today: string, saved?: Deal) {
+  if (stage === saved?.stage) return { probability: String(saved.probability), close_date: saved.close_date }
+  const probability = String(USUAL_PROBABILITY[stage])
   let { close_date } = fields
-  if (!isOpen(stage) && (!close_date || close_date > today)) close_date = today
-  // Today was filled in for the closed stage, so it isn't anyone's choice of an expected date.
-  if (isOpen(stage) && !isOpen(fields.stage) && close_date === today) close_date = ''
-  return { probability: String(USUAL_PROBABILITY[stage]), close_date }
+  if (!isOpen(stage)) {
+    // A saved deal closes today. For one being added, a past date already typed is when it closed.
+    if (saved || !close_date || close_date > today) close_date = today
+  } else if (!isOpen(fields.stage)) {
+    if (saved) close_date = isOpen(saved.stage) ? saved.close_date : ''
+    // Today was filled in for the closed stage, so it isn't anyone's choice of an expected date.
+    else if (close_date === today) close_date = ''
+  }
+  return { probability, close_date }
 }
 
 /** The organization once a main contact is chosen: theirs if it was empty, otherwise unchanged. */

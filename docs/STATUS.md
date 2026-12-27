@@ -1,4 +1,4 @@
-Phases 1 to 3 of `docs/plan.md` are done: the app starts with one command, the backend has all its records, rules and sample data, and the pipeline board works. The other four pages are still empty. Next: phase 4, tables and forms.
+Phases 1 to 4 of `docs/plan.md` are done: the app starts with one command, and organizations, contacts and deals can be found, added, changed and deleted, in tables and on the pipeline board. The dashboard is still empty, and records have no pages of their own yet. Next: phase 5, record pages and timelines.
 
 ## Running it
 
@@ -12,7 +12,10 @@ Install [Node.js](https://nodejs.org) 24 or later and [uv](https://docs.astral.s
 
 - The setup check installs what's missing, and says so if Node.js is too old, uv is missing or a port is taken.
 - The database has its five tables, with their limits and links. It's created and filled on the first start and left alone after that.
-- The menu opens all five sections. Each page but Pipeline is empty for now.
+- The menu opens all five sections. The dashboard is empty for now.
+- **Organizations, Contacts and Deals** are tables with search, sorting and 50 rows to a page. Contacts can also be filtered by status, and each count follows the search. All of it is kept in the address, so refresh and Back return to the same view.
+- **Forms** add and edit each kind of record. Errors show beside their fields, and a failed save keeps what was typed. Editing sends only what changed, so it doesn't undo a change made elsewhere in the meantime.
+- **Deleting** asks first, names the record, and gives the real counts of what else is affected. It's permanent: there's no undo and no backup.
 - **Pipeline:** cards can be dragged to any place in any column, and the totals change as they land. If a save fails, the card goes back with a message. Reopening a won or lost deal asks for a new close date.
 - **By keyboard:** Tab to a card, press Space to pick it up, move it with the arrow keys, Home or End, then press Space to drop it or Escape to cancel.
 - **Add deal** works from the menu on every page, and from each column at that stage.
@@ -25,7 +28,7 @@ Install [Node.js](https://nodejs.org) 24 or later and [uv](https://docs.astral.s
 ## Left open
 
 - A database made during phase 1 still holds the few placeholder records, because an existing database is never changed at startup. `npm run seed` replaces them with the full sample data.
-- Clicking a card does nothing yet. It opens the deal once deals have a page, in phase 5.
+- Clicking a card, or a name in a table, does nothing yet. It opens the record once records have pages, in phase 5.
 - Phase 1 was checked from a copy of the files in a new folder, because the work wasn't committed. A start from a real clone is in phase 7.
 - Mac and Linux are untested.
 
@@ -52,3 +55,9 @@ Install [Node.js](https://nodejs.org) 24 or later and [uv](https://docs.astral.s
   - `@dnd-kit/sortable` isn't used. `@dnd-kit/core` does the dragging, and the landing place is worked out from TanStack Virtual's measurements, so it also works for cards that aren't drawn.
   - Fixed four faults found in a review of phase 2: numbers in quotes, and a close date of 0, were accepted as dates; a time in the year 1 caused a server error; and a won or lost deal couldn't be edited or moved if the computer's date went back.
   - Pages ask again by themselves for a few seconds if the backend isn't ready yet.
+- Built phase 4, with 365 backend, 179 frontend and 43 browser tests.
+  - **Speed, measured in Chrome with 1,000 of each kind of record.** Each table opened in under 450 ms, and searching or sorting took under 90 ms. `e2e/speed.spec.ts` keeps checking this.
+  - TanStack Table 9 does the searching, filtering, counting and sorting. The page of rows is cut from its result, because the page number comes from the address.
+  - Search covers text columns only, not numbers or dates. Numbers sort largest first on the first click, and everything else from the start.
+  - In the deal form, moving a saved deal to Won or Lost dates it today, even if it was late. Choosing its saved stage again brings back its own probability and date.
+  - Fixed a fault from phase 3: closing a form lost the keyboard's place. It now goes back to the button that opened the form.

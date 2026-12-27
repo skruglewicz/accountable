@@ -8,7 +8,7 @@ const ORGANIZATIONS = [{ id: 3, name: 'Tarn Logistics' }]
 
 async function openForm(replies = {}) {
   const backend = fakeBackend({ 'GET /contacts': { body: CONTACTS }, 'GET /organizations': { body: ORGANIZATIONS }, ...replies })
-  open('/deals')
+  open('/')
   await userEvent.click(screen.getByRole('button', { name: 'Add deal' }))
   await screen.findByRole('option', { name: 'Priya Shah' })
   await screen.findByRole('option', { name: 'Tarn Logistics' })
