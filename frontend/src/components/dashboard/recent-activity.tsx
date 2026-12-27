@@ -11,7 +11,7 @@ export function RecentActivity({ data: { recent, today } }: { data: DashboardDat
       {recent.length ? (
         <ol>
           {recent.map((entry) => (
-            <li key={`${entry.kind} ${entry.id}`} className="flex gap-3 py-2">
+            <li key={`${entry.kind} ${entry.id}`} className="flex gap-3 py-[9px]">
               <EntryIcon entry={entry} />
               <div className="min-w-0 flex-1">
                 <p className="line-clamp-2 wrap-anywhere">{entry.description}</p>

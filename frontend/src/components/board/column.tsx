@@ -83,14 +83,14 @@ export const Column = memo(function Column({ stage, all, deals, space, register,
   return (
     <section ref={section} aria-label={stage} className="flex min-h-0 flex-col">
       <header className={cn('rounded-[18px] px-4 pt-3.5 pb-3', fill, on)}>
-        <h2 className="flex justify-between text-[19px] leading-snug font-bold">
+        <h2 className="flex justify-between text-[19px] leading-[1.3] font-bold">
           {stage}
-          <span className="font-mono">
+          <span className="font-mono tracking-tighter">
             {count}
             <span className="sr-only">{count === 1 ? ' deal' : ' deals'}</span>
           </span>
         </h2>
-        <p className="font-mono text-2xl leading-snug font-bold tracking-tighter">{formatMoney(value)}</p>
+        <p className="font-mono text-2xl leading-[1.45] font-bold tracking-tighter">{formatMoney(value)}</p>
       </header>
       <div className="flex items-center justify-between px-1 py-2.5 text-[13px]">
         <span>

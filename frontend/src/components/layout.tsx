@@ -36,14 +36,14 @@ export function Layout() {
       >
         Skip to content
       </a>
-      <header className="flex items-center gap-8 px-9 pt-5">
+      <header className="flex items-center gap-[34px] px-9 pt-5">
         <span translate="no" className="text-[21px] font-bold tracking-tight">Accountable</span>
         <nav aria-label="Main" className="flex gap-1">
           {sections.map(({ to, name }) => (
             <NavLink
               key={to}
               to={to}
-              className="rounded-full px-4 py-2.5 font-medium transition-colors hover:bg-white aria-[current]:bg-midnight aria-[current]:text-white"
+              className="rounded-full px-[15px] py-[9px] font-medium transition-colors hover:bg-white aria-[current]:bg-midnight aria-[current]:text-white"
             >
               {name}
             </NavLink>
@@ -54,7 +54,7 @@ export function Layout() {
           Add deal
         </Button>
       </header>
-      <main id="main" tabIndex={-1} className="flex min-h-0 flex-1 flex-col px-9 pt-7 pb-9 outline-none has-data-fill:pb-0">
+      <main id="main" tabIndex={-1} className="flex min-h-0 flex-1 flex-col px-9 pt-[26px] pb-9 outline-none has-data-fill:pb-0">
         <Outlet context={{ addDeal } satisfies LayoutContext} />
       </main>
       {adding && <DealForm stage={adding.stage} onClose={() => setAdding(null)} />}

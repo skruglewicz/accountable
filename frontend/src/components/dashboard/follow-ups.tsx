@@ -34,6 +34,8 @@ export function FollowUps({ data: { today, follow_ups, recently_done } }: { data
   return (
     <Panel
       title={waiting ? 'Follow-ups' : 'Recently done'}
+      // A little more space than other panels, for the button beside the title.
+      className="pt-[25px]"
       beside={
         <button type="button" className={quiet} onClick={change}>
           {waiting ? 'Recently done' : 'Back to follow-ups'}
@@ -41,7 +43,7 @@ export function FollowUps({ data: { today, follow_ups, recently_done } }: { data
       }
     >
       {entries.length ? (
-        <ul>
+        <ul className="pt-1">
           {(waiting && !showAll ? entries.slice(0, FIRST) : entries).map((entry) => (
             <FollowUp
               key={entry.id}
@@ -82,7 +84,7 @@ function FollowUp({ entry, today, done, onMark, onFailed }: FollowUpProps) {
   }
 
   return (
-    <li className="flex items-start gap-3 py-3">
+    <li className="flex items-start gap-3 py-[13px]">
       {/* Larger than the box itself, so it's easier to click. */}
       <label className="relative -m-1.5 shrink-0 cursor-pointer p-1.5">
         <input
@@ -94,11 +96,11 @@ function FollowUp({ entry, today, done, onMark, onFailed }: FollowUpProps) {
         />
         <Check aria-hidden strokeWidth={3} className="pointer-events-none absolute top-[9px] left-2 hidden size-4 peer-checked:block" />
       </label>
-      <div className="min-w-0 flex-1">
-        <p className={cn('line-clamp-3 text-[15px] leading-snug font-medium wrap-anywhere', done && 'text-slate line-through')}>
+      <div className="ml-0.5 min-w-0 flex-1">
+        <p className={cn('line-clamp-4 text-[15px] font-medium wrap-anywhere', done && 'text-slate line-through')}>
           {entry.description}
         </p>
-        <p className="mt-0.5 text-slate">
+        <p className="text-slate">
           <AboutLink entry={entry} />
         </p>
       </div>
@@ -109,9 +111,9 @@ function FollowUp({ entry, today, done, onMark, onFailed }: FollowUpProps) {
 
 function Due({ entry: { follow_up_date, overdue_days, done_at }, done, today }: Pick<FollowUpProps, 'entry' | 'done' | 'today'>) {
   if (!done && overdue_days !== null) return <OverdueBadge days={overdue_days} />
-  if (!done && follow_up_date === today) return <strong className="text-[13px] font-semibold">Today</strong>
+  if (!done && follow_up_date === today) return <strong className="text-[13px] font-bold">Today</strong>
   return (
-    <span className="mt-0.5 font-mono text-[13px] tracking-tight whitespace-nowrap text-slate">
+    <span className="font-mono text-[13px] tracking-tight whitespace-nowrap text-slate">
       {done && done_at ? formatWhen(done_at, today) : formatDate(follow_up_date!)}
     </span>
   )

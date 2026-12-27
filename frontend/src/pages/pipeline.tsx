@@ -47,7 +47,7 @@ export function Pipeline() {
     <Page
       title="Pipeline"
       beside={
-        <dl aria-label="Open deals" className="flex gap-8">
+        <dl aria-label="Open deals" className="flex gap-[34px]">
           <Figure name="Open deals" value={String(count)} />
           <Figure name="Total value" value={formatMoney(value)} />
           <Figure name="Expected revenue" value={formatMoney(expected)} />
@@ -63,7 +63,7 @@ function Figure({ name, value }: { name: string; value: string }) {
   return (
     <div className="flex items-baseline gap-2">
       <dt>{name}</dt>
-      <dd className="font-mono text-[22px] leading-none font-semibold tracking-tight">{value}</dd>
+      <dd className="font-mono text-[22px] leading-[1.45] font-bold tracking-tight">{value}</dd>
     </div>
   )
 }

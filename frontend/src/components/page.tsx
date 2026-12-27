@@ -5,8 +5,8 @@ export function Page({ title, beside, children }: { title: string; beside?: Reac
   return (
     <>
       <title>{`${title} · Accountable`}</title>
-      <div className="mb-5 flex items-center justify-between gap-8">
-        <h1 className="text-[26px] leading-tight font-semibold tracking-tight wrap-anywhere">{title}</h1>
+      <div className="mb-[18px] flex items-baseline justify-between gap-8">
+        <h1 className="text-[26px] leading-[1.2] font-semibold tracking-[-0.015em] wrap-anywhere">{title}</h1>
         {beside}
       </div>
       {children}

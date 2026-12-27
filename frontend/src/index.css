@@ -29,6 +29,10 @@
   --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
   --font-serif: 'Instrument Serif', Georgia, serif;
+
+  /* The line height and letter spacing of docs/mockups/chosen.html, in place of Tailwind's own. */
+  --text-sm--line-height: 1.45;
+  --tracking-tight: -0.02em;
 }
 
 @layer base {
@@ -42,6 +46,11 @@
 
   button:not(:disabled) {
     cursor: pointer;
+  }
+
+  /* A little lighter than Lucide's own 2, except where an icon sets its own. */
+  .lucide[stroke-width='2'] {
+    stroke-width: 1.8;
   }
 
   h1,

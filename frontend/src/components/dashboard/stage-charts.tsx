@@ -29,7 +29,7 @@ export function StagesChart({ data: { open, stages } }: { data: DashboardData })
             <tbody>
               {stages.map(({ stage, value, expected }) => (
                 <tr key={stage}>
-                  <td className="py-1.5">
+                  <td className="py-1.5 text-[13px]">
                     <StageName stage={stage} />
                   </td>
                   <td className="py-1.5 text-right font-mono tracking-tight">{formatMoney(value)}</td>
@@ -79,7 +79,7 @@ export function FunnelChart({ funnel }: { funnel: DashboardData['funnel'] }) {
     <Panel
       title="Sales funnel"
       beside={<span className="text-slate">Value of all deals that reached each stage</span>}
-      className="col-span-2 flex max-h-[800px] flex-col"
+      className="col-span-2 flex max-h-[900px] flex-col"
     >
       <ol className="flex flex-1 flex-col gap-2.5">
         {funnel.map(({ stage, count, value }) => (
@@ -88,10 +88,10 @@ export function FunnelChart({ funnel }: { funnel: DashboardData['funnel'] }) {
             <span
               aria-hidden
               className={cn('h-full shrink-0 rounded-r-md', STAGE_COLORS[stage].fill)}
-              // Leaves room for the figures at the end of the longest bar.
-              style={{ width: `calc((100% - 102px - 14rem) * ${largest ? value / largest : 0})` }}
+              // The longest takes 72% of the space, or less where the figures at its end need the room.
+              style={{ width: `calc(min((100% - 102px) * 0.72, 100% - 102px - 14rem) * ${largest ? value / largest : 0})` }}
             />
-            <span className="ml-2.5 font-mono font-semibold tracking-tight">{formatMoney(value)}</span>
+            <span className="ml-2.5 font-mono font-bold tracking-tight">{formatMoney(value)}</span>
             <span className="ml-2.5 font-mono tracking-tight whitespace-nowrap text-slate">{plural(count, 'deal')}</span>
           </li>
         ))}

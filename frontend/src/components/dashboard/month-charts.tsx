@@ -8,8 +8,8 @@ import { formatAxisMoney, formatMoney, formatShortMoney, monthShort, plural } fr
 type Months = DashboardData['months']
 
 const tick = { fill: 'var(--color-slate)', fontFamily: 'var(--font-mono)', fontSize: 12 }
-const mark = 'fill-midnight font-mono text-xs font-semibold tracking-tight'
-const monthAxis = { dataKey: 'month', tickFormatter: monthShort, tick, tickLine: false, axisLine: false, interval: 0, tickMargin: 8 } as const
+const mark = 'fill-midnight font-mono text-xs font-semibold'
+const monthAxis = { dataKey: 'month', tickFormatter: monthShort, tick, tickLine: false, axisLine: false, interval: 0, height: 28, tickMargin: 7 } as const
 const fullMonth = (month: string) => `${monthShort(month)} ${month.slice(0, 4)}`
 
 /** Revenue won in each of the last twelve months, as a line. */
@@ -24,10 +24,10 @@ export function RevenueChart({ months }: { months: Months }) {
       show={({ revenue }) => formatMoney(revenue)}
       height={270}
     >
-      <LineChart data={months} margin={{ top: 26, right: 0, bottom: 0, left: 0 }} aria-label="Revenue won by month. The arrow keys show each month's amount.">
+      <LineChart data={months} margin={{ top: 24, right: 0, bottom: 0, left: 0 }} aria-label="Revenue won by month. The arrow keys show each month's amount.">
         <CartesianGrid vertical={false} stroke="var(--color-mist)" strokeOpacity={0.55} />
         {/* The padding keeps the first and last labels clear of the money axis and the panel's edge. */}
-        <XAxis {...monthAxis} padding={{ left: 28, right: 28 }} />
+        <XAxis {...monthAxis} padding={{ left: 26, right: 30 }} />
         <YAxis tickFormatter={formatAxisMoney} tick={tick} tickLine={false} axisLine={false} width={56} allowDecimals={false} />
         <Tooltip isAnimationActive={false} cursor={{ stroke: 'var(--color-mist)' }} content={(props) => <Tip {...props} show={({ revenue }) => formatMoney(revenue)} />} />
         <Line
@@ -71,7 +71,7 @@ export function WinsChart({ months }: { months: Months }) {
       height={290}
     >
       {/* Every value is written on the chart, so the keyboard needn't stop here. */}
-      <BarChart data={months} margin={{ top: 26, right: 0, bottom: 0, left: 0 }} accessibilityLayer={false}>
+      <BarChart data={months} margin={{ top: 24, right: 0, bottom: 0, left: 0 }} accessibilityLayer={false}>
         <XAxis {...monthAxis} />
         <YAxis hide domain={[0, most]} />
         <Tooltip isAnimationActive={false} cursor={false} content={(props) => <Tip {...props} show={({ deals }) => `${plural(deals, 'deal')} won`} />} />

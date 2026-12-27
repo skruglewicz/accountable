@@ -11,10 +11,10 @@ import { cn } from '@/lib/utils'
 
 const link = 'underline decoration-mist underline-offset-4 transition-colors hover:decoration-midnight'
 
-/** A record's name, which opens its page. */
-export function RecordLink({ to, id, name }: { to: Kind; id: number; name: string }) {
+/** A record's name, which opens its page. `quiet` underlines it only when pointed at, for the dashboard's lists. */
+export function RecordLink({ to, id, name, quiet }: { to: Kind; id: number; name: string; quiet?: boolean }) {
   return (
-    <Link to={`/${to}/${id}`} className={link}>
+    <Link to={`/${to}/${id}`} className={quiet ? 'underline-offset-3 hover:underline' : link}>
       {name}
     </Link>
   )
@@ -59,8 +59,8 @@ export function StatusBadge({ status }: Pick<Contact, 'status'>) {
 
 export function StageName({ stage }: { stage: Stage }) {
   return (
-    <span className="flex items-center gap-2 whitespace-nowrap">
-      <span aria-hidden className={cn('size-2.5 shrink-0 rounded-[3px]', STAGE_COLORS[stage].fill)} />
+    <span className="flex items-center gap-[7px] whitespace-nowrap">
+      <span aria-hidden className={cn('size-[11px] shrink-0 rounded-[3px]', STAGE_COLORS[stage].fill)} />
       {stage}
     </span>
   )
