@@ -42,7 +42,20 @@ export function formatWhen(moment: string, today: string) {
   return date === formatDate(today) ? `Today, ${time}` : date
 }
 
-const FULL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+const FULL_MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+]
 const monthIndex = (month: string) => Number(month.slice(5, 7)) - 1
 
 /** Dec, from a month such as 2026-12. */

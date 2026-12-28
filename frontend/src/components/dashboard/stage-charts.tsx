@@ -53,7 +53,11 @@ function Segments({ stages, of, share }: { stages: DashboardData['stages']; of: 
       {stages
         .filter((stage) => stage[of])
         .map((stage) => (
-          <span key={stage.stage} className={cn('min-w-0 basis-0 rounded', STAGE_COLORS[stage.stage].fill)} style={{ flexGrow: stage[of] }} />
+          <span
+            key={stage.stage}
+            className={cn('min-w-0 basis-0 rounded', STAGE_COLORS[stage.stage].fill)}
+            style={{ flexGrow: stage[of] }}
+          />
         ))}
     </div>
   )
@@ -89,10 +93,14 @@ export function FunnelChart({ funnel }: { funnel: DashboardData['funnel'] }) {
               aria-hidden
               className={cn('h-full shrink-0 rounded-r-md', STAGE_COLORS[stage].fill)}
               // The longest takes 72% of the space, or less where the figures at its end need the room.
-              style={{ width: `calc(min((100% - 102px) * 0.72, 100% - 102px - 14rem) * ${largest ? value / largest : 0})` }}
+              style={{
+                width: `calc(min((100% - 102px) * 0.72, 100% - 102px - 14rem) * ${largest ? value / largest : 0})`,
+              }}
             />
             <span className="ml-2.5 font-mono font-bold tracking-tight">{formatMoney(value)}</span>
-            <span className="ml-2.5 font-mono tracking-tight whitespace-nowrap text-slate">{plural(count, 'deal')}</span>
+            <span className="ml-2.5 font-mono tracking-tight whitespace-nowrap text-slate">
+              {plural(count, 'deal')}
+            </span>
           </li>
         ))}
       </ol>

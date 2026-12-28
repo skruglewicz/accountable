@@ -12,7 +12,9 @@ export function OrganizationPage() {
         <div className="grid grid-cols-[340px_1fr_1fr] items-start gap-5">
           <Details>
             <Detail name="Open value">
-              <span className="font-mono text-[22px] leading-snug font-semibold tracking-tight">{formatMoney(open_value)}</span>
+              <span className="font-mono text-[22px] leading-snug font-semibold tracking-tight">
+                {formatMoney(open_value)}
+              </span>
             </Detail>
             <Detail name="Industry">{industry}</Detail>
             <Detail name="Website">{website && <WebsiteLink website={website} />}</Detail>

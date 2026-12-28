@@ -14,56 +14,213 @@ from app.rules import USUAL_PROBABILITY
 
 # Name, web name, industry, notes, and people: name, job title, and status unless they've bought something.
 COMPANIES = [
-    ("Tarn Logistics", "tarn", "Logistics", "Four warehouses. Night shifts, so changes happen at weekends.", [
-        ("Priya Shah", "Operations director", "qualified"), ("Leon Marsh", "IT manager", "lead"), ("Greta Holm", "Finance manager", "lead")]),
-    ("Kestrel Hotels", "kestrel", "Hospitality", "Twelve hotels. Busy from May to September.", [
-        ("Omar Bell", "IT manager", "qualified"), ("Sofia Reyes", "Group operations manager", "qualified"), ("Dev Anand", "Purchasing lead", "lead")]),
-    ("Birchwood Dental Group", "birchwood", "Healthcare", "Nine clinics. Patient records must stay on their own servers.", [
-        ("Hannah Cole", "Practice director", "qualified"), ("Marcus Webb", "Systems administrator", "lead"), ("Yuki Mori", "Clinic manager", "lead")]),
-    ("Northgate Foods", "northgate", "Manufacturing", "Two plants, both running round the clock.", [
-        ("Ingrid Solberg", "Plant manager", "qualified"), ("Tomas Novak", "Head of IT", "qualified"), ("Ruth Adeyemi", "Finance director", "lead")]),
-    ("Lumen & Pike", "lumenpike", "Legal", "Law firm. Every supplier signs their confidentiality terms.", [
-        ("Clara Pike", "Managing partner", "qualified"), ("Simon Achebe", "Office manager", "lead"), ("Nadia Rahman", "Knowledge manager", "lead")]),
-    ("Harbor Street Capital", "harborstreet", "Finance", "Audited every spring. Security questions come first.", [
-        ("Victor Lang", "Chief operating officer", "qualified"), ("Amara Obi", "Head of compliance", "qualified"), ("Joel Stein", "IT director", "lead")]),
-    ("Fernhill Schools Trust", "fernhill", "Education", "Six schools. Budgets are set in June.", [
-        ("Alice Tran", "Trust business manager", "qualified"), ("Peter Lowe", "Network manager", "lead"), ("Maya Quinn", "Head of digital learning", "lead")]),
-    ("Copperline Builders", "copperline", "Construction", "Site offices move every few months.", [
-        ("Dan Whitlock", "Commercial director", "qualified"), ("Rosa Medina", "Project controls lead", "qualified"), ("Ewan Grant", "Site manager", "lead")]),
-    ("Mistral Outdoor", "mistral", "Retail", "Eighteen stores and a growing web shop.", [
-        ("Elena Petrova", "Head of e-commerce", "qualified"), ("Noah Fraser", "Retail systems manager", "lead")]),
-    ("Solway Energy", "solway", "Energy", "Wind and solar sites, many with poor signal.", [
-        ("Fiona Kerr", "Head of field operations", "qualified"), ("Isaac Boateng", "Data manager", "lead")]),
-    ("Bluebell Care Homes", "bluebell", "Healthcare", "Prefers a phone call to email.", [
-        ("Janet Osei", "Operations manager", "qualified"), ("Liam Doyle", "Finance manager", "lead")]),
-    ("Atlas Freight", "atlasfreight", "Logistics", "Introduced to us by Tarn Logistics.", [
-        ("Karim Haddad", "Managing director", "qualified"), ("Beth Lawson", "Transport planner", "lead")]),
-    ("Quarry Lane Studios", "quarrylane", "Media", "Large video files, and deadlines that move.", [
-        ("Theo Lindqvist", "Head of production", "qualified"), ("Aisha Malik", "Studio manager", "lead")]),
-    ("Pinecrest Insurance", "pinecrest", "Finance", "Three bids needed for anything over $50,000.", [
-        ("Gordon Hayes", "Head of technology", "qualified"), ("Lucia Romano", "Claims director", "qualified")]),
-    ("Tidewater Marine", "tidewater", "Manufacturing", "Boat builder. Family owned.", [
-        ("Bridget Nolan", "Managing director", "qualified"), ("Sam Okafor", "Workshop manager", "lead")]),
-    ("Greenway Transit", "greenway", "Transport", "Bus operator with three depots.", [
-        ("Miriam Katz", "Head of customer systems", "qualified"), ("Paulo Teixeira", "Depot manager", "lead")]),
-    ("Oakhurst Property", "oakhurst", "Real estate", "Manages 40 office buildings.", [
-        ("Rachel Kim", "Head of building services", "qualified"), ("Adrian Cross", "Portfolio manager", "lead")]),
-    ("Silverbrook Labs", "silverbrook", "Healthcare", "Testing lab. Changes need a written plan.", [
-        ("Dr. Neil Varma", "Laboratory director", "qualified"), ("Kate Ellison", "Quality manager", "lead")]),
-    ("Juniper & Rye", "juniperrye", "Hospitality", "Restaurant group with eleven sites.", [
-        ("Marco Bianchi", "Operations director", "qualified"), ("Zara Hussain", "People manager", "lead")]),
-    ("Redfern Textiles", "redfern", "Manufacturing", "Replacing a stock system from 2009.", [
-        ("Wendy Cho", "Supply chain manager", "qualified"), ("Oliver Stone", "Accounts manager", "lead")]),
-    ("Beacon Recruitment", "beacon", "Professional services", "Offices in five cities.", [
-        ("Grace Mbeki", "Chief executive", "qualified"), ("Finn Larsen", "Office systems lead", "lead")]),
-    ("Castle Hill Museum", "castlehill", "Education", "Funded by grants, so timing depends on them.", [
-        ("Eleanor Finch", "Director", "qualified"), ("Jorge Santos", "Visitor services manager", "lead")]),
-    ("Ironbridge Engineering", "ironbridge", "Construction", "Works on public projects, with formal tenders.", [
-        ("Stephen Ward", "Engineering director", "qualified"), ("Lena Fischer", "Document controller", "lead")]),
-    ("Wildflower Cosmetics", "wildflower", "Retail", "Sells mostly online. Peaks in November.", [
-        ("Chloe Martin", "Founder", "qualified"), ("Ravi Menon", "Warehouse manager", "lead")]),
-    ("Summit Accounting", "summit", "Professional services", "Can't change anything in January or April.", [
-        ("Diane Foster", "Senior partner", "qualified"), ("Kofi Asante", "Practice manager", "lead")]),
+    (
+        "Tarn Logistics",
+        "tarn",
+        "Logistics",
+        "Four warehouses. Night shifts, so changes happen at weekends.",
+        [
+            ("Priya Shah", "Operations director", "qualified"),
+            ("Leon Marsh", "IT manager", "lead"),
+            ("Greta Holm", "Finance manager", "lead"),
+        ],
+    ),
+    (
+        "Kestrel Hotels",
+        "kestrel",
+        "Hospitality",
+        "Twelve hotels. Busy from May to September.",
+        [
+            ("Omar Bell", "IT manager", "qualified"),
+            ("Sofia Reyes", "Group operations manager", "qualified"),
+            ("Dev Anand", "Purchasing lead", "lead"),
+        ],
+    ),
+    (
+        "Birchwood Dental Group",
+        "birchwood",
+        "Healthcare",
+        "Nine clinics. Patient records must stay on their own servers.",
+        [
+            ("Hannah Cole", "Practice director", "qualified"),
+            ("Marcus Webb", "Systems administrator", "lead"),
+            ("Yuki Mori", "Clinic manager", "lead"),
+        ],
+    ),
+    (
+        "Northgate Foods",
+        "northgate",
+        "Manufacturing",
+        "Two plants, both running round the clock.",
+        [
+            ("Ingrid Solberg", "Plant manager", "qualified"),
+            ("Tomas Novak", "Head of IT", "qualified"),
+            ("Ruth Adeyemi", "Finance director", "lead"),
+        ],
+    ),
+    (
+        "Lumen & Pike",
+        "lumenpike",
+        "Legal",
+        "Law firm. Every supplier signs their confidentiality terms.",
+        [
+            ("Clara Pike", "Managing partner", "qualified"),
+            ("Simon Achebe", "Office manager", "lead"),
+            ("Nadia Rahman", "Knowledge manager", "lead"),
+        ],
+    ),
+    (
+        "Harbor Street Capital",
+        "harborstreet",
+        "Finance",
+        "Audited every spring. Security questions come first.",
+        [
+            ("Victor Lang", "Chief operating officer", "qualified"),
+            ("Amara Obi", "Head of compliance", "qualified"),
+            ("Joel Stein", "IT director", "lead"),
+        ],
+    ),
+    (
+        "Fernhill Schools Trust",
+        "fernhill",
+        "Education",
+        "Six schools. Budgets are set in June.",
+        [
+            ("Alice Tran", "Trust business manager", "qualified"),
+            ("Peter Lowe", "Network manager", "lead"),
+            ("Maya Quinn", "Head of digital learning", "lead"),
+        ],
+    ),
+    (
+        "Copperline Builders",
+        "copperline",
+        "Construction",
+        "Site offices move every few months.",
+        [
+            ("Dan Whitlock", "Commercial director", "qualified"),
+            ("Rosa Medina", "Project controls lead", "qualified"),
+            ("Ewan Grant", "Site manager", "lead"),
+        ],
+    ),
+    (
+        "Mistral Outdoor",
+        "mistral",
+        "Retail",
+        "Eighteen stores and a growing web shop.",
+        [("Elena Petrova", "Head of e-commerce", "qualified"), ("Noah Fraser", "Retail systems manager", "lead")],
+    ),
+    (
+        "Solway Energy",
+        "solway",
+        "Energy",
+        "Wind and solar sites, many with poor signal.",
+        [("Fiona Kerr", "Head of field operations", "qualified"), ("Isaac Boateng", "Data manager", "lead")],
+    ),
+    (
+        "Bluebell Care Homes",
+        "bluebell",
+        "Healthcare",
+        "Prefers a phone call to email.",
+        [("Janet Osei", "Operations manager", "qualified"), ("Liam Doyle", "Finance manager", "lead")],
+    ),
+    (
+        "Atlas Freight",
+        "atlasfreight",
+        "Logistics",
+        "Introduced to us by Tarn Logistics.",
+        [("Karim Haddad", "Managing director", "qualified"), ("Beth Lawson", "Transport planner", "lead")],
+    ),
+    (
+        "Quarry Lane Studios",
+        "quarrylane",
+        "Media",
+        "Large video files, and deadlines that move.",
+        [("Theo Lindqvist", "Head of production", "qualified"), ("Aisha Malik", "Studio manager", "lead")],
+    ),
+    (
+        "Pinecrest Insurance",
+        "pinecrest",
+        "Finance",
+        "Three bids needed for anything over $50,000.",
+        [("Gordon Hayes", "Head of technology", "qualified"), ("Lucia Romano", "Claims director", "qualified")],
+    ),
+    (
+        "Tidewater Marine",
+        "tidewater",
+        "Manufacturing",
+        "Boat builder. Family owned.",
+        [("Bridget Nolan", "Managing director", "qualified"), ("Sam Okafor", "Workshop manager", "lead")],
+    ),
+    (
+        "Greenway Transit",
+        "greenway",
+        "Transport",
+        "Bus operator with three depots.",
+        [("Miriam Katz", "Head of customer systems", "qualified"), ("Paulo Teixeira", "Depot manager", "lead")],
+    ),
+    (
+        "Oakhurst Property",
+        "oakhurst",
+        "Real estate",
+        "Manages 40 office buildings.",
+        [("Rachel Kim", "Head of building services", "qualified"), ("Adrian Cross", "Portfolio manager", "lead")],
+    ),
+    (
+        "Silverbrook Labs",
+        "silverbrook",
+        "Healthcare",
+        "Testing lab. Changes need a written plan.",
+        [("Dr. Neil Varma", "Laboratory director", "qualified"), ("Kate Ellison", "Quality manager", "lead")],
+    ),
+    (
+        "Juniper & Rye",
+        "juniperrye",
+        "Hospitality",
+        "Restaurant group with eleven sites.",
+        [("Marco Bianchi", "Operations director", "qualified"), ("Zara Hussain", "People manager", "lead")],
+    ),
+    (
+        "Redfern Textiles",
+        "redfern",
+        "Manufacturing",
+        "Replacing a stock system from 2009.",
+        [("Wendy Cho", "Supply chain manager", "qualified"), ("Oliver Stone", "Accounts manager", "lead")],
+    ),
+    (
+        "Beacon Recruitment",
+        "beacon",
+        "Professional services",
+        "Offices in five cities.",
+        [("Grace Mbeki", "Chief executive", "qualified"), ("Finn Larsen", "Office systems lead", "lead")],
+    ),
+    (
+        "Castle Hill Museum",
+        "castlehill",
+        "Education",
+        "Funded by grants, so timing depends on them.",
+        [("Eleanor Finch", "Director", "qualified"), ("Jorge Santos", "Visitor services manager", "lead")],
+    ),
+    (
+        "Ironbridge Engineering",
+        "ironbridge",
+        "Construction",
+        "Works on public projects, with formal tenders.",
+        [("Stephen Ward", "Engineering director", "qualified"), ("Lena Fischer", "Document controller", "lead")],
+    ),
+    (
+        "Wildflower Cosmetics",
+        "wildflower",
+        "Retail",
+        "Sells mostly online. Peaks in November.",
+        [("Chloe Martin", "Founder", "qualified"), ("Ravi Menon", "Warehouse manager", "lead")],
+    ),
+    (
+        "Summit Accounting",
+        "summit",
+        "Professional services",
+        "Can't change anything in January or April.",
+        [("Diane Foster", "Senior partner", "qualified"), ("Kofi Asante", "Practice manager", "lead")],
+    ),
 ]
 INDEPENDENT = [("Tessa Bloom", "Consultant", "lead"), ("Hugo Ferrand", "Interim IT director", "lead")]
 
@@ -215,7 +372,13 @@ ABOUT_PEOPLE = [
 # What needs doing next, about a deal or a person: how many days ago it was said, and how many days ahead it's due.
 FOLLOW_UPS = [
     ("Medication records", "call", "Janet needs the revised quote before she can sign. Send it over.", 11, -6),
-    ("Safety reporting app", "email", "Dan has questions about the contract terms. Call him to go through them.", 8, -3),
+    (
+        "Safety reporting app",
+        "email",
+        "Dan has questions about the contract terms. Call him to go through them.",
+        8,
+        -3,
+    ),
     ("Online table booking", "note", "No answer since the proposal went out. Try Marco by phone.", 9, -2),
     ("Leon Marsh", "email", "Promised Leon a list of screens that work in the cold store.", 5, -1),
     ("Case file search", "call", "Clara takes this to the partners today. Ring her afterwards.", 3, 0),
@@ -238,32 +401,28 @@ def rows(today: date) -> dict[Table, list[dict]]:
         """In local time. Today's only entries are deals closed on the 1st of a month, just after midnight so they're past."""
         return datetime.combine(day, time(hour, minute) if day < today else time()).astimezone()
 
-    beginning = at(today - timedelta(days=430), 9)
-    company_rows, people_rows, deal_rows, change_rows, activity_rows = [], [], [], [], []
-
-    for name, web, industry, notes, people in [*COMPANIES, (None, None, None, None, INDEPENDENT)]:
-        if name:
-            company_rows.append({
-                "id": len(company_rows) + 1, "name": name, "website": f"https://{web}.example.com", "industry": industry,
-                "notes": notes, "created_at": beginning, "updated_at": beginning,
-            })
-        for person, job_title, status in people:
-            address = person.removeprefix("Dr. ").lower().replace(" ", ".")
-            number = len(people_rows) + 1
-            people_rows.append({
-                "id": number, "name": person, "email": f"{address}@{web + '.' if web else ''}example.com",
-                "phone": f"(555) 555-01{number:02}", "job_title": job_title, "status": status,
-                "organization_id": len(company_rows) if name else None, "created_at": beginning, "updated_at": beginning,
-            })
+    company_rows, people_rows = companies_and_people(at(today - timedelta(days=430), 9))
+    deal_rows, change_rows, activity_rows = [], [], []
     person_named = {person["name"]: person for person in people_rows}
 
-    def say(kind: str, text: str, when: datetime, about: dict, follow_up: date | None = None, done: datetime | None = None):
+    def say(
+        kind: str, text: str, when: datetime, about: dict, follow_up: date | None = None, done: datetime | None = None
+    ):
         is_deal = "stage" in about
-        activity_rows.append({
-            "id": len(activity_rows) + 1, "type": kind, "description": text, "occurred_at": when,
-            "contact_id": None if is_deal else about["id"], "deal_id": about["id"] if is_deal else None,
-            "follow_up_date": follow_up, "done_at": done, "created_at": when, "updated_at": done or when,
-        })
+        activity_rows.append(
+            {
+                "id": len(activity_rows) + 1,
+                "type": kind,
+                "description": text,
+                "occurred_at": when,
+                "contact_id": None if is_deal else about["id"],
+                "deal_id": about["id"] if is_deal else None,
+                "follow_up_date": follow_up,
+                "done_at": done,
+                "created_at": when,
+                "updated_at": done or when,
+            }
+        )
 
     for number, (person, name, value, letters, *when) in enumerate([*CLOSED, *OPEN], start=1):
         stages = [STAGE[letter] for letter in letters]
@@ -277,7 +436,8 @@ def rows(today: date) -> dict[Table, list[dict]]:
             days = [started + timedelta(days=length * step // len(stages)) for step in range(1, len(stages))]
             probability = when[1] if len(when) > 1 else USUAL_PROBABILITY[stages[-1]]
         else:
-            close_date = day_in_month(today, *when)
+            months_ago, how_far = when
+            close_date = day_in_month(today, int(months_ago), how_far)
             length = 25 + number * 11 % 45
             started = close_date - timedelta(days=length)
             days = [started + timedelta(days=length * step // (len(stages) - 1)) for step in range(1, len(stages))]
@@ -286,16 +446,29 @@ def rows(today: date) -> dict[Table, list[dict]]:
         changed = [at(day, 16, minute) for day in days]
         created = at(started, 9, minute)
         deal = {
-            "id": number, "name": name, "organization_id": contact["organization_id"], "contact_id": contact["id"],
-            "stage": stages[-1], "value": value, "probability": probability, "close_date": close_date,
+            "id": number,
+            "name": name,
+            "organization_id": contact["organization_id"],
+            "contact_id": contact["id"],
+            "stage": stages[-1],
+            "value": value,
+            "probability": probability,
+            "close_date": close_date,
             "furthest_stage": max((stage for stage in stages if stage in OPEN_STAGES), key=OPEN_STAGES.index),
-            "created_at": created, "updated_at": changed[-1] if changed else created,
+            "created_at": created,
+            "updated_at": changed[-1] if changed else created,
         }
         deal_rows.append(deal)
-        for before, after, moment in zip(stages, stages[1:], changed):
-            change_rows.append({
-                "id": len(change_rows) + 1, "deal_id": number, "from_stage": before, "to_stage": after, "changed_at": moment,
-            })
+        for before, after, moment in zip(stages[:-1], stages[1:], changed, strict=True):
+            change_rows.append(
+                {
+                    "id": len(change_rows) + 1,
+                    "deal_id": number,
+                    "from_stage": before,
+                    "to_stage": after,
+                    "changed_at": moment,
+                }
+            )
         if stages[-1] == "Won":
             contact["status"] = "customer"
 
@@ -312,7 +485,12 @@ def rows(today: date) -> dict[Table, list[dict]]:
             say(kind, text.format(name=first_name), at(close_date - timedelta(days=1), 15, minute), deal)
 
     for number, (person, kind, text) in enumerate(ABOUT_PEOPLE):
-        say(kind, text, at(today - timedelta(days=5 + number * 37 % 170), 10 + number % 6, number * 23 % 60), person_named[person])
+        say(
+            kind,
+            text,
+            at(today - timedelta(days=5 + number * 37 % 170), 10 + number % 6, number * 23 % 60),
+            person_named[person],
+        )
     subjects = person_named | {deal["name"]: deal for deal in deal_rows}
     for number, (subject, kind, text, days_ago, due) in enumerate(FOLLOW_UPS):
         said = at(today - timedelta(days=days_ago), 9 + number % 8, number * 13 % 60)
@@ -331,6 +509,41 @@ def rows(today: date) -> dict[Table, list[dict]]:
         activities: activity_rows,
         stage_changes: change_rows,
     }
+
+
+def companies_and_people(beginning: datetime) -> tuple[list[dict], list[dict]]:
+    """Every organization and contact, all added at the beginning."""
+    company_rows, people_rows = [], []
+    for name, web, industry, notes, people in [*COMPANIES, (None, None, None, None, INDEPENDENT)]:
+        if name:
+            company_rows.append(
+                {
+                    "id": len(company_rows) + 1,
+                    "name": name,
+                    "website": f"https://{web}.example.com",
+                    "industry": industry,
+                    "notes": notes,
+                    "created_at": beginning,
+                    "updated_at": beginning,
+                }
+            )
+        for person, job_title, status in people:
+            address = person.removeprefix("Dr. ").lower().replace(" ", ".")
+            number = len(people_rows) + 1
+            people_rows.append(
+                {
+                    "id": number,
+                    "name": person,
+                    "email": f"{address}@{web + '.' if web else ''}example.com",
+                    "phone": f"(555) 555-01{number:02}",
+                    "job_title": job_title,
+                    "status": status,
+                    "organization_id": len(company_rows) if name else None,
+                    "created_at": beginning,
+                    "updated_at": beginning,
+                }
+            )
+    return company_rows, people_rows
 
 
 def day_in_month(today: date, months_ago: int, how_far: float) -> date:

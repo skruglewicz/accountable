@@ -25,7 +25,10 @@ For now it runs locally. Node.js and uv must be installed first, and the first r
 Commands are npm scripts in a `package.json` at the repo root, with `frontend/` as an npm workspace, so they work the same on Mac, Linux and Windows:
 
 - `npm run dev` starts the backend and the frontend together
-- `npm test` runs all the tests and fails if any test fails
+- `npm test` runs all the tests and fails if any test fails, or if unit test coverage is under 80%
+- `npm run check` runs the formatting, lint, type and secret checks, then `npm test`
+- `npm run check:quick` does the same without the end-to-end tests
+- `npm run format` fixes the formatting
 - `npm run seed` resets the database to the sample data
 
 `docs/STATUS.md` says how to run the app. `README.md` is the course's own guide, so leave it as it is.
@@ -35,5 +38,14 @@ Testing will cover:
 1. Unit tests for the frontend, using Vitest
 2. Unit tests for the backend, using pytest
 3. End-to-end tests of the whole app in a browser, in `e2e/`, using Playwright Test (`@playwright/test`) with the installed Google Chrome. They start the app themselves, so `npm test` needs nothing else running.
+
+The checks use:
+
+- **Formatting:** Prettier for the frontend, ruff for the backend
+- **Lint:** ESLint with the recommended TypeScript, React Hooks and accessibility rules, and ruff. No function may have a cyclomatic complexity above 15.
+- **Types:** tsc (TypeScript 7) for the frontend, ty for the backend
+- **Secrets:** gitleaks, which is installed separately. It scans git's history and the files on disk, apart from `.env` and downloaded libraries.
+
+The repo root has TypeScript 6 as well, only because typescript-eslint can't read code with TypeScript 7 yet. `package.json` also tells `eslint-plugin-jsx-a11y` to accept ESLint 10, which it works with but doesn't list yet. Remove each once it's no longer needed.
 
 The tests use a database of their own, so running them never changes your data.

@@ -6,17 +6,44 @@ import { EMPTY_DASHBOARD } from '@/lib/empty-dashboard'
 import { fakeBackend, open } from '@/test-app'
 
 const followUp = (id: number, values: Partial<Activity> = {}): Activity => ({
-  kind: 'activity', id, type: 'note', description: `Task ${id}`, occurred_at: '2026-12-20T10:00:00Z', follow_up_date: `2027-01-${10 + id}`,
-  done_at: null, overdue_days: null, contact_id: 1, contact_name: 'Priya Shah', deal_id: null, deal_name: null, ...values,
+  kind: 'activity',
+  id,
+  type: 'note',
+  description: `Task ${id}`,
+  occurred_at: '2026-12-20T10:00:00Z',
+  follow_up_date: `2027-01-${10 + id}`,
+  done_at: null,
+  overdue_days: null,
+  contact_id: 1,
+  contact_name: 'Priya Shah',
+  deal_id: null,
+  deal_name: null,
+  ...values,
 })
 const OVERDUE = followUp(1, {
-  description: 'Send the quote', follow_up_date: '2026-12-21', overdue_days: 5, contact_id: null, contact_name: null, deal_id: 9, deal_name: 'Network upgrade',
+  description: 'Send the quote',
+  follow_up_date: '2026-12-21',
+  overdue_days: 5,
+  contact_id: null,
+  contact_name: null,
+  deal_id: 9,
+  deal_name: 'Network upgrade',
 })
 const TODAY = followUp(2, { description: 'Confirm the agenda', follow_up_date: '2026-12-26' })
-const DONE = followUp(20, { description: 'Book a visit', follow_up_date: '2026-12-01', done_at: '2026-12-22T10:00:00Z' })
+const DONE = followUp(20, {
+  description: 'Book a visit',
+  follow_up_date: '2026-12-01',
+  done_at: '2026-12-22T10:00:00Z',
+})
 const CHANGE: StageChange = {
-  kind: 'stage_change', id: 5, from_stage: 'New', to_stage: 'Qualified', description: 'Moved from New to Qualified',
-  occurred_at: '2026-12-21T12:00:00Z', deal_id: 9, deal_name: 'Network upgrade',
+  kind: 'stage_change',
+  id: 5,
+  from_stage: 'New',
+  to_stage: 'Qualified',
+  description: 'Moved from New to Qualified',
+  occurred_at: '2026-12-21T12:00:00Z',
+  deal_id: 9,
+  deal_name: 'Network upgrade',
 }
 
 /** The dashboard on a backend that keeps follow-ups, so marking one moves it from one list to the other. */
@@ -34,7 +61,10 @@ const panel = (name: string) => within(screen.getByRole('region', { name }))
 const loaded = () => screen.findByRole('region', { name: 'Follow-ups' })
 const box = (name: string) => screen.getByRole<HTMLInputElement>('checkbox', { name: `Mark done: ${name}` })
 const cells = (name: string) =>
-  within(panel(name).getByRole('table')).getAllByRole('row').slice(1).map((row) => [...row.children].map((cell) => cell.textContent))
+  within(panel(name).getByRole('table'))
+    .getAllByRole('row')
+    .slice(1)
+    .map((row) => [...row.children].map((cell) => cell.textContent))
 
 test('it opens with the date and a sentence about the follow-ups', async () => {
   openDashboard({ follow_ups: [OVERDUE, TODAY, followUp(3)] })
@@ -44,29 +74,48 @@ test('it opens with the date and a sentence about the follow-ups', async () => {
 })
 
 test('the headline figures compare this month with the last', async () => {
-  const months = EMPTY_DASHBOARD.months.map((month, i) => (i === 10 ? { ...month, revenue: 132000, deals: 3 } : i === 11 ? { ...month, revenue: 154500, deals: 2 } : month))
+  const months = EMPTY_DASHBOARD.months.map((month, i) =>
+    i === 10 ? { ...month, revenue: 132000, deals: 3 } : i === 11 ? { ...month, revenue: 154500, deals: 2 } : month,
+  )
   openDashboard({ months, open: { count: 22, value: 991300, expected: 426305 } })
   await loaded()
-  const figures = panel('Headline figures').getAllByRole('term').map((term) => term.parentElement!.textContent)
+  const figures = panel('Headline figures')
+    .getAllByRole('term')
+    .map((term) => term.parentElement!.textContent)
   expect(figures).toEqual([
     'Revenue won this month$154,500$22,500 more than November',
     'Deals won this month21 fewer than November',
     'Open pipeline$991,30022 open deals',
     'Expected revenue$426,305Value times probability',
   ])
-  expect(cells('Revenue won by month').slice(-2)).toEqual([['Nov 2026', '$132,000'], ['Dec 2026', '$154,500']])
-  expect(cells('Deals won by month').slice(-2)).toEqual([['Nov 2026', '3'], ['Dec 2026', '2']])
+  expect(cells('Revenue won by month').slice(-2)).toEqual([
+    ['Nov 2026', '$132,000'],
+    ['Dec 2026', '$154,500'],
+  ])
+  expect(cells('Deals won by month').slice(-2)).toEqual([
+    ['Nov 2026', '3'],
+    ['Dec 2026', '2'],
+  ])
 })
 
 test('the pipeline and the funnel give every value in words', async () => {
-  const stages = EMPTY_DASHBOARD.stages.map((stage, i) => ({ ...stage, value: 1000 * (i + 1), expected: 100 * (i + 1) }))
+  const stages = EMPTY_DASHBOARD.stages.map((stage, i) => ({
+    ...stage,
+    value: 1000 * (i + 1),
+    expected: 100 * (i + 1),
+  }))
   const funnel = EMPTY_DASHBOARD.funnel.map((step, i) => ({ ...step, value: 5000 - 1000 * i, count: 5 - i }))
   openDashboard({ open: { count: 4, value: 10000, expected: 1000 }, stages, funnel })
   await loaded()
   expect(cells('Open pipeline by stage')).toEqual([
-    ['New', '$1,000', '$100'], ['Qualified', '$2,000', '$200'], ['Proposal', '$3,000', '$300'], ['Negotiation', '$4,000', '$400'],
+    ['New', '$1,000', '$100'],
+    ['Qualified', '$2,000', '$200'],
+    ['Proposal', '$3,000', '$300'],
+    ['Negotiation', '$4,000', '$400'],
   ])
-  const steps = panel('Sales funnel').getAllByRole('listitem').map((step) => step.textContent)
+  const steps = panel('Sales funnel')
+    .getAllByRole('listitem')
+    .map((step) => step.textContent)
   expect(steps[0]).toBe('New$5,0005 deals')
   expect(steps[4]).toBe('Won$1,0001 deal')
 })
@@ -138,9 +187,11 @@ test('one recently done can be marked not done again', async () => {
   await waitFor(() => expect(box('Book a visit').checked).toBe(false))
   expect(sent.find(({ request }) => request === 'PATCH /activities/20')?.body).toEqual({ done: false })
   await userEvent.click(screen.getByRole('button', { name: 'Back to follow-ups' }))
-  expect(panel('Follow-ups').getAllByRole('listitem').map((each) => each.textContent)).toEqual([
-    expect.stringContaining('Overdue by 25 days'), expect.stringContaining('Confirm the agenda'),
-  ])
+  expect(
+    panel('Follow-ups')
+      .getAllByRole('listitem')
+      .map((each) => each.textContent),
+  ).toEqual([expect.stringContaining('Overdue by 25 days'), expect.stringContaining('Confirm the agenda')])
 })
 
 test('a follow-up that could not be saved stays as it was, with a message', async () => {

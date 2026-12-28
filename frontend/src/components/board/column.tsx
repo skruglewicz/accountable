@@ -145,6 +145,8 @@ const DraggableCard = memo(function DraggableCard({ deal }: { deal: Deal }) {
       data-deal={deal.id}
       {...attributes}
       {...listeners}
+      role="button"
+      tabIndex={0}
       // dnd-kit keeps the click at the end of a drag to itself, so this is only ever a click.
       onClick={open}
       onKeyDown={(event: KeyboardEvent) => {

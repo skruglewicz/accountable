@@ -31,13 +31,23 @@ test('the board opens within a second, and dragging a card is smooth', async ({ 
     requestAnimationFrame(next)
     Object.assign(window, { frames })
   })
-  for (const [x, y] of [[100, 800], [1300, 500], [100, 400], [800, 890]]) {
+  for (const [x, y] of [
+    [100, 800],
+    [1300, 500],
+    [100, 400],
+    [800, 890],
+  ]) {
     await page.mouse.move(x, y, { steps: 60 })
   }
   await page.waitForTimeout(500)
   const frames = await page.evaluate(() => (window as unknown as { frames: number[] }).frames)
   await page.mouse.up()
-  console.log('/pipeline', { opened, slowestFrame: Math.round(Math.max(...frames)), slow: frames.filter((length) => length > 34).length, of: frames.length })
+  console.log('/pipeline', {
+    opened,
+    slowestFrame: Math.round(Math.max(...frames)),
+    slow: frames.filter((length) => length > 34).length,
+    of: frames.length,
+  })
   // A dropped frame or two can be the computer's doing. More than one in fifty would be seen.
   expect(frames.length).toBeGreaterThan(50)
   expect(frames.filter((length) => length > 34).length / frames.length).toBeLessThan(0.02)
@@ -70,7 +80,9 @@ for (const [address, searchFor, column] of [
             Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, searchFor)
             input.dispatchEvent(new Event('input', { bubbles: true }))
           } else {
-            ;[...document.querySelectorAll<HTMLElement>('th button')].find((each) => each.innerText.trim() === column)!.click()
+            ;[...document.querySelectorAll<HTMLElement>('th button')]
+              .find((each) => each.innerText.trim() === column)!
+              .click()
           }
           do await drawn()
           while (table().innerText === before && performance.now() - from < 2000)
@@ -109,7 +121,9 @@ test('the dashboard opens within a second, and shows every follow-up within 200 
 // The first contact and the first deal have hundreds of entries in their timelines.
 for (const address of ['/organizations/1', '/contacts/1', '/deals/1']) {
   test(`${address} opens within a second`, async ({ page }) => {
-    const last = page.getByRole(address.startsWith('/org') ? 'link' : 'listitem').filter({ hasText: address.startsWith('/org') ? 'Deal 0001' : 'Note' })
+    const last = page
+      .getByRole(address.startsWith('/org') ? 'link' : 'listitem')
+      .filter({ hasText: address.startsWith('/org') ? 'Deal 0001' : 'Note' })
     await page.goto(address)
     await expect(last.first()).toBeVisible()
     const started = Date.now()

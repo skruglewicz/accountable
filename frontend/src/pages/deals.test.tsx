@@ -7,13 +7,31 @@ import { fakeBackend, open, tableRows } from '@/test-app'
 
 const deal = (id: number, name: string, values: Partial<Deal> = {}) =>
   ({
-    id, name, organization_id: null, organization_name: null, contact_id: null, contact_name: null, stage: 'New', value: 1000, probability: 10,
-    close_date: '2099-01-01', late_days: null, ...values,
+    id,
+    name,
+    organization_id: null,
+    organization_name: null,
+    contact_id: null,
+    contact_name: null,
+    stage: 'New',
+    value: 1000,
+    probability: 10,
+    close_date: '2099-01-01',
+    late_days: null,
+    ...values,
   }) as Deal
 
 const DEALS = [
   deal(1, 'Payroll', { stage: 'Won', probability: 100, close_date: '2026-03-01' }),
-  deal(2, 'Archive', { stage: 'Negotiation', value: 48500, probability: 75, contact_id: 7, contact_name: 'Priya Shah', organization_id: 3, organization_name: 'Tarn' }),
+  deal(2, 'Archive', {
+    stage: 'Negotiation',
+    value: 48500,
+    probability: 75,
+    contact_id: 7,
+    contact_name: 'Priya Shah',
+    organization_id: 3,
+    organization_name: 'Tarn',
+  }),
   deal(3, 'Wi-Fi', { stage: 'Qualified', close_date: '2026-02-01', late_days: 5 }),
   deal(4, 'Tills', { stage: 'Lost', probability: 0, close_date: '2026-12-01' }),
 ]
@@ -33,11 +51,26 @@ const edit = async (name: string) => {
 test('deals are listed by close date, soonest first, with their columns and a late badge', async () => {
   await openTable()
   expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
-    'Name', 'Organization', 'Main contact', 'Stage', 'Value', 'Probability', 'Close date', 'Actions',
+    'Name',
+    'Organization',
+    'Main contact',
+    'Stage',
+    'Value',
+    'Probability',
+    'Close date',
+    'Actions',
   ])
   expect(names()).toEqual(['Wi-Fi', 'Payroll', 'Tills', 'Archive'])
   expect(tableRows()[0][6]).toBe('1 Feb 2026Late by 5 days')
-  expect(tableRows()[3].slice(0, 7)).toEqual(['Archive', 'Tarn', 'Priya Shah', 'Negotiation', '$48,500', '75%', '1 Jan 2099'])
+  expect(tableRows()[3].slice(0, 7)).toEqual([
+    'Archive',
+    'Tarn',
+    'Priya Shah',
+    'Negotiation',
+    '$48,500',
+    '75%',
+    '1 Jan 2099',
+  ])
 })
 
 test('stages sort in pipeline order', async () => {
@@ -53,7 +86,11 @@ test('winning a deal in the form dates it today and sends what the form shows', 
   expect((form.getByLabelText(/^Closed on/) as HTMLInputElement).value).toBe(today())
   await userEvent.click(form.getByRole('button', { name: 'Save deal' }))
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-  expect(sent.find(({ request }) => request === 'PATCH /deals/3')!.body).toEqual({ stage: 'Won', probability: 100, close_date: today() })
+  expect(sent.find(({ request }) => request === 'PATCH /deals/3')!.body).toEqual({
+    stage: 'Won',
+    probability: 100,
+    close_date: today(),
+  })
 })
 
 test('reopening a deal in the form needs a new date', async () => {
@@ -76,5 +113,10 @@ test('a main contact and an organization taken away are sent as empty', async ()
   await userEvent.selectOptions(form.getByLabelText('Main contact'), '')
   await userEvent.selectOptions(form.getByLabelText('Organization'), '')
   await userEvent.click(form.getByRole('button', { name: 'Save deal' }))
-  await waitFor(() => expect(sent.find(({ request }) => request === 'PATCH /deals/2')?.body).toEqual({ contact_id: null, organization_id: null }))
+  await waitFor(() =>
+    expect(sent.find(({ request }) => request === 'PATCH /deals/2')?.body).toEqual({
+      contact_id: null,
+      organization_id: null,
+    }),
+  )
 })

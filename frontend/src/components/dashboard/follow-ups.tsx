@@ -13,7 +13,8 @@ import { AboutLink } from './about-link'
 /** How many show before "Show all". */
 const FIRST = 8
 
-const quiet = 'py-1 font-medium underline decoration-mist underline-offset-4 transition-colors hover:decoration-midnight'
+const quiet =
+  'py-1 font-medium underline decoration-mist underline-offset-4 transition-colors hover:decoration-midnight'
 
 /** What to do next, and what was done lately. One marked in either list keeps its place there until it's left. */
 export function FollowUps({ data: { today, follow_ups, recently_done } }: { data: DashboardData }) {
@@ -22,7 +23,9 @@ export function FollowUps({ data: { today, follow_ups, recently_done } }: { data
   const [marked, setMarked] = useState<Record<typeof view, Activity[]>>({ waiting: [], done: [] })
 
   const waiting = view === 'waiting'
-  const entries = waiting ? withKept(follow_ups, marked.waiting, byDueDate) : withKept(recently_done, marked.done, byDoneAt)
+  const entries = waiting
+    ? withKept(follow_ups, marked.waiting, byDueDate)
+    : withKept(recently_done, marked.done, byDoneAt)
   const stillThere = new Set((waiting ? follow_ups : recently_done).map(({ id }) => id))
   const others = (list: Activity[], { id }: Activity) => list.filter((each) => each.id !== id)
 
@@ -53,13 +56,17 @@ export function FollowUps({ data: { today, follow_ups, recently_done } }: { data
               // Remembered as it was, before the change, so it never leaves the list even for a moment.
               onMark={() => setMarked((lists) => ({ ...lists, [view]: [...others(lists[view], entry), entry] }))}
               // One that had already gone from the saved list is only here because it's remembered.
-              onFailed={() => stillThere.has(entry.id) && setMarked((lists) => ({ ...lists, [view]: others(lists[view], entry) }))}
+              onFailed={() =>
+                stillThere.has(entry.id) && setMarked((lists) => ({ ...lists, [view]: others(lists[view], entry) }))
+              }
             />
           ))}
         </ul>
       ) : (
         <p className="text-slate">
-          {waiting ? "No follow-ups to do. Add one with an activity, on a contact's or a deal's page." : 'Nothing marked done yet.'}
+          {waiting
+            ? "No follow-ups to do. Add one with an activity, on a contact's or a deal's page."
+            : 'Nothing marked done yet.'}
         </p>
       )}
       {waiting && entries.length > FIRST && (
@@ -94,7 +101,11 @@ function FollowUp({ entry, today, done, onMark, onFailed }: FollowUpProps) {
           onChange={mark}
           className="peer mt-px block size-5 cursor-pointer appearance-none rounded-md bg-white inset-ring-2 inset-ring-slate/70 checked:bg-sea checked:inset-ring-0"
         />
-        <Check aria-hidden strokeWidth={3} className="pointer-events-none absolute top-[9px] left-2 hidden size-4 peer-checked:block" />
+        <Check
+          aria-hidden
+          strokeWidth={3}
+          className="pointer-events-none absolute top-[9px] left-2 hidden size-4 peer-checked:block"
+        />
       </label>
       <div className="ml-0.5 min-w-0 flex-1">
         <p className={cn('line-clamp-4 text-[15px] font-medium wrap-anywhere', done && 'text-slate line-through')}>
@@ -109,7 +120,11 @@ function FollowUp({ entry, today, done, onMark, onFailed }: FollowUpProps) {
   )
 }
 
-function Due({ entry: { follow_up_date, overdue_days, done_at }, done, today }: Pick<FollowUpProps, 'entry' | 'done' | 'today'>) {
+function Due({
+  entry: { follow_up_date, overdue_days, done_at },
+  done,
+  today,
+}: Pick<FollowUpProps, 'entry' | 'done' | 'today'>) {
   if (!done && overdue_days !== null) return <OverdueBadge days={overdue_days} />
   if (!done && follow_up_date === today) return <strong className="text-[13px] font-bold">Today</strong>
   return (

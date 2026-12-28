@@ -7,7 +7,13 @@ import { EmailLink, Phone, RecordLink, StatusBadge } from '@/components/records/
 import { STATUS_NAMES, STATUSES } from '@/lib/contact-form'
 
 const columns: Column<Contact>[] = [
-  text({ id: 'name', header: 'Name', value: ({ name }) => name, cell: (contact) => <RecordLink to="contacts" {...contact} />, width: 'w-[14%]' }),
+  text({
+    id: 'name',
+    header: 'Name',
+    value: ({ name }) => name,
+    cell: (contact) => <RecordLink to="contacts" {...contact} />,
+    width: 'w-[14%]',
+  }),
   ordered(STATUSES, {
     id: 'status',
     header: 'Status',
@@ -19,7 +25,9 @@ const columns: Column<Contact>[] = [
     id: 'organization',
     header: 'Organization',
     value: ({ organization_name }) => organization_name,
-    cell: ({ organization_id, organization_name }) => <RecordLink to="organizations" id={organization_id!} name={organization_name!} />,
+    cell: ({ organization_id, organization_name }) => (
+      <RecordLink to="organizations" id={organization_id!} name={organization_name!} />
+    ),
     width: 'w-[16%]',
   }),
   text({ id: 'job_title', header: 'Job title', value: ({ job_title }) => job_title, width: 'w-[17%]' }),
@@ -42,6 +50,13 @@ const firstSort = { id: 'name', desc: false }
 
 export function Contacts() {
   return (
-    <RecordsPage kind="contacts" query={allContacts} columns={columns} firstSort={firstSort} statuses={STATUS_NAMES} Form={ContactForm} />
+    <RecordsPage
+      kind="contacts"
+      query={allContacts}
+      columns={columns}
+      firstSort={firstSort}
+      statuses={STATUS_NAMES}
+      Form={ContactForm}
+    />
   )
 }

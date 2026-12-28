@@ -1,7 +1,6 @@
 """R21 to R25: the same rules, whichever route a stage change comes in by."""
 
 import pytest
-
 from app.db import OPEN_STAGES, STAGES
 
 USUAL = {"New": 10, "Qualified": 25, "Proposal": 50, "Negotiation": 75, "Won": 100, "Lost": 0}
@@ -28,7 +27,9 @@ def add(api, stage, **values):
 
 
 def moves(api, deal):
-    return [entry["description"] for entry in api.get(f"/deals/{deal['id']}/timeline") if entry["kind"] == "stage_change"]
+    return [
+        entry["description"] for entry in api.get(f"/deals/{deal['id']}/timeline") if entry["kind"] == "stage_change"
+    ]
 
 
 @pytest.mark.parametrize("was", STAGES)
@@ -93,7 +94,9 @@ def test_reopening_needs_a_date_from_today_on(api, change, was):
     deal = add(api, was)
     before = api.everything()
     assert change(deal, "Proposal", 422)["fields"] == {"close_date": "Choose a new expected close date"}
-    assert change(deal, "Proposal", 422, close_date="2026-12-25")["fields"] == {"close_date": "Choose today or a later date"}
+    assert change(deal, "Proposal", 422, close_date="2026-12-25")["fields"] == {
+        "close_date": "Choose today or a later date"
+    }
     assert api.everything() == before
     assert change(deal, "Proposal", close_date=TODAY)["close_date"] == TODAY
 
@@ -172,6 +175,8 @@ def test_the_furthest_open_stage_is_kept(api, change, stages, furthest):
     assert deal["furthest_stage"] == furthest
 
 
-@pytest.mark.parametrize(("stage", "furthest"), [("New", "New"), ("Proposal", "Proposal"), ("Won", "New"), ("Lost", "New")])
+@pytest.mark.parametrize(
+    ("stage", "furthest"), [("New", "New"), ("Proposal", "Proposal"), ("Won", "New"), ("Lost", "New")]
+)
 def test_the_furthest_stage_of_a_new_deal(api, stage, furthest):
     assert add(api, stage)["furthest_stage"] == furthest

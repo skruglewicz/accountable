@@ -13,7 +13,9 @@ const add = (page: Page) => page.getByRole('button', { name: 'Add activity' }).c
 function day(from: number) {
   const date = new Date()
   date.setDate(date.getDate() + from)
-  return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((part) => String(part).padStart(2, '0')).join('-')
+  return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+    .map((part) => String(part).padStart(2, '0'))
+    .join('-')
 }
 
 async function openContact(page: Page, name = 'Priya Shah') {
@@ -33,7 +35,9 @@ test("a contact's timeline has their deals' entries too, newest first, each nami
     if (deal_name) await expect(entries(page).nth(i).getByRole('link')).toHaveText(deal_name)
     else await expect(entries(page).nth(i).getByRole('link')).toHaveCount(0)
   }
-  const moments = await entries(page).locator('time').evaluateAll((times) => times.map((time) => Date.parse(time.getAttribute('datetime')!)))
+  const moments = await entries(page)
+    .locator('time')
+    .evaluateAll((times) => times.map((time) => Date.parse(time.getAttribute('datetime')!)))
   expect(moments).toEqual(moments.toSorted((a, b) => b - a))
   // Stage changes can't be edited or deleted.
   await expect(entry(page, 'Stage change').getByRole('button')).toHaveCount(0)
@@ -106,7 +110,9 @@ test('a follow-up is marked done and not done, and is overdue from the day after
 
 test("a deal's timeline starts empty, and its activities reach its main contact's", async ({ page }) => {
   const contactId = await openContact(page)
-  const reply = await page.request.post('/api/deals', { data: { name: 'Cold store sensors', value: 9000, close_date: '2099-01-31', contact_id: contactId } })
+  const reply = await page.request.post('/api/deals', {
+    data: { name: 'Cold store sensors', value: 9000, close_date: '2099-01-31', contact_id: contactId },
+  })
   const { id } = (await reply.json()) as Deal
   await page.goto(`/deals/${id}`)
   await expect(page.getByText('No activity yet.')).toBeVisible()

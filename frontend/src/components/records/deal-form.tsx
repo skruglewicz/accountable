@@ -3,7 +3,17 @@ import { useRef } from 'react'
 import { allContacts, allOrganizations, useSave } from '@/api/queries'
 import type { Deal } from '@/api/types'
 import { Field } from '@/components/ui/field'
-import { blankDeal, chooseContact, chooseStage, dealChanges, dealFields, dealSchema, leaveStage, type DealToSend, type Left } from '@/lib/deal-form'
+import {
+  blankDeal,
+  chooseContact,
+  chooseStage,
+  dealChanges,
+  dealFields,
+  dealSchema,
+  leaveStage,
+  type DealToSend,
+  type Left,
+} from '@/lib/deal-form'
 import { today } from '@/lib/format'
 import { isOpen, STAGES, type Stage } from '@/lib/stages'
 import { Choices, failed } from './choices'
@@ -66,7 +76,13 @@ export function DealForm({ record, stage = 'New', onClose }: { record?: Deal; st
               onChange={(event) => {
                 // Worked out before the form takes the new stage, because it depends on the old one.
                 const fields = getValues()
-                const next = chooseStage(fields, event.target.value as Stage, today(), record, (left.current = leaveStage(left.current, fields)))
+                const next = chooseStage(
+                  fields,
+                  event.target.value as Stage,
+                  today(),
+                  record,
+                  (left.current = leaveStage(left.current, fields)),
+                )
                 void onChange(event)
                 setValue('probability', next.probability)
                 setValue('close_date', next.close_date)
@@ -82,7 +98,14 @@ export function DealForm({ record, stage = 'New', onClose }: { record?: Deal; st
       </Field>
       <Field label="Probability, %" mono error={errors.probability?.message}>
         {(input) => (
-          <input type="text" inputMode="numeric" autoComplete="off" readOnly={closed} {...input} {...register('probability')} />
+          <input
+            type="text"
+            inputMode="numeric"
+            autoComplete="off"
+            readOnly={closed}
+            {...input}
+            {...register('probability')}
+          />
         )}
       </Field>
       <Field label="Value, US dollars" required mono error={errors.value?.message}>

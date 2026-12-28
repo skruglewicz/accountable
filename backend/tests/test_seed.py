@@ -7,14 +7,25 @@ from collections import Counter
 from datetime import date, timedelta
 from pathlib import Path
 
-import pytest
-from sqlalchemy import select
-
 import large_data
+import pytest
 from app import sample_data, seed
-from app.db import OPEN_STAGES, STAGES, STATUSES, activities, contacts, deals, metadata, open_database, organizations, stage_changes
+from app.db import (
+    OPEN_STAGES,
+    STAGES,
+    STATUSES,
+    activities,
+    contacts,
+    deals,
+    metadata,
+    open_database,
+    organizations,
+    stage_changes,
+)
 from app.rules import USUAL_PROBABILITY
 from conftest import TODAY
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 
 # The first and last day of a month, a leap day, and the days around a new year.
 DAYS = [TODAY, date(2027, 1, 1), date(2027, 1, 2), date(2027, 3, 31), date(2028, 2, 29), date(2026, 12, 31)]
@@ -133,7 +144,9 @@ def test_names_are_different_and_addresses_are_examples(rows):
     for table in (organizations, contacts, deals):
         name, times = Counter(row["name"] for row in rows[table]).most_common(1)[0]
         assert times == 1, name
-    assert all(row["website"].startswith("https://") and row["website"].endswith(".example.com") for row in rows[organizations])
+    assert all(
+        row["website"].startswith("https://") and row["website"].endswith(".example.com") for row in rows[organizations]
+    )
     assert all(contact["email"].endswith("example.com") for contact in rows[contacts])
     assert len({contact["email"] for contact in rows[contacts]}) == 60
 
@@ -151,7 +164,10 @@ def test_the_data_is_the_same_on_every_load_apart_from_its_dates():
 
 def stored(engine):
     with engine.connect() as conn:
-        return {table.name: conn.execute(select(table).order_by(table.c.id)).mappings().all() for table in metadata.sorted_tables}
+        return {
+            table.name: conn.execute(select(table).order_by(table.c.id)).mappings().all()
+            for table in metadata.sorted_tables
+        }
 
 
 def names(client):
@@ -160,7 +176,14 @@ def names(client):
 
 def run_seed(settings):
     env = os.environ | {"ACCOUNTABLE_DB": str(settings.database), "ACCOUNTABLE_TODAY": TODAY.isoformat()}
-    return subprocess.run([sys.executable, "-m", "app.seed"], cwd=Path(seed.__file__).parents[1], env=env, text=True, capture_output=True)
+    return subprocess.run(
+        [sys.executable, "-m", "app.seed"],
+        cwd=Path(seed.__file__).parents[1],
+        env=env,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
 
 
 def test_npm_run_seed_works_while_the_app_is_running(start, settings):
@@ -188,7 +211,7 @@ def test_a_reset_that_fails_keeps_the_old_records(settings, monkeypatch):
     before = stored(engine)
     rows = sample_data.rows(TODAY)
     monkeypatch.setattr(sample_data, "rows", lambda today: rows | {stage_changes: [{"deal_id": 9999}]})
-    with pytest.raises(Exception):
+    with pytest.raises(IntegrityError):
         seed.reset(engine, TODAY)
     assert stored(engine) == before
     engine.dispose()

@@ -7,9 +7,24 @@ import { routes } from '@/routes'
 import { fakeBackend, open, tableRows } from '@/test-app'
 
 const contact = (id: number, name: string, values: Partial<Contact> = {}) =>
-  ({ id, name, status: 'lead', email: null, phone: null, job_title: null, organization_id: null, organization_name: null, ...values }) as Contact
+  ({
+    id,
+    name,
+    status: 'lead',
+    email: null,
+    phone: null,
+    job_title: null,
+    organization_id: null,
+    organization_name: null,
+    ...values,
+  }) as Contact
 
-const PRIYA = contact(1, 'Priya Shah', { status: 'customer', job_title: 'Director', organization_id: 3, organization_name: 'Tarn Logistics' })
+const PRIYA = contact(1, 'Priya Shah', {
+  status: 'customer',
+  job_title: 'Director',
+  organization_id: 3,
+  organization_name: 'Tarn Logistics',
+})
 const CONTACTS = [
   PRIYA,
   contact(2, 'dev anand', { status: 'qualified', job_title: 'Buyer' }),
@@ -33,7 +48,13 @@ const sortBy = (name: string) => userEvent.click(within(screen.getByRole('column
 test('contacts are listed by name, with their columns, and blanks shown as a dash', async () => {
   await openTable()
   expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
-    'Name', 'Status', 'Organization', 'Job title', 'Email', 'Phone', 'Actions',
+    'Name',
+    'Status',
+    'Organization',
+    'Job title',
+    'Email',
+    'Phone',
+    'Actions',
   ])
   expect(names()).toEqual(['dev anand', 'Émile Roy', 'Priya Shah', 'Zoe Tarn'])
   expect(tableRows()[2].slice(0, 6)).toEqual(['Priya Shah', 'Customer', 'Tarn Logistics', 'Director', '–', '–'])
@@ -54,7 +75,10 @@ test('search ignores case, matches any text column, and is kept in the address',
 
 test('the status filter works together with search, and shows its counts', async () => {
   const { address } = await openTable()
-  const counts = () => within(screen.getByRole('group', { name: 'Status' })).getAllByRole('button').map((each) => each.textContent)
+  const counts = () =>
+    within(screen.getByRole('group', { name: 'Status' }))
+      .getAllByRole('button')
+      .map((each) => each.textContent)
   expect(counts()).toEqual(['All 4', 'Lead 1', 'Qualified 2', 'Customer 1'])
   await userEvent.click(filter('Qualified'))
   expect(names()).toEqual(['dev anand', 'Zoe Tarn'])
@@ -160,7 +184,9 @@ test('deleting names the contact and gives the real counts', async () => {
   replies['DELETE /contacts/1'] = { status: 204, body: null }
   await userEvent.click(screen.getByRole('button', { name: 'Delete Priya Shah' }))
   const question = await screen.findByRole('dialog', { name: 'Delete Priya Shah?' })
-  await within(question).findByText("2 deals will stay, with no main contact. 4 activities will be deleted. This can't be undone.")
+  await within(question).findByText(
+    "2 deals will stay, with no main contact. 4 activities will be deleted. This can't be undone.",
+  )
   replies['GET /contacts'] = { body: CONTACTS.slice(1) }
   await userEvent.click(within(question).getByRole('button', { name: 'Delete contact' }))
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())

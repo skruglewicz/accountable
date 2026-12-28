@@ -22,5 +22,12 @@ export default defineConfig({
     include: ['frontend/src/**/*.test.{ts,tsx}', 'scripts/**/*.test.mjs'],
     environment: 'jsdom',
     setupFiles: ['./src/test-setup.ts'],
+    coverage: {
+      include: ['src/**/*.{ts,tsx}', '../scripts/*.mjs'],
+      exclude: ['**/*.test.*', 'src/test-*'],
+      allowExternal: true,
+      reporter: [['text', { skipFull: true }]],
+      thresholds: { statements: 80, branches: 80, functions: 80, lines: 80 },
+    },
   },
 })

@@ -49,7 +49,11 @@ def test_deals_won_are_counted_in_the_month_they_closed(worked, dashboard):
 
 @pytest.mark.parametrize(
     ("today", "first", "last"),
-    [(date(2027, 1, 1), "2026-02", "2027-01"), (date(2028, 2, 29), "2027-03", "2028-02"), (date(2026, 12, 31), "2026-01", "2026-12")],
+    [
+        (date(2027, 1, 1), "2026-02", "2027-01"),
+        (date(2028, 2, 29), "2027-03", "2028-02"),
+        (date(2026, 12, 31), "2026-01", "2026-12"),
+    ],
 )
 def test_the_twelve_months_end_with_this_one(api, dashboard, today, first, last):
     api.set_today(today)
@@ -91,7 +95,13 @@ def test_the_funnel_counts_every_deal_that_reached_each_stage(worked, dashboard)
 def test_the_funnel_keeps_the_furthest_stage_of_lost_reopened_and_returned_deals(api, dashboard):
     api.deal(value=100)
     api.patch("/deals/1", stage="Proposal")
-    reached_proposal = [("New", 1, 100), ("Qualified", 1, 100), ("Proposal", 1, 100), ("Negotiation", 0, 0), ("Won", 0, 0)]
+    reached_proposal = [
+        ("New", 1, 100),
+        ("Qualified", 1, 100),
+        ("Proposal", 1, 100),
+        ("Negotiation", 0, 0),
+        ("Won", 0, 0),
+    ]
     assert funnel(dashboard()) == reached_proposal
     api.patch("/deals/1", stage="Lost")
     assert funnel(dashboard()) == reached_proposal
@@ -114,14 +124,22 @@ def test_with_no_data_every_figure_is_zero(dashboard):
 def test_follow_ups_are_soonest_first_so_overdue_ones_lead(api, dashboard):
     api.contact()
     api.deal()
-    for day, about in [("2027-01-05", {"deal_id": 1}), ("2026-12-26", {"contact_id": 1}), ("2026-12-24", {"deal_id": 1})]:
+    for day, about in [
+        ("2027-01-05", {"deal_id": 1}),
+        ("2026-12-26", {"contact_id": 1}),
+        ("2026-12-24", {"deal_id": 1}),
+    ]:
         api.activity(description=day, follow_up_date=day, **about)
     api.activity(description="No follow-up", contact_id=1)
     api.activity(description="Done", contact_id=1, follow_up_date="2026-12-20", done=True)
     found = dashboard()["follow_ups"]
     assert described(found) == ["2026-12-24", "2026-12-26", "2027-01-05"]
     assert [entry["overdue_days"] for entry in found] == [2, None, None]
-    assert [entry["deal_name"] or entry["contact_name"] for entry in found] == ["Network upgrade", "Priya Shah", "Network upgrade"]
+    assert [entry["deal_name"] or entry["contact_name"] for entry in found] == [
+        "Network upgrade",
+        "Priya Shah",
+        "Network upgrade",
+    ]
 
 
 def test_the_last_ten_done_can_be_marked_not_done_again(api, dashboard):

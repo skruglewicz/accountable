@@ -8,31 +8,86 @@ import { routes } from '@/routes'
 import { fakeBackend, open } from '@/test-app'
 
 const TARN = {
-  id: 3, name: 'Tarn Logistics', website: 'https://tarn.example.com', industry: 'Logistics', notes: 'Four warehouses.\nNight shifts.',
-  contacts: 1, open_deals: 1, open_value: 58000,
+  id: 3,
+  name: 'Tarn Logistics',
+  website: 'https://tarn.example.com',
+  industry: 'Logistics',
+  notes: 'Four warehouses.\nNight shifts.',
+  contacts: 1,
+  open_deals: 1,
+  open_value: 58000,
 } as Organization
 const PRIYA = {
-  id: 1, name: 'Priya Shah', status: 'customer', email: 'priya@tarn.example.com', phone: null, job_title: 'Director',
-  organization_id: 3, organization_name: 'Tarn Logistics',
+  id: 1,
+  name: 'Priya Shah',
+  status: 'customer',
+  email: 'priya@tarn.example.com',
+  phone: null,
+  job_title: 'Director',
+  organization_id: 3,
+  organization_name: 'Tarn Logistics',
 } as Contact
 const LEON = { ...PRIYA, id: 2, name: 'Leon Marsh', organization_id: null, organization_name: null }
 const NETWORK = {
-  id: 9, name: 'Network upgrade', organization_id: 3, organization_name: 'Tarn Logistics', contact_id: 1, contact_name: 'Priya Shah',
-  stage: 'Qualified', value: 58000, probability: 25, close_date: '2026-12-20', late_days: 6,
+  id: 9,
+  name: 'Network upgrade',
+  organization_id: 3,
+  organization_name: 'Tarn Logistics',
+  contact_id: 1,
+  contact_name: 'Priya Shah',
+  stage: 'Qualified',
+  value: 58000,
+  probability: 25,
+  close_date: '2026-12-20',
+  late_days: 6,
 } as Deal
-const OTHER = { ...NETWORK, id: 10, name: 'Unrelated', organization_id: null, organization_name: null, contact_id: null, contact_name: null, late_days: null }
+const OTHER = {
+  ...NETWORK,
+  id: 10,
+  name: 'Unrelated',
+  organization_id: null,
+  organization_name: null,
+  contact_id: null,
+  contact_name: null,
+  late_days: null,
+}
 
 const CALL: Activity = {
-  kind: 'activity', id: 5, type: 'call', description: 'Asked about the start date', occurred_at: '2026-12-22T10:00:07Z',
-  follow_up_date: '2026-12-24', done_at: null, overdue_days: 2, contact_id: 1, contact_name: 'Priya Shah', deal_id: null, deal_name: null,
+  kind: 'activity',
+  id: 5,
+  type: 'call',
+  description: 'Asked about the start date',
+  occurred_at: '2026-12-22T10:00:07Z',
+  follow_up_date: '2026-12-24',
+  done_at: null,
+  overdue_days: 2,
+  contact_id: 1,
+  contact_name: 'Priya Shah',
+  deal_id: null,
+  deal_name: null,
 }
 const CHANGE: StageChange = {
-  kind: 'stage_change', id: 5, from_stage: 'New', to_stage: 'Qualified', description: 'Moved from New to Qualified',
-  occurred_at: '2026-12-21T10:00:00Z', deal_id: 9, deal_name: 'Network upgrade',
+  kind: 'stage_change',
+  id: 5,
+  from_stage: 'New',
+  to_stage: 'Qualified',
+  description: 'Moved from New to Qualified',
+  occurred_at: '2026-12-21T10:00:00Z',
+  deal_id: 9,
+  deal_name: 'Network upgrade',
 }
 const NOTE: Activity = {
-  ...CALL, id: 4, type: 'note', description: 'Budget is approved', occurred_at: '2026-12-20T10:00:00Z', follow_up_date: null, overdue_days: null,
-  contact_id: null, contact_name: null, deal_id: 9, deal_name: 'Network upgrade',
+  ...CALL,
+  id: 4,
+  type: 'note',
+  description: 'Budget is approved',
+  occurred_at: '2026-12-20T10:00:00Z',
+  follow_up_date: null,
+  overdue_days: null,
+  contact_id: null,
+  contact_name: null,
+  deal_id: 9,
+  deal_name: 'Network upgrade',
 }
 
 function openRecord(address: string, replies = {}, before: string[] = []) {
@@ -54,7 +109,11 @@ function openRecord(address: string, replies = {}, before: string[] = []) {
 
 const panel = (name: string) => within(screen.getByRole('region', { name }))
 const details = () =>
-  Object.fromEntries(panel('Details').getAllByRole('term').map((term) => [term.textContent, term.nextElementSibling!.textContent]))
+  Object.fromEntries(
+    panel('Details')
+      .getAllByRole('term')
+      .map((term) => [term.textContent, term.nextElementSibling!.textContent]),
+  )
 const entries = async () => within(await screen.findByRole('list', { name: 'Timeline' })).getAllByRole('listitem')
 const go = (name: string) => screen.getByRole('link', { name }).getAttribute('href')
 
@@ -62,7 +121,11 @@ test("an organization's page shows its details, contacts and deals, and only its
   openRecord('/organizations/3')
   await screen.findByRole('heading', { level: 1, name: 'Tarn Logistics' })
   expect(document.title).toBe('Tarn Logistics · Accountable')
-  expect(details()).toMatchObject({ Industry: 'Logistics', Website: 'tarn.example.com', Notes: 'Four warehouses.\nNight shifts.' })
+  expect(details()).toMatchObject({
+    Industry: 'Logistics',
+    Website: 'tarn.example.com',
+    Notes: 'Four warehouses.\nNight shifts.',
+  })
   await waitFor(() => expect(go('Priya Shah')).toBe('/contacts/1'))
   await waitFor(() => expect(go('Network upgrade')).toBe('/deals/9'))
   expect(screen.queryByText('Leon Marsh')).toBeNull()
@@ -73,10 +136,16 @@ test("a contact's page shows their details, organization and deals", async () =>
   openRecord('/contacts/1')
   await screen.findByRole('heading', { level: 1, name: 'Priya Shah' })
   expect(details()).toEqual({
-    Status: 'Customer', Organization: 'Tarn Logistics', 'Job title': 'Director', Email: 'priya@tarn.example.com', Phone: '–',
+    Status: 'Customer',
+    Organization: 'Tarn Logistics',
+    'Job title': 'Director',
+    Email: 'priya@tarn.example.com',
+    Phone: '–',
   })
   expect(go('Tarn Logistics')).toBe('/organizations/3')
-  await waitFor(() => expect(panel('Deals').getByRole('link', { name: 'Network upgrade' }).getAttribute('href')).toBe('/deals/9'))
+  await waitFor(() =>
+    expect(panel('Deals').getByRole('link', { name: 'Network upgrade' }).getAttribute('href')).toBe('/deals/9'),
+  )
   expect(panel('Deals').queryByText('Unrelated')).toBeNull()
 })
 
@@ -84,8 +153,12 @@ test("a deal's page shows its details, with a badge when it's late", async () =>
   openRecord('/deals/9')
   await screen.findByRole('heading', { level: 1, name: 'Network upgrade' })
   expect(details()).toEqual({
-    Stage: 'Qualified', Value: '$58,000', Probability: '25%', 'Expected close date': '20 Dec 2026Late by 6 days',
-    Organization: 'Tarn Logistics', 'Main contact': 'Priya Shah',
+    Stage: 'Qualified',
+    Value: '$58,000',
+    Probability: '25%',
+    'Expected close date': '20 Dec 2026Late by 6 days',
+    Organization: 'Tarn Logistics',
+    'Main contact': 'Priya Shah',
   })
   expect(go('Priya Shah')).toBe('/contacts/1')
 })
@@ -114,9 +187,11 @@ test("a deal's own timeline doesn't repeat its name, and stage changes can't be 
   const [change, note] = await entries()
   expect(within(change).queryAllByRole('link')).toEqual([])
   expect(within(change).queryAllByRole('button')).toEqual([])
-  expect(within(note).getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual([
-    'Edit Budget is approved', 'Delete Budget is approved',
-  ])
+  expect(
+    within(note)
+      .getAllByRole('button')
+      .map((button) => button.getAttribute('aria-label')),
+  ).toEqual(['Edit Budget is approved', 'Delete Budget is approved'])
 })
 
 test('a long timeline starts with its latest 50 entries, and can show them all', async () => {
@@ -132,7 +207,10 @@ test('a long timeline starts with its latest 50 entries, and can show them all',
 })
 
 test('logging an activity sends it for this record', async () => {
-  const { sent } = openRecord('/deals/9', { 'GET /deals/9/timeline': { body: [] }, 'POST /activities': { status: 201, body: NOTE } })
+  const { sent } = openRecord('/deals/9', {
+    'GET /deals/9/timeline': { body: [] },
+    'POST /activities': { status: 201, body: NOTE },
+  })
   await screen.findByText('No activity yet.')
   await userEvent.click(screen.getAllByRole('button', { name: 'Add activity' }).at(-1)!)
   const form = within(screen.getByRole('dialog', { name: 'Add activity' }))
@@ -145,7 +223,11 @@ test('logging an activity sends it for this record', async () => {
   expect(await screen.findByText('Activity added')).toBeTruthy()
   const { body } = sent.find(({ request }) => request === 'POST /activities')!
   expect(body).toEqual({
-    type: 'email', description: 'Sent the quote', follow_up_date: '2099-01-05', deal_id: 9, occurred_at: expect.stringMatching(/Z$/),
+    type: 'email',
+    description: 'Sent the quote',
+    follow_up_date: '2099-01-05',
+    deal_id: 9,
+    occurred_at: expect.stringMatching(/Z$/),
   })
 })
 
@@ -170,7 +252,10 @@ test('a follow-up is marked done and not done, and a failure says so', async () 
   replies['PATCH /activities/5'] = { status: 500, body: {} }
   await userEvent.click(undo)
   expect(await screen.findByText(/The follow-up wasn't changed\./)).toBeTruthy()
-  expect(sent.filter(({ request }) => request === 'PATCH /activities/5').map(({ body }) => body)).toEqual([{ done: true }, { done: false }])
+  expect(sent.filter(({ request }) => request === 'PATCH /activities/5').map(({ body }) => body)).toEqual([
+    { done: true },
+    { done: false },
+  ])
 })
 
 test('deleting an activity asks first, and says its follow-up goes too', async () => {
@@ -204,7 +289,8 @@ test('a record is edited from its page', async () => {
 
 test('deleting a record opens its table, and never asks for the record again', async () => {
   const { sent, router } = openRecord('/contacts/1', {
-    'GET /contacts/1/links': { body: { deals: 1, activities: 1 } }, 'DELETE /contacts/1': { status: 204, body: null },
+    'GET /contacts/1/links': { body: { deals: 1, activities: 1 } },
+    'DELETE /contacts/1': { status: 204, body: null },
   })
   await screen.findByRole('heading', { level: 1, name: 'Priya Shah' })
   await userEvent.click(screen.getByRole('button', { name: 'Delete' }))
@@ -213,7 +299,11 @@ test('deleting a record opens its table, and never asks for the record again', a
   await userEvent.click(question.getByRole('button', { name: 'Delete contact' }))
   await screen.findByRole('heading', { level: 1, name: 'Contacts' })
   expect(router.state.location.pathname).toBe('/contacts')
-  expect(sent.slice(sent.findIndex(({ request }) => request.startsWith('DELETE'))).filter(({ request }) => request.startsWith('GET /contacts/1'))).toEqual([])
+  expect(
+    sent
+      .slice(sent.findIndex(({ request }) => request.startsWith('DELETE')))
+      .filter(({ request }) => request.startsWith('GET /contacts/1')),
+  ).toEqual([])
 })
 
 test.each([
@@ -256,5 +346,7 @@ test("a change made in another window while a form is open isn't undone by savin
   await screen.findByText('$99,000')
   await userEvent.type(form.getByLabelText(/^Name/), ' two')
   await userEvent.click(form.getByRole('button', { name: 'Save deal' }))
-  await waitFor(() => expect(sent.find(({ request }) => request === 'PATCH /deals/9')?.body).toEqual({ name: 'Network upgrade two' }))
+  await waitFor(() =>
+    expect(sent.find(({ request }) => request === 'PATCH /deals/9')?.body).toEqual({ name: 'Network upgrade two' }),
+  )
 })

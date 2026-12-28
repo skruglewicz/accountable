@@ -24,7 +24,8 @@ export const test = base.extend<{ cleanPage: void; allowed: RegExp }>({
       page.on('pageerror', (error) => problems.push(String(error)))
       page.on('request', (request) => {
         const { protocol, hostname } = new URL(request.url())
-        if (protocol.startsWith('http') && hostname !== '127.0.0.1') problems.push(`Asked the internet for ${request.url()}`)
+        if (protocol.startsWith('http') && hostname !== '127.0.0.1')
+          problems.push(`Asked the internet for ${request.url()}`)
       })
       await use()
       expect(problems.filter((problem) => !allowed.test(problem))).toEqual([])

@@ -11,7 +11,8 @@ test.beforeEach(async ({ page }) => {
 })
 
 const column = (page: Page, stage: Stage) => page.getByRole('region', { name: stage, exact: true })
-const card = (page: Page, name: string) => page.locator('[data-deal]').filter({ has: page.getByText(name, { exact: true }) })
+const card = (page: Page, name: string) =>
+  page.locator('[data-deal]').filter({ has: page.getByText(name, { exact: true }) })
 
 async function allDeals(request: APIRequestContext): Promise<Deal[]> {
   return (await request.get('/api/deals')).json()
@@ -19,16 +20,21 @@ async function allDeals(request: APIRequestContext): Promise<Deal[]> {
 
 async function savedOrder(request: APIRequestContext, stage: Stage) {
   const deals = await allDeals(request)
-  return deals.filter((deal) => deal.stage === stage).sort((a, b) => a.position - b.position).map(({ name }) => name)
+  return deals
+    .filter((deal) => deal.stage === stage)
+    .sort((a, b) => a.position - b.position)
+    .map(({ name }) => name)
 }
 
 /** The names of the cards drawn in a column, from the top. */
 async function shown(page: Page, stage: Stage) {
-  const cards = await column(page, stage).locator('[data-deal]').evaluateAll((found) =>
-    found
-      .map((each) => ({ top: each.getBoundingClientRect().top, name: each.querySelector('strong')!.textContent }))
-      .sort((a, b) => a.top - b.top),
-  )
+  const cards = await column(page, stage)
+    .locator('[data-deal]')
+    .evaluateAll((found) =>
+      found
+        .map((each) => ({ top: each.getBoundingClientRect().top, name: each.querySelector('strong')!.textContent }))
+        .sort((a, b) => a.top - b.top),
+    )
   return cards.map(({ name }) => name)
 }
 
@@ -67,7 +73,9 @@ test('a card moves up and down its column, and stays there after a refresh', asy
   const [first, second, third, ...rest] = await savedOrder(request, 'Proposal')
   await drag(page, third, 'Proposal', await topOf(page, first))
   await drop(page)
-  await expect.poll(() => shown(page, 'Proposal')).toEqual([third, first, second, ...rest].slice(0, (await shown(page, 'Proposal')).length))
+  await expect
+    .poll(() => shown(page, 'Proposal'))
+    .toEqual([third, first, second, ...rest].slice(0, (await shown(page, 'Proposal')).length))
   await page.reload()
   expect(await savedOrder(request, 'Proposal')).toEqual([third, first, second, ...rest])
 
@@ -86,7 +94,8 @@ test('a card moves across to another column, and the totals change as it lands',
   const [moved] = await savedOrder(request, 'Qualified')
   const [top, second] = await savedOrder(request, 'Negotiation')
   const deals = await allDeals(request)
-  const value = (stage: Stage) => deals.filter((deal) => deal.stage === stage).reduce((sum, deal) => sum + deal.value, 0)
+  const value = (stage: Stage) =>
+    deals.filter((deal) => deal.stage === stage).reduce((sum, deal) => sum + deal.value, 0)
   const { value: movedValue } = deals.find(({ name }) => name === moved)!
 
   // The save is held back, so what's seen is there before it's done.
@@ -110,7 +119,11 @@ test('a card moves across to another column, and the totals change as it lands',
   await expect(card(page, moved)).toContainText('75%')
   expect((await shown(page, 'Negotiation')).slice(0, 3)).toEqual([top, moved, second])
   const after = await find(request, moved)
-  expect(after).toMatchObject({ stage: 'Negotiation', probability: 75, close_date: deals.find(({ name }) => name === moved)!.close_date })
+  expect(after).toMatchObject({
+    stage: 'Negotiation',
+    probability: 75,
+    close_date: deals.find(({ name }) => name === moved)!.close_date,
+  })
 })
 
 for (const stage of ['Won', 'Lost'] as const) {
@@ -195,7 +208,11 @@ test('a card can be dropped below cards that were not in view', async ({ page, r
   // Held at the bottom edge, the column scrolls by itself.
   await expect(card(page, before.at(-1)!)).toBeVisible({ timeout: 15_000 })
   await expect
-    .poll(() => column(page, 'Won').locator('.overflow-y-auto').evaluate((e) => e.scrollHeight - e.clientHeight - e.scrollTop))
+    .poll(() =>
+      column(page, 'Won')
+        .locator('.overflow-y-auto')
+        .evaluate((e) => e.scrollHeight - e.clientHeight - e.scrollTop),
+    )
     .toBeLessThan(2)
   await drop(page)
   expect(await savedOrder(request, 'Won')).toEqual([...before, moved])
@@ -262,7 +279,7 @@ test.describe('when a save fails', () => {
     await drag(page, first, 'Qualified', 400)
     await page.mouse.up()
     await expect(column(page, 'Qualified')).toContainText(first)
-    await drag(page, second, 'New', await topOf(page, second) + 200)
+    await drag(page, second, 'New', (await topOf(page, second)) + 200)
     await page.mouse.up()
     release()
     await expect(page.getByText(/The card went back/)).toBeVisible()
@@ -315,7 +332,11 @@ test('a deal is added in a column, at the top', async ({ page, request }) => {
   await expect(column(page, 'Negotiation').locator('[data-deal]').first()).toContainText('Office move')
   await page.reload()
   await expect(column(page, 'Negotiation').locator('[data-deal]').first()).toContainText('Office move')
-  expect(await find(request, 'Office move')).toMatchObject({ contact_name: 'Priya Shah', organization_name: 'Tarn Logistics', value: 12500 })
+  expect(await find(request, 'Office move')).toMatchObject({
+    contact_name: 'Priya Shah',
+    organization_name: 'Tarn Logistics',
+    value: 12500,
+  })
 })
 
 test("the probability filled in for each stage matches the backend's", async ({ page, request }) => {
@@ -323,7 +344,14 @@ test("the probability filled in for each stage matches the backend's", async ({ 
   const form = page.getByRole('dialog', { name: 'Add deal' })
   for (const stage of STAGES) {
     await form.getByLabel('Stage').selectOption(stage)
-    const reply = await request.post('/api/deals', { data: { name: `At ${stage}`, value: 1, stage, ...(!['Won', 'Lost'].includes(stage) && { close_date: '2099-01-31' }) } })
+    const reply = await request.post('/api/deals', {
+      data: {
+        name: `At ${stage}`,
+        value: 1,
+        stage,
+        ...(!['Won', 'Lost'].includes(stage) && { close_date: '2099-01-31' }),
+      },
+    })
     await expect(form.getByLabel('Probability')).toHaveValue(String(((await reply.json()) as Deal).probability))
   }
 })

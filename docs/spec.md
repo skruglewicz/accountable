@@ -257,10 +257,10 @@ The other pages use the same menu, panels and type. All pages follow these rules
 
 ## Testing
 
-`npm test` runs all three suites and fails if any fails. The unit suites run side by side, then the browser tests. Tests use temporary databases and their own ports, and can set the date the backend treats as today.
+`npm run check` runs the formatting, lint, type and secret checks listed in `docs/TECH_STACK.md`, then `npm test`. `npm test` runs all three suites and fails if any fails, or if the unit tests cover less than 80% of the frontend or the backend. The unit suites run side by side, then the browser tests. Tests use temporary databases and their own ports, and can set the date the backend treats as today.
 
 - **Backend (pytest):** every stage rule from every route in, card positions, deletions and their counts, late and overdue on the days either side, each dashboard figure against a small hand-worked set of deals, sample data against R42 to R44, and changes surviving a restart.
-- **Frontend (Vitest):** formatting, form checks, search, filter and sort, and board totals after a move.
+- **Frontend (Vitest):** formatting, form checks, search, filter and sort, board totals, and moving cards by keyboard.
 - **Browser (Playwright, installed Chrome):** the journeys below, failing on any console error, plus R49 with 1,000 of each record.
 
 | Outcome | Requirements | Checked with |

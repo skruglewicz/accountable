@@ -20,7 +20,9 @@ test('an organization, its contact and their deal lead to one another', async ({
   await expect(title(page, 'Tarn Logistics')).toBeVisible()
   await expect(panel(page, 'Details')).toContainText('Four warehouses.')
   await expect(panel(page, 'Contacts').getByRole('link')).toHaveText(['Greta Holm', 'Leon Marsh', 'Priya Shah'])
-  await expect(panel(page, 'Deals').getByRole('listitem')).toHaveCount(deals.filter((deal) => deal.organization_id === tarn.id).length)
+  await expect(panel(page, 'Deals').getByRole('listitem')).toHaveCount(
+    deals.filter((deal) => deal.organization_id === tarn.id).length,
+  )
 
   await panel(page, 'Contacts').getByRole('link', { name: 'Priya Shah' }).click()
   await expect(title(page, 'Priya Shah')).toBeVisible()
@@ -85,7 +87,11 @@ test('a late deal has its badge on its page', async ({ page }) => {
 test.describe('a record that is missing', () => {
   test.use({ allowed: /status of 404/ })
 
-  for (const [kind, one] of [['organizations', 'Organization'], ['contacts', 'Contact'], ['deals', 'Deal']]) {
+  for (const [kind, one] of [
+    ['organizations', 'Organization'],
+    ['contacts', 'Contact'],
+    ['deals', 'Deal'],
+  ]) {
     test(`${kind} say so, and lead back`, async ({ page }) => {
       for (const id of ['99999', 'nonsense']) {
         await page.goto(`/${kind}/${id}`)

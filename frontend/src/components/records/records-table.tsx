@@ -1,5 +1,15 @@
 import { useTable } from '@tanstack/react-table'
-import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, ChevronsUpDown, Pencil, Plus, Search, Trash2 } from 'lucide-react'
+import {
+  ArrowDown,
+  ArrowUp,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsUpDown,
+  Pencil,
+  Plus,
+  Search,
+  Trash2,
+} from 'lucide-react'
 import { useMemo, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
@@ -66,7 +76,11 @@ export function RecordsTable<Record extends { id: number; name: string }>({
    * that's drawn: a quick second click would otherwise undo the first, and the cursor would jump as a search is typed.
    */
   function show(change: Partial<View>, options?: Parameters<typeof setAddress>[1]) {
-    setAddress(writeView({ ...view, page: 1, ...change }, rules), { preventScrollReset: true, flushSync: true, ...options })
+    setAddress(writeView({ ...view, page: 1, ...change }, rules), {
+      preventScrollReset: true,
+      flushSync: true,
+      ...options,
+    })
   }
 
   const rows = table.getRowModel().rows
@@ -81,7 +95,10 @@ export function RecordsTable<Record extends { id: number; name: string }>({
     <div className="rounded-2xl bg-white p-5">
       <div className="flex items-center gap-5">
         <div className="relative w-80">
-          <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-slate" />
+          <Search
+            aria-hidden
+            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-slate"
+          />
           <input
             type="search"
             aria-label={`Search ${plural}`}
@@ -122,7 +139,9 @@ export function RecordsTable<Record extends { id: number; name: string }>({
                   <th key={id} scope="col" aria-sort={sorted || undefined} className={cn('p-0 pb-1', width)}>
                     <button
                       type="button"
-                      onClick={() => show({ sort: { id, desc: sorted ? !view.sort.desc : !!column.columnDef.sortDescFirst } })}
+                      onClick={() =>
+                        show({ sort: { id, desc: sorted ? !view.sort.desc : !!column.columnDef.sortDescFirst } })
+                      }
                       className={cn(
                         'group flex w-full items-center gap-1 rounded-md px-3 py-2 text-left text-[13px] font-medium text-slate transition-colors hover:text-midnight',
                         right && 'flex-row-reverse text-right',
@@ -132,7 +151,10 @@ export function RecordsTable<Record extends { id: number; name: string }>({
                       {column.columnDef.header as string}
                       <Arrow
                         aria-hidden
-                        className={cn('size-3.5 shrink-0', !sorted && 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100')}
+                        className={cn(
+                          'size-3.5 shrink-0',
+                          !sorted && 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100',
+                        )}
                       />
                     </button>
                   </th>
@@ -159,10 +181,18 @@ export function RecordsTable<Record extends { id: number; name: string }>({
                   </td>
                 ))}
                 <td className="px-2 py-1 text-right whitespace-nowrap">
-                  <IconButton aria-label={`Edit ${row.original.name}`} title="Edit" onClick={() => onEdit(row.original)}>
+                  <IconButton
+                    aria-label={`Edit ${row.original.name}`}
+                    title="Edit"
+                    onClick={() => onEdit(row.original)}
+                  >
                     <Pencil aria-hidden />
                   </IconButton>
-                  <IconButton aria-label={`Delete ${row.original.name}`} title="Delete" onClick={() => onDelete(row.original)}>
+                  <IconButton
+                    aria-label={`Delete ${row.original.name}`}
+                    title="Delete"
+                    onClick={() => onDelete(row.original)}
+                  >
                     <Trash2 aria-hidden />
                   </IconButton>
                 </td>
@@ -225,7 +255,8 @@ function StatusFilter({ statuses, chosen, counts, onChoose }: StatusFilterProps)
           onClick={() => onChoose(status)}
           className="rounded-full px-3.5 py-2 font-medium transition-colors hover:bg-page aria-pressed:bg-midnight aria-pressed:text-white"
         >
-          {name} <span className="font-mono text-[13px] tracking-tight">{status ? (counts.get(status) ?? 0) : all}</span>
+          {name}{' '}
+          <span className="font-mono text-[13px] tracking-tight">{status ? (counts.get(status) ?? 0) : all}</span>
         </button>
       ))}
     </div>

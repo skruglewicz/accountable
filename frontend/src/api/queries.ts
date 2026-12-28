@@ -9,13 +9,19 @@ import { request } from './client'
 import type { Activity, Contact, DashboardData, Deal, Links, Organization, Records, StageChange } from './types'
 
 export const allDeals = queryOptions({ queryKey: ['deals'], queryFn: () => request<Deal[]>('GET', '/deals') })
-export const allContacts = queryOptions({ queryKey: ['contacts'], queryFn: () => request<Contact[]>('GET', '/contacts') })
+export const allContacts = queryOptions({
+  queryKey: ['contacts'],
+  queryFn: () => request<Contact[]>('GET', '/contacts'),
+})
 export const allOrganizations = queryOptions({
   queryKey: ['organizations'],
   queryFn: () => request<Organization[]>('GET', '/organizations'),
 })
 
-export const dashboard = queryOptions({ queryKey: ['dashboard'], queryFn: () => request<DashboardData>('GET', '/dashboard') })
+export const dashboard = queryOptions({
+  queryKey: ['dashboard'],
+  queryFn: () => request<DashboardData>('GET', '/dashboard'),
+})
 
 export const oneRecord = <K extends Kind>(kind: K, id: number) =>
   queryOptions({ queryKey: ['record', kind, id], queryFn: () => request<Records[K]>('GET', `/${kind}/${id}`) })
@@ -29,7 +35,11 @@ export const timelineOf = (kind: 'contacts' | 'deals', id: number) =>
 
 /** Read again each time it's needed, so the counts in a delete message are never old ones. */
 export const linksTo = <K extends Kind>(kind: K, id: number) =>
-  queryOptions({ queryKey: ['links', kind, id], queryFn: () => request<Links[K]>('GET', `/${kind}/${id}/links`), gcTime: 0 })
+  queryOptions({
+    queryKey: ['links', kind, id],
+    queryFn: () => request<Links[K]>('GET', `/${kind}/${id}/links`),
+    gcTime: 0,
+  })
 
 /** Adds a record, or changes one if there's an id. That can change other kinds too, so everything is read again. */
 export function useSave<Sent>(kind: AnyKind) {
@@ -43,7 +53,8 @@ export function useSave<Sent>(kind: AnyKind) {
 /** Marks a follow-up done or not done, from the dashboard's lists. */
 export function useMarkDone() {
   return useMutation({
-    mutationFn: ({ id, done }: { id: number; done: boolean }) => request<Activity>('PATCH', `/activities/${id}`, { done }),
+    mutationFn: ({ id, done }: { id: number; done: boolean }) =>
+      request<Activity>('PATCH', `/activities/${id}`, { done }),
     onSuccess: async (saved, { done }, _result, { client }) => {
       // It changes lists at once. A dashboard asked for before the save would put it back for a moment.
       await client.cancelQueries({ queryKey: dashboard.queryKey })
@@ -95,8 +106,9 @@ export function useMoves() {
     onSuccess: async (saved, move, _result, { client }) => {
       // A list asked for before the save would put the card back for a moment.
       await client.cancelQueries({ queryKey: allDeals.queryKey })
-      client.setQueryData(allDeals.queryKey, (deals) =>
-        deals && applyMove(deals, move, today()).map((deal) => (deal.id === saved.id ? saved : deal)),
+      client.setQueryData(
+        allDeals.queryKey,
+        (deals) => deals && applyMove(deals, move, today()).map((deal) => (deal.id === saved.id ? saved : deal)),
       )
     },
     onError: (error) => toast.error(`The card went back. ${error.message}`),

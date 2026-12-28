@@ -7,13 +7,18 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - `docs/spec.md`: what the product is and does today. Read this first.
 - `docs/changes/<branch name>/`: each change's `intent.md` and `plan.md`. Read only the current change's folder; the others are history.
 - `docs/TECH_STACK.md`: the stack
+- `docs/STANDARDS.md`: how code is written here. Follow it in every change.
 - `docs/STATUS.md`: what's done so far
 
-## Testing
+## Checking
 
-`npm test` runs every test: backend unit (pytest), frontend type check and unit (Vitest), then end-to-end (Playwright, in Chrome). It fails if any of them fail. Run it before calling a piece of work finished, and fix any failures.
+`npm run check` runs every check: formatting (Prettier, ruff), lint and complexity (ESLint, ruff), types (tsc, ty), secrets (gitleaks), then `npm test`. Run it before calling a piece of work finished, and fix any failures without weakening a rule, skipping a test or lowering the coverage limit. If a rule doesn't suit the project, ask first.
 
-It takes about four minutes. While working, run one part: `npm run test:api`, `npm run test:web` or `npm run test:e2e`.
+It takes about four minutes. While working:
+
+- `npm run check:quick` runs the same checks without the end-to-end tests, in under a minute.
+- `npm run format` fixes the formatting.
+- `npm run test:api`, `npm run test:web` or `npm run test:e2e` runs one part of `npm test`: backend unit (pytest), frontend type check and unit (Vitest), and end-to-end (Playwright, in Chrome). Unit test coverage must be at least 80% on each side.
 
 ## When you finish
 

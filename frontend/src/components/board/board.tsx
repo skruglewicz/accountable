@@ -21,17 +21,22 @@ import { ReopenDialog } from './reopen-dialog'
 type Moving = { deal: Deal; place: Place; height: number; how: 'pointer' | 'keyboard' | 'asking' }
 
 const NOTHING = () => undefined
-const silent = { onDragStart: NOTHING, onDragMove: NOTHING, onDragOver: NOTHING, onDragEnd: NOTHING, onDragCancel: NOTHING }
+const silent = {
+  onDragStart: NOTHING,
+  onDragMove: NOTHING,
+  onDragOver: NOTHING,
+  onDragEnd: NOTHING,
+  onDragCancel: NOTHING,
+}
 
 const INSTRUCTIONS =
   'Press Enter to open a deal, or Space to pick up its card. Move it with the arrow keys, or Home and End, then press Space to drop it or Escape to cancel.'
 
 /** How many cards each column has, without the one being moved. */
 function othersIn(columns: Columns, { id }: Deal) {
-  return Object.fromEntries(STAGES.map((stage) => [stage, columns[stage].filter((deal) => deal.id !== id).length])) as Record<
-    Stage,
-    number
-  >
+  return Object.fromEntries(
+    STAGES.map((stage) => [stage, columns[stage].filter((deal) => deal.id !== id).length]),
+  ) as Record<Stage, number>
 }
 
 function describe({ stage, index }: Place, others: Record<Stage, number>) {
@@ -155,7 +160,11 @@ export function Board({ deals, onMove, onAdd }: BoardProps) {
     if (!deal) return
     const element = document.querySelector(`[data-deal="${deal.id}"]`)!.getBoundingClientRect()
     if (activatorEvent instanceof PointerEvent) {
-      pointer.current = { x: activatorEvent.clientX, y: activatorEvent.clientY, grabbed: activatorEvent.clientY - element.top }
+      pointer.current = {
+        x: activatorEvent.clientX,
+        y: activatorEvent.clientY,
+        grabbed: activatorEvent.clientY - element.top,
+      }
     }
     const place = { stage: deal.stage, index: columns[deal.stage].indexOf(deal) }
     say(`Picked up ${deal.name}. ${describe(place, othersIn(columns, deal))}`)
@@ -193,18 +202,23 @@ export function Board({ deals, onMove, onAdd }: BoardProps) {
     if (moving.how !== 'pointer') focusCard(moving.deal)
   }
 
+  const lifted = moving?.deal
   const shown = useMemo(() => {
-    if (!moving) return columns
-    const { id, stage } = moving.deal
+    if (!lifted) return columns
+    const { id, stage } = lifted
     return { ...columns, [stage]: columns[stage].filter((deal) => deal.id !== id) }
-  }, [columns, moving?.deal])
+  }, [columns, lifted])
 
   return (
     <DndContext
       sensors={sensors}
       collisionDetection={nearestColumn}
       autoScroll={{ enabled: byPointer, layoutShiftCompensation: false }}
-      accessibility={{ announcements: silent, screenReaderInstructions: { draggable: INSTRUCTIONS }, restoreFocus: false }}
+      accessibility={{
+        announcements: silent,
+        screenReaderInstructions: { draggable: INSTRUCTIONS },
+        restoreFocus: false,
+      }}
       onDragStart={start}
       onDragEnd={drop}
       onDragCancel={cancel}
@@ -218,7 +232,12 @@ export function Board({ deals, onMove, onAdd }: BoardProps) {
             deals={shown[stage]}
             space={
               moving?.place.stage === stage
-                ? { index: moving.place.index, height: moving.height, deal: moving.deal, showCard: moving.how !== 'pointer' }
+                ? {
+                    index: moving.place.index,
+                    height: moving.height,
+                    deal: moving.deal,
+                    showCard: moving.how !== 'pointer',
+                  }
                 : null
             }
             register={register}

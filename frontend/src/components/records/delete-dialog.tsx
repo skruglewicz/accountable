@@ -9,7 +9,12 @@ import { TYPE_NAMES } from '@/lib/activity-form'
 import { deleteActivityMessage, deleteMessage } from '@/lib/delete-message'
 import { KINDS, sentence, type AnyKind, type Kind } from '@/lib/kinds'
 
-type DeleteDialogProps = { kind: Kind; record: { id: number; name: string }; onClose: () => void; onDeleted?: () => void }
+type DeleteDialogProps = {
+  kind: Kind
+  record: { id: number; name: string }
+  onClose: () => void
+  onDeleted?: () => void
+}
 
 /** Asks before deleting a record, saying what else is affected. */
 export function DeleteDialog({ kind, record, onClose, onDeleted }: DeleteDialogProps) {

@@ -12,22 +12,30 @@ test.beforeEach(async ({ page }) => {
 
 const panel = (page: Page, name: string) => page.getByRole('region', { name, exact: true })
 /** By the menu, since a deal can be called something like "Dashboard" too. */
-const goTo = (page: Page, name: string) => page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name }).click()
+const goTo = (page: Page, name: string) =>
+  page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name }).click()
 const followUps = (page: Page) => panel(page, 'Follow-ups').getByRole('listitem')
 const figure = (page: Page, name: string) =>
-  panel(page, 'Headline figures').locator('div').filter({ has: page.getByText(name, { exact: true }) }).getByRole('definition')
+  panel(page, 'Headline figures')
+    .locator('div')
+    .filter({ has: page.getByText(name, { exact: true }) })
+    .getByRole('definition')
 const read = async <Kind>(page: Page, path: string) => (await (await page.request.get(`/api/${path}`)).json()) as Kind
 
 /** A plain date this many days from today. */
 function day(from: number) {
   const date = new Date()
   date.setDate(date.getDate() + from)
-  return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((part) => String(part).padStart(2, '0')).join('-')
+  return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+    .map((part) => String(part).padStart(2, '0'))
+    .join('-')
 }
 
 async function follow(page: Page, description: string, date: string) {
   const [{ id }] = await read<Contact[]>(page, 'contacts')
-  const reply = await page.request.post('/api/activities', { data: { type: 'call', description, contact_id: id, follow_up_date: date } })
+  const reply = await page.request.post('/api/activities', {
+    data: { type: 'call', description, contact_id: id, follow_up_date: date },
+  })
   expect(reply.status()).toBe(201)
 }
 
@@ -59,7 +67,9 @@ test('winning a deal changes the figures, the charts and recent activity', async
   await expect(figure(page, 'Revenue won this month').first()).toHaveText(formatMoney(now.revenue + deal.value))
   await expect(figure(page, 'Deals won this month').first()).toHaveText(String(now.deals + 1))
   await expect(figure(page, 'Open pipeline').first()).toHaveText(formatMoney(before.open.value - deal.value))
-  await expect(panel(page, 'Revenue won by month').getByRole('row').last()).toContainText(formatMoney(now.revenue + deal.value))
+  await expect(panel(page, 'Revenue won by month').getByRole('row').last()).toContainText(
+    formatMoney(now.revenue + deal.value),
+  )
   await expect(panel(page, 'Deals won by month').getByRole('row').last()).toContainText(String(now.deals + 1))
   const won = before.funnel[4]
   await expect(panel(page, 'Sales funnel').getByRole('listitem').last()).toHaveText(
@@ -72,7 +82,10 @@ test('winning a deal changes the figures, the charts and recent activity', async
 })
 
 test('the board and the dashboard show the same open pipeline and expected revenue', async ({ page }) => {
-  const [pipeline, expected] = [await figure(page, 'Open pipeline').first().innerText(), await figure(page, 'Expected revenue').first().innerText()]
+  const [pipeline, expected] = [
+    await figure(page, 'Open pipeline').first().innerText(),
+    await figure(page, 'Expected revenue').first().innerText(),
+  ]
   await goTo(page, 'Pipeline')
   const totals = page.getByLabel('Open deals')
   await expect(totals).toContainText(`Total value${pipeline}`)
@@ -82,7 +95,9 @@ test('the board and the dashboard show the same open pipeline and expected reven
 test('pointing at a month gives its exact amount', async ({ page }) => {
   const { months } = await read<DashboardData>(page, 'dashboard')
   await panel(page, 'Revenue won by month').locator('circle').nth(3).hover()
-  await expect(panel(page, 'Revenue won by month').locator('.recharts-tooltip-wrapper')).toContainText(formatMoney(months[3].revenue))
+  await expect(panel(page, 'Revenue won by month').locator('.recharts-tooltip-wrapper')).toContainText(
+    formatMoney(months[3].revenue),
+  )
 })
 
 test('the first eight follow-ups show, and the rest when asked for', async ({ page }) => {
@@ -91,7 +106,8 @@ test('the first eight follow-ups show, and the rest when asked for', async ({ pa
   await expect(followUps(page)).toHaveCount(8)
   await page.getByRole('button', { name: `Show all ${follow_ups.length} follow-ups` }).click()
   await expect(followUps(page)).toHaveCount(follow_ups.length)
-  for (const [i, { description }] of follow_ups.entries()) await expect(followUps(page).nth(i)).toContainText(description)
+  for (const [i, { description }] of follow_ups.entries())
+    await expect(followUps(page).nth(i)).toContainText(description)
 })
 
 test('a new follow-up appears in its place, and links to its contact', async ({ page }) => {
@@ -110,7 +126,10 @@ test('one marked done stays crossed out until you leave, then can be undone from
   const places = await followUps(page).allInnerTexts()
   await box.click()
   await expect(box).toBeChecked()
-  await expect(page.getByText('Ask about the lease', { exact: true }).first()).toHaveCSS('text-decoration-line', 'line-through')
+  await expect(page.getByText('Ask about the lease', { exact: true }).first()).toHaveCSS(
+    'text-decoration-line',
+    'line-through',
+  )
   // The others stay where they are, and coming back to the window doesn't take it away.
   await page.evaluate(() => window.dispatchEvent(new Event('focus')))
   await expect(followUps(page)).toHaveCount(places.length)
@@ -139,5 +158,10 @@ test('a change made elsewhere shows when the window regains focus', async ({ pag
 })
 
 test('the date at the top is today', async ({ page }) => {
-  await expect(page.getByRole('main').getByText(formatDate(day(0)), { exact: true }).first()).toBeVisible()
+  await expect(
+    page
+      .getByRole('main')
+      .getByText(formatDate(day(0)), { exact: true })
+      .first(),
+  ).toBeVisible()
 })

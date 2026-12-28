@@ -26,7 +26,14 @@ def test_new_deals_go_to_the_top(api, board):
 
 @pytest.mark.parametrize(
     ("name", "before", "expected"),
-    [("c", "a", "cab"), ("a", "c", "bac"), ("a", None, "bca"), ("b", "c", "abc"), ("c", None, "abc"), ("c", "b", "acb")],
+    [
+        ("c", "a", "cab"),
+        ("a", "c", "bac"),
+        ("a", None, "bca"),
+        ("b", "c", "abc"),
+        ("c", None, "abc"),
+        ("c", "b", "acb"),
+    ],
 )
 def test_moving_within_a_column_changes_only_the_place(api, board, name, before, expected):
     deal = api.get(f"/deals/{board[name]}")

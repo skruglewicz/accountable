@@ -5,11 +5,33 @@ import type { Organization } from '@/api/types'
 import { fakeBackend, open, tableRows } from '@/test-app'
 
 const organization = (id: number, name: string, values: Partial<Organization> = {}) =>
-  ({ id, name, website: null, industry: null, notes: null, contacts: 0, open_deals: 0, open_value: 0, ...values }) as Organization
+  ({
+    id,
+    name,
+    website: null,
+    industry: null,
+    notes: null,
+    contacts: 0,
+    open_deals: 0,
+    open_value: 0,
+    ...values,
+  }) as Organization
 
 const ORGANIZATIONS = [
-  organization(1, 'Tarn Logistics', { website: 'https://tarn.example.com', industry: 'Logistics', contacts: 3, open_deals: 10, open_value: 9500 }),
-  organization(2, 'Atlas Freight', { website: 'http://zebra.example.com/', industry: 'Logistics', contacts: 2, open_deals: 2, open_value: 64000 }),
+  organization(1, 'Tarn Logistics', {
+    website: 'https://tarn.example.com',
+    industry: 'Logistics',
+    contacts: 3,
+    open_deals: 10,
+    open_value: 9500,
+  }),
+  organization(2, 'Atlas Freight', {
+    website: 'http://zebra.example.com/',
+    industry: 'Logistics',
+    contacts: 2,
+    open_deals: 2,
+    open_value: 64000,
+  }),
   organization(3, 'Lumen & Pike', { contacts: 10 }),
 ]
 const names = () => tableRows().map(([name]) => name)
@@ -25,7 +47,13 @@ async function openTable() {
 test('organizations are listed by name, with their columns', async () => {
   await openTable()
   expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
-    'Name', 'Industry', 'Website', 'Contacts', 'Open deals', 'Open value', 'Actions',
+    'Name',
+    'Industry',
+    'Website',
+    'Contacts',
+    'Open deals',
+    'Open value',
+    'Actions',
   ])
   expect(names()).toEqual(['Atlas Freight', 'Lumen & Pike', 'Tarn Logistics'])
   expect(tableRows()[2].slice(0, 6)).toEqual(['Tarn Logistics', 'Logistics', 'tarn.example.com', '3', '10', '$9,500'])
@@ -61,5 +89,10 @@ test('an organization is added, with the industries in use suggested', async () 
   await userEvent.type(form.getByLabelText('Website'), 'acme.com')
   await userEvent.click(form.getByRole('button', { name: 'Save organization' }))
   expect(await screen.findByText('Organization added')).toBeTruthy()
-  expect(sent.find(({ request }) => request.startsWith('POST'))!.body).toEqual({ name: 'Acme', website: 'acme.com', industry: 'Farming', notes: null })
+  expect(sent.find(({ request }) => request.startsWith('POST'))!.body).toEqual({
+    name: 'Acme',
+    website: 'acme.com',
+    industry: 'Farming',
+    notes: null,
+  })
 })

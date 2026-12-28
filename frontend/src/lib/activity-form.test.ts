@@ -14,11 +14,21 @@ function errors(values: object) {
 }
 
 test('a new activity starts as a note that happened now, with no follow-up', () => {
-  expect(blankActivity(OPENED)).toEqual({ type: 'note', description: '', occurred_at: '2026-12-26T14:30', follow_up_date: '' })
+  expect(blankActivity(OPENED)).toEqual({
+    type: 'note',
+    description: '',
+    occurred_at: '2026-12-26T14:30',
+    follow_up_date: '',
+  })
 })
 
 test('a time left alone keeps its seconds, so entries stay in the order they happened', () => {
-  expect(parse({}).data).toEqual({ type: 'note', description: 'Talked through the plan', occurred_at: OPENED, follow_up_date: null })
+  expect(parse({}).data).toEqual({
+    type: 'note',
+    description: 'Talked through the plan',
+    occurred_at: OPENED,
+    follow_up_date: null,
+  })
 })
 
 test('a time that was typed is sent as that moment', () => {
@@ -26,7 +36,10 @@ test('a time that was typed is sent as that moment', () => {
 })
 
 test('a description and a time are required', () => {
-  expect(errors({ description: '  ', occurred_at: '' })).toEqual({ description: 'Enter a description', occurred_at: 'Enter when it happened' })
+  expect(errors({ description: '  ', occurred_at: '' })).toEqual({
+    description: 'Enter a description',
+    occurred_at: 'Enter when it happened',
+  })
 })
 
 test("an activity can't have happened in the future, but its follow-up can be any day", () => {
@@ -43,9 +56,17 @@ test("a saved time that isn't changing is left alone, even if the computer's clo
 })
 
 test('a saved activity fills in the form', () => {
-  const saved = { type: 'call', description: 'Called back', occurred_at: OPENED, follow_up_date: '2027-01-05' } as Activity
+  const saved = {
+    type: 'call',
+    description: 'Called back',
+    occurred_at: OPENED,
+    follow_up_date: '2027-01-05',
+  } as Activity
   expect(activityFields(saved)).toEqual({
-    type: 'call', description: 'Called back', occurred_at: '2026-12-26T14:30', follow_up_date: '2027-01-05',
+    type: 'call',
+    description: 'Called back',
+    occurred_at: '2026-12-26T14:30',
+    follow_up_date: '2027-01-05',
   })
   expect(activityFields({ ...saved, follow_up_date: null }).follow_up_date).toBe('')
 })

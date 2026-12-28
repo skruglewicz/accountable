@@ -7,7 +7,13 @@ import { RecordLink, shortAddress, WebsiteLink } from '@/components/records/valu
 import { formatMoney } from '@/lib/format'
 
 const columns: Column<Organization>[] = [
-  text({ id: 'name', header: 'Name', value: ({ name }) => name, cell: (organization) => <RecordLink to="organizations" {...organization} />, width: 'w-[24%]' }),
+  text({
+    id: 'name',
+    header: 'Name',
+    value: ({ name }) => name,
+    cell: (organization) => <RecordLink to="organizations" {...organization} />,
+    width: 'w-[24%]',
+  }),
   text({ id: 'industry', header: 'Industry', value: ({ industry }) => industry, width: 'w-[18%]' }),
   text({
     id: 'website',
@@ -29,5 +35,13 @@ const columns: Column<Organization>[] = [
 const firstSort = { id: 'name', desc: false }
 
 export function Organizations() {
-  return <RecordsPage kind="organizations" query={allOrganizations} columns={columns} firstSort={firstSort} Form={OrganizationForm} />
+  return (
+    <RecordsPage
+      kind="organizations"
+      query={allOrganizations}
+      columns={columns}
+      firstSort={firstSort}
+      Form={OrganizationForm}
+    />
+  )
 }

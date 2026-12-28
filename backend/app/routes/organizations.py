@@ -1,7 +1,7 @@
 from fastapi import APIRouter
-from sqlalchemy import Connection, delete, func, insert, select, update
+from sqlalchemy import Connection, delete, func, select, update
 
-from app.db import OPEN_STAGES, contacts, deals, organizations
+from app.db import OPEN_STAGES, add_row, contacts, deals, organizations
 from app.routes.shared import Reading, Writing, count, find
 from app.schemas import NewOrganization, OrganizationChanges
 
@@ -30,8 +30,7 @@ def list_all(conn: Reading):
 
 @router.post("", status_code=201)
 def add(conn: Writing, body: NewOrganization):
-    added = conn.execute(insert(organizations).values(body.model_dump()))
-    return read(conn, added.inserted_primary_key[0])[0]
+    return read(conn, add_row(conn, organizations, body.model_dump()))[0]
 
 
 @router.get("/{organization_id}")

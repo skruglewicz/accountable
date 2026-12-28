@@ -9,7 +9,12 @@ function errors(values: object) {
 
 test('a new contact starts as a lead, and blanks are sent as empty', () => {
   expect(contactSchema.parse({ ...blankContact, name: ' Priya Shah ', phone: ' 555 0101 ', email: '  ' })).toEqual({
-    name: 'Priya Shah', status: 'lead', email: null, phone: '555 0101', job_title: null, organization_id: null,
+    name: 'Priya Shah',
+    status: 'lead',
+    email: null,
+    phone: '555 0101',
+    job_title: null,
+    organization_id: null,
   })
 })
 
@@ -27,8 +32,22 @@ test.each(['priya', 'priya@', '@example.com', 'priya@example', 'a b@example.com'
 
 test('a saved contact fills in the form, and comes back unchanged', () => {
   const contact = {
-    id: 1, name: 'Priya Shah', email: null, phone: '555', job_title: 'Director', status: 'qualified', organization_id: 3, organization_name: 'Tarn',
+    id: 1,
+    name: 'Priya Shah',
+    email: null,
+    phone: '555',
+    job_title: 'Director',
+    status: 'qualified',
+    organization_id: 3,
+    organization_name: 'Tarn',
   } as Contact
-  expect(contactFields(contact)).toEqual({ name: 'Priya Shah', email: '', phone: '555', job_title: 'Director', status: 'qualified', organization_id: '3' })
+  expect(contactFields(contact)).toEqual({
+    name: 'Priya Shah',
+    email: '',
+    phone: '555',
+    job_title: 'Director',
+    status: 'qualified',
+    organization_id: '3',
+  })
   expect(contact).toMatchObject(contactSchema.parse(contactFields(contact)))
 })

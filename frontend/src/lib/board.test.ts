@@ -6,13 +6,31 @@ const TODAY = '2026-12-26'
 
 function deal(id: number, values: Partial<Deal> = {}): Deal {
   return {
-    id, name: `Deal ${id}`, organization_id: null, organization_name: null, contact_id: null, contact_name: null,
-    stage: 'New', value: 1000, probability: 10, close_date: '2027-01-31', position: id, furthest_stage: 'New',
-    late_days: null, created_at: '', updated_at: '', ...values,
+    id,
+    name: `Deal ${id}`,
+    organization_id: null,
+    organization_name: null,
+    contact_id: null,
+    contact_name: null,
+    stage: 'New',
+    value: 1000,
+    probability: 10,
+    close_date: '2027-01-31',
+    position: id,
+    furthest_stage: 'New',
+    late_days: null,
+    created_at: '',
+    updated_at: '',
+    ...values,
   }
 }
 
-const deals = [deal(3), deal(1), deal(2, { value: 555 }), deal(4, { stage: 'Won', probability: 100, close_date: '2026-12-01' })]
+const deals = [
+  deal(3),
+  deal(1),
+  deal(2, { value: 555 }),
+  deal(4, { stage: 'Won', probability: 100, close_date: '2026-12-01' }),
+]
 
 function order(found: Deal[], stage: Deal['stage']) {
   return columnsOf(found)[stage].map(({ id }) => id)
@@ -31,8 +49,12 @@ test('totals round expected revenue once, at the end', () => {
 })
 
 test("the board's totals leave out won and lost deals", () => {
-  expect(openTotals([...deals, deal(5, { stage: 'Lost', probability: 0 }), deal(6, { stage: 'Proposal', probability: 50 })])).toEqual({
-    count: 4, value: 3555, expected: 756,
+  expect(
+    openTotals([...deals, deal(5, { stage: 'Lost', probability: 0 }), deal(6, { stage: 'Proposal', probability: 50 })]),
+  ).toEqual({
+    count: 4,
+    value: 3555,
+    expected: 756,
   })
 })
 
@@ -59,11 +81,17 @@ test('winning a deal moves its value between the totals and closes it today', ()
 })
 
 test('an open deal keeps its close date, and a reopened one takes the new date', () => {
-  expect(applyMove(deals, { dealId: 1, stage: 'Proposal', beforeId: null }, TODAY).find(({ id }) => id === 1)).toMatchObject({
-    probability: 50, close_date: '2027-01-31',
+  expect(
+    applyMove(deals, { dealId: 1, stage: 'Proposal', beforeId: null }, TODAY).find(({ id }) => id === 1),
+  ).toMatchObject({
+    probability: 50,
+    close_date: '2027-01-31',
   })
   const move = { dealId: 4, stage: 'Negotiation', beforeId: null, closeDate: '2027-02-01' } as const
-  expect(applyMove(deals, move, TODAY).find(({ id }) => id === 4)).toMatchObject({ probability: 75, close_date: '2027-02-01' })
+  expect(applyMove(deals, move, TODAY).find(({ id }) => id === 4)).toMatchObject({
+    probability: 75,
+    close_date: '2027-02-01',
+  })
 })
 
 test('applying a move again, once it has been saved, changes nothing more', () => {

@@ -11,7 +11,9 @@ export function Card({ deal, className }: { deal: Deal; className?: string }) {
     <div className={cn('rounded-2xl bg-white px-4 py-3.5 text-left', className)}>
       <strong className="block text-[15px] leading-tight font-semibold wrap-anywhere">{deal.name}</strong>
       <span className="block truncate text-slate">{deal.organization_name ?? 'No organization'}</span>
-      <span className="mt-2.5 mb-1.5 block font-mono text-[19px] leading-[1.45] font-semibold tracking-tight">{formatMoney(deal.value)}</span>
+      <span className="mt-2.5 mb-1.5 block font-mono text-[19px] leading-[1.45] font-semibold tracking-tight">
+        {formatMoney(deal.value)}
+      </span>
       <span className="flex items-center gap-2">
         <span aria-hidden className={cn('h-1.5 flex-1 overflow-hidden rounded-full', tint)}>
           <span className={cn('block h-full', fill)} style={{ width: `${deal.probability}%` }} />

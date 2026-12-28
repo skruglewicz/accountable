@@ -3,14 +3,20 @@
 from datetime import UTC, date, datetime
 
 import pytest
+from app.db import activities, contacts, deals, metadata, open_database, organizations, stage_changes
 from sqlalchemy import delete, insert, select
 from sqlalchemy.exc import IntegrityError
 
-from app.db import activities, contacts, deals, metadata, open_database, organizations, stage_changes
-
 NOON = datetime(2026, 12, 26, 12, tzinfo=UTC)
-DEAL = {"name": "Deal", "stage": "New", "value": 5000, "probability": 10, "close_date": date(2027, 1, 31),
-        "position": 0, "furthest_stage": "New"}
+DEAL = {
+    "name": "Deal",
+    "stage": "New",
+    "value": 5000,
+    "probability": 10,
+    "close_date": date(2027, 1, 31),
+    "position": 0,
+    "furthest_stage": "New",
+}
 NOTE = {"type": "note", "description": "Hello", "occurred_at": NOON}
 
 

@@ -1,5 +1,17 @@
 import type { ReactNode } from 'react'
-import { Bar, BarChart, CartesianGrid, LabelList, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, type BarShapeProps } from 'recharts'
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  LabelList,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+  type BarShapeProps,
+} from 'recharts'
 import type { DashboardData } from '@/api/types'
 import { Panel } from '@/components/panel'
 import { isLow, monthSpan } from '@/lib/dashboard'
@@ -9,7 +21,16 @@ type Months = DashboardData['months']
 
 const tick = { fill: 'var(--color-slate)', fontFamily: 'var(--font-mono)', fontSize: 12 }
 const mark = 'fill-midnight font-mono text-xs font-semibold'
-const monthAxis = { dataKey: 'month', tickFormatter: monthShort, tick, tickLine: false, axisLine: false, interval: 0, height: 28, tickMargin: 7 } as const
+const monthAxis = {
+  dataKey: 'month',
+  tickFormatter: monthShort,
+  tick,
+  tickLine: false,
+  axisLine: false,
+  interval: 0,
+  height: 28,
+  tickMargin: 7,
+} as const
 const fullMonth = (month: string) => `${monthShort(month)} ${month.slice(0, 4)}`
 
 /** Revenue won in each of the last twelve months, as a line. */
@@ -24,12 +45,27 @@ export function RevenueChart({ months }: { months: Months }) {
       show={({ revenue }) => formatMoney(revenue)}
       height={270}
     >
-      <LineChart data={months} margin={{ top: 24, right: 0, bottom: 0, left: 0 }} aria-label="Revenue won by month. The arrow keys show each month's amount.">
+      <LineChart
+        data={months}
+        margin={{ top: 24, right: 0, bottom: 0, left: 0 }}
+        aria-label="Revenue won by month. The arrow keys show each month's amount."
+      >
         <CartesianGrid vertical={false} stroke="var(--color-mist)" strokeOpacity={0.55} />
         {/* The padding keeps the first and last labels clear of the money axis and the panel's edge. */}
         <XAxis {...monthAxis} padding={{ left: 26, right: 30 }} />
-        <YAxis tickFormatter={formatAxisMoney} tick={tick} tickLine={false} axisLine={false} width={56} allowDecimals={false} />
-        <Tooltip isAnimationActive={false} cursor={{ stroke: 'var(--color-mist)' }} content={(props) => <Tip {...props} show={({ revenue }) => formatMoney(revenue)} />} />
+        <YAxis
+          tickFormatter={formatAxisMoney}
+          tick={tick}
+          tickLine={false}
+          axisLine={false}
+          width={56}
+          allowDecimals={false}
+        />
+        <Tooltip
+          isAnimationActive={false}
+          cursor={{ stroke: 'var(--color-mist)' }}
+          content={(props) => <Tip {...props} show={({ revenue }) => formatMoney(revenue)} />}
+        />
         <Line
           dataKey="revenue"
           stroke="var(--color-sea)"
@@ -43,7 +79,12 @@ export function RevenueChart({ months }: { months: Months }) {
           <LabelList
             dataKey="revenue"
             content={({ x, y, index = 0 }) => (
-              <text x={Number(x)} y={Number(y) + (isLow(values, index) ? 22 : -12)} textAnchor="middle" className={mark}>
+              <text
+                x={Number(x)}
+                y={Number(y) + (isLow(values, index) ? 22 : -12)}
+                textAnchor="middle"
+                className={mark}
+              >
                 {formatShortMoney(values[index])}
               </text>
             )}
@@ -74,8 +115,18 @@ export function WinsChart({ months }: { months: Months }) {
       <BarChart data={months} margin={{ top: 24, right: 0, bottom: 0, left: 0 }} accessibilityLayer={false}>
         <XAxis {...monthAxis} />
         <YAxis hide domain={[0, most]} />
-        <Tooltip isAnimationActive={false} cursor={false} content={(props) => <Tip {...props} show={({ deals }) => `${plural(deals, 'deal')} won`} />} />
-        <Bar dataKey="deals" fill="var(--color-midnight)" maxBarSize={28} isAnimationActive={false} shape={(props: BarShapeProps) => <Stack {...props} blocks={blocks} />}>
+        <Tooltip
+          isAnimationActive={false}
+          cursor={false}
+          content={(props) => <Tip {...props} show={({ deals }) => `${plural(deals, 'deal')} won`} />}
+        />
+        <Bar
+          dataKey="deals"
+          fill="var(--color-midnight)"
+          maxBarSize={28}
+          isAnimationActive={false}
+          shape={(props: BarShapeProps) => <Stack {...props} blocks={blocks} />}
+        >
           <LabelList dataKey="deals" position="top" offset={7} fill="var(--color-midnight)" className={mark} />
         </Bar>
       </BarChart>
@@ -89,7 +140,15 @@ function Stack({ x, y, width, height, payload, blocks }: BarShapeProps & { block
   const count = blocks ? deals : 1
   const each = height / count
   return Array.from({ length: count }, (_, i) => (
-    <rect key={i} x={x} y={y + i * each} width={width} height={each - (blocks ? 3 : 0)} rx={Math.min(5, each / 3)} className="fill-midnight" />
+    <rect
+      key={i}
+      x={x}
+      y={y + i * each}
+      width={width}
+      height={each - (blocks ? 3 : 0)}
+      rx={Math.min(5, each / 3)}
+      className="fill-midnight"
+    />
   ))
 }
 
@@ -139,7 +198,11 @@ function MonthPanel({ title, beside, months, measure, show, height, children }: 
   )
 }
 
-type TipProps = { active?: boolean; payload?: readonly { payload?: Months[number] }[]; show: (month: Months[number]) => string }
+type TipProps = {
+  active?: boolean
+  payload?: readonly { payload?: Months[number] }[]
+  show: (month: Months[number]) => string
+}
 
 /** What appears when a month is pointed at. */
 function Tip({ active, payload, show }: TipProps) {

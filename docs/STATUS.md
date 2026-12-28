@@ -12,6 +12,7 @@ The MVP is finished: all seven phases of `docs/changes/mvp/plan.md` are done, an
 - `npm run dev` starts Accountable. Open http://127.0.0.1:5173 in a browser. The first start installs what's needed, which takes a minute or two and needs the internet. After that, nothing does. Press Ctrl+C in the terminal to stop it.
 - `npm run seed` resets the data: it replaces everything with the sample data, whether or not the app is running.
 - `npm test` runs every test, on databases of their own, so your data isn't touched. It takes about four minutes, and needs Google Chrome.
+- `npm run check` runs every check, then every test. It also needs [gitleaks](https://github.com/gitleaks/gitleaks): `winget install -e --id Gitleaks.Gitleaks` on Windows, or `brew install gitleaks` on a Mac. `npm run check:quick` leaves out the browser tests, and `npm run format` fixes the formatting.
 
 **Resetting and deleting are permanent.** There's no undo and no backup. To keep a copy of your data, stop the app and copy `backend/data/accountable.db` somewhere safe.
 
@@ -121,3 +122,6 @@ The eight in `docs/changes/mvp/intent.md`, with how each was shown to be met on 
   5. Fixed: an address with a record id of more than 20 digits was cut short, and could open a different record. It now says the record doesn't exist.
 - Reviewed those fixes too, and fixed a fault in the second: for a deal being added, going between Won and Lost no longer put today in place of an empty or future close date.
 - Reorganized the docs for future changes: the MVP's intent and plan moved to `docs/changes/mvp/`, and `docs/spec.md` now describes the whole product and is the authority on it. Entries above use the old paths.
+- Added `docs/STANDARDS.md`, the coding standards, and reviews now check changes against it.
+- Added `npm run check`, `npm run check:quick` and `npm run format`, and fixed what the checks found without changing what the app does. The code was reformatted throughout.
+  - Unit test coverage is 99% on the backend and 88% or more on the frontend, with a minimum of 80%. The board had almost none, so it gained unit tests for moving cards by keyboard, reopening a deal, and a move that fails to save.

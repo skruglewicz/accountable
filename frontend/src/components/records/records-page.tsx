@@ -21,7 +21,12 @@ type RecordsPageProps<Record extends { id: number; name: string }> = {
 }
 
 /** A page with a table of every record of one kind, where they can be added, edited and deleted. */
-export function RecordsPage<Record extends { id: number; name: string }>({ kind, query, Form, ...table }: RecordsPageProps<Record>) {
+export function RecordsPage<Record extends { id: number; name: string }>({
+  kind,
+  query,
+  Form,
+  ...table
+}: RecordsPageProps<Record>) {
   const { data, isPending, refetch } = useQuery(query)
   const [form, setForm] = useState<{ record?: Record }>()
   const [deleting, setDeleting] = useState<Record>()

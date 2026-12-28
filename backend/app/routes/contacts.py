@@ -1,8 +1,8 @@
 from fastapi import APIRouter
-from sqlalchemy import Connection, delete, insert, select, update
+from sqlalchemy import Connection, delete, select, update
 
 from app import timeline
-from app.db import activities, contacts, deals, organizations
+from app.db import activities, add_row, contacts, deals, organizations
 from app.routes.shared import Now, Reading, Writing, check_links, count, find
 from app.schemas import ContactChanges, NewContact
 
@@ -30,7 +30,7 @@ def list_all(conn: Reading):
 def add(conn: Writing, body: NewContact):
     values = body.model_dump()
     check_links(conn, values)
-    return read(conn, conn.execute(insert(contacts).values(values)).inserted_primary_key[0])[0]
+    return read(conn, add_row(conn, contacts, values))[0]
 
 
 @router.get("/{contact_id}")

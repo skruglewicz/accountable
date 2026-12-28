@@ -27,9 +27,18 @@ def refused(api, method, path, /, **json):
 def test_an_activity_is_logged_changed_and_deleted(api, people):
     added = api.activity(type="call", contact_id=1, occurred_at=AT, follow_up_date="2027-01-05")
     assert added == {
-        "kind": "activity", "id": 1, "type": "call", "description": "Budget agreed", "occurred_at": AT,
-        "follow_up_date": "2027-01-05", "done_at": None, "overdue_days": None,
-        "contact_id": 1, "contact_name": "Priya Shah", "deal_id": None, "deal_name": None,
+        "kind": "activity",
+        "id": 1,
+        "type": "call",
+        "description": "Budget agreed",
+        "occurred_at": AT,
+        "follow_up_date": "2027-01-05",
+        "done_at": None,
+        "overdue_days": None,
+        "contact_id": 1,
+        "contact_name": "Priya Shah",
+        "deal_id": None,
+        "deal_name": None,
     }
     assert api.get("/contacts/1/timeline") == [added]
     changed = api.patch("/activities/1", type="email", description=" Sent the quote ")
@@ -115,10 +124,22 @@ def test_a_timeline_runs_newest_first(api, people):
     api.patch("/deals/1", stage="Qualified")
     api.patch("/deals/1", stage="Won")
     entries = api.get("/deals/1/timeline")
-    assert described(entries) == ["Moved from Qualified to Won", "Moved from New to Qualified", "Newest", "Middle", "Oldest"]
+    assert described(entries) == [
+        "Moved from Qualified to Won",
+        "Moved from New to Qualified",
+        "Newest",
+        "Middle",
+        "Oldest",
+    ]
     assert entries[0] | {"id": 0, "occurred_at": ""} == {
-        "kind": "stage_change", "id": 0, "description": "Moved from Qualified to Won", "from_stage": "Qualified",
-        "to_stage": "Won", "occurred_at": "", "deal_id": 1, "deal_name": "Network upgrade",
+        "kind": "stage_change",
+        "id": 0,
+        "description": "Moved from Qualified to Won",
+        "from_stage": "Qualified",
+        "to_stage": "Won",
+        "occurred_at": "",
+        "deal_id": 1,
+        "deal_name": "Network upgrade",
     }
 
 

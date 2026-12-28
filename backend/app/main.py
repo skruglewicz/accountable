@@ -42,10 +42,12 @@ def create_app(settings: Settings) -> FastAPI:
             engine.dispose()
 
     # The usual documentation pages load their code from the internet, so they're off.
-    app = FastAPI(title="Accountable", lifespan=lifespan, openapi_url="/api/openapi.json", docs_url=None, redoc_url=None)
+    app = FastAPI(
+        title="Accountable", lifespan=lifespan, openapi_url="/api/openapi.json", docs_url=None, redoc_url=None
+    )
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=ALLOWED_HOSTS)
-    app.add_exception_handler(RequestValidationError, refuse_request)
-    app.add_exception_handler(Invalid, refuse_change)
+    app.exception_handler(RequestValidationError)(refuse_request)
+    app.exception_handler(Invalid)(refuse_change)
     for section in (organizations, contacts, deals, activities, dashboard):
         app.include_router(section.router, prefix="/api")
     return app

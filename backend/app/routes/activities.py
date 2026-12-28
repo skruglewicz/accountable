@@ -1,10 +1,10 @@
 from datetime import datetime
 
 from fastapi import APIRouter
-from sqlalchemy import delete, insert, update
+from sqlalchemy import delete, update
 
 from app import timeline
-from app.db import activities
+from app.db import activities, add_row
 from app.routes.shared import Now, Writing, check_links, find
 from app.rules import Invalid
 from app.schemas import ActivityChanges, NewActivity
@@ -36,8 +36,7 @@ def add(conn: Writing, now: Now, body: NewActivity):
         raise Invalid({"contact_id": "Choose one contact or one deal"})
     values = settle({}, {"occurred_at": now, **body.sent()}, now)
     check_links(conn, values)
-    added = conn.execute(insert(activities).values(values))
-    return timeline.one_activity(conn, added.inserted_primary_key[0], now.date())
+    return timeline.one_activity(conn, add_row(conn, activities, values), now.date())
 
 
 @router.patch("/{activity_id}")

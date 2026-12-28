@@ -21,7 +21,9 @@ export function uvProblem(command = 'uv') {
 export async function portProblem(port) {
   // Both checks are needed: on Windows, a port that another program holds on every address can still be listened on here.
   const free = !(await answers(port)) && (await canListen(port))
-  return free ? null : `Port ${port} is already in use. Accountable may already be running; if not, close the program using it.`
+  return free
+    ? null
+    : `Port ${port} is already in use. Accountable may already be running; if not, close the program using it.`
 }
 
 function answers(port) {

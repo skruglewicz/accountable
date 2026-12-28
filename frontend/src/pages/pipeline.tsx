@@ -14,7 +14,10 @@ export function Pipeline() {
   const { data, isPending, refetch } = useQuery(allDeals)
   const { unsaved, move } = useMoves()
   const addDeal = useAddDealForm()
-  const deals = useMemo(() => unsaved.reduce((found, made) => applyMove(found, made, today()), data ?? []), [data, unsaved])
+  const deals = useMemo(
+    () => unsaved.reduce((found, made) => applyMove(found, made, today()), data ?? []),
+    [data, unsaved],
+  )
 
   if (!data) {
     return (

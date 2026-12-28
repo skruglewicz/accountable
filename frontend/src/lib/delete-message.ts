@@ -28,7 +28,10 @@ export function deleteMessage<Kind extends keyof Links>(kind: Kind, links: Links
 }
 
 /** The same for an activity, which only ever takes its own follow-up with it. */
-export function deleteActivityMessage({ description, follow_up_date }: Pick<Activity, 'description' | 'follow_up_date'>) {
+export function deleteActivityMessage({
+  description,
+  follow_up_date,
+}: Pick<Activity, 'description' | 'follow_up_date'>) {
   const followUp = follow_up_date ? ` Its follow-up for ${formatDate(follow_up_date)} will be deleted too.` : ''
   return `“${brief(description)}”${followUp} This can't be undone.`
 }

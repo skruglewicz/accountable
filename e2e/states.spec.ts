@@ -33,7 +33,12 @@ for (const [address, what, add] of PAGES) {
   })
 }
 
-for (const [address, what] of [['/organizations/1', 'organization'], ['/contacts/1', 'contact'], ['/deals/1', 'deal'], ['/deals/1', 'timeline']]) {
+for (const [address, what] of [
+  ['/organizations/1', 'organization'],
+  ['/contacts/1', 'contact'],
+  ['/deals/1', 'deal'],
+  ['/deals/1', 'timeline'],
+]) {
   test(`${address} while loading its ${what}, and after an error`, async ({ page }) => {
     const main = page.getByRole('main')
     const path = `**/api${address}${what === 'timeline' ? '/timeline' : ''}`

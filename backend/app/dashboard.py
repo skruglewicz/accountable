@@ -2,6 +2,7 @@
 
 from collections.abc import Iterable
 from datetime import date
+from typing import Any
 
 from sqlalchemy import Connection, Row, select
 
@@ -56,7 +57,7 @@ def _totals(some: Iterable[Row]) -> dict:
 
 def _funnel(found: Iterable[Row]) -> list[dict]:
     """A won deal reached every stage. Any other reached up to its furthest open one."""
-    steps = [{"stage": stage, "count": 0, "value": 0} for stage in FUNNEL]
+    steps: list[dict[str, Any]] = [{"stage": stage, "count": 0, "value": 0} for stage in FUNNEL]
     for deal in found:
         furthest = "Won" if deal.stage == "Won" else deal.furthest_stage
         for step in steps[: FUNNEL.index(furthest) + 1]:

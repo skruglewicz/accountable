@@ -11,12 +11,15 @@ from app.rules import days_past
 def for_contact(conn: Connection, contact_id: int, today: date) -> list[dict]:
     """The contact's own activities, and everything on the deals where they're the main contact now."""
     theirs = deals.c.contact_id == contact_id
-    return _newest_first(_activities(conn, (activities.c.contact_id == contact_id) | theirs, today), _stage_changes(conn, theirs))
+    return _newest_first(
+        _activities(conn, (activities.c.contact_id == contact_id) | theirs, today), _stage_changes(conn, theirs)
+    )
 
 
 def for_deal(conn: Connection, deal_id: int, today: date) -> list[dict]:
     return _newest_first(
-        _activities(conn, activities.c.deal_id == deal_id, today), _stage_changes(conn, stage_changes.c.deal_id == deal_id)
+        _activities(conn, activities.c.deal_id == deal_id, today),
+        _stage_changes(conn, stage_changes.c.deal_id == deal_id),
     )
 
 
@@ -48,7 +51,11 @@ def _newest_first(*lists: list[dict]) -> list[dict]:
 
 
 def _activities(
-    conn: Connection, which: ColumnElement[bool], today: date, order: tuple[ColumnElement, ...] = (), most: int | None = None
+    conn: Connection,
+    which: ColumnElement[bool],
+    today: date,
+    order: tuple[ColumnElement, ...] = (),
+    most: int | None = None,
 ) -> list[dict]:
     found = conn.execute(
         select(

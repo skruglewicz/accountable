@@ -16,13 +16,40 @@
     "pretest": "node scripts/setup.mjs",
     "test": "npm run test:unit && npm run test:e2e",
     "test:unit": "concurrently --group --names api,web \"npm:test:api\" \"npm:test:web\"",
-    "test:api": "uv run --frozen pytest",
+    "test:api": "uv run --frozen pytest --cov",
     "test:web": "npm test --workspace frontend",
     "test:e2e": "playwright test",
+    "check": "npm run check:static && npm test",
+    "check:quick": "npm run check:static && npm run test:unit",
+    "precheck:static": "node scripts/setup.mjs",
+    "check:static": "concurrently --group \"npm:check:static:*\"",
+    "check:static:prettier": "prettier --check frontend e2e scripts \"*.{js,ts}\" \"*.json\" .prettierrc.json",
+    "check:static:eslint": "eslint --max-warnings 0 frontend e2e scripts \"*.{js,ts}\"",
+    "check:static:tsc": "npm run typecheck --workspace frontend",
+    "check:static:ruff-format": "uv run --frozen ruff format --check",
+    "check:static:ruff": "uv run --frozen ruff check",
+    "check:static:ty": "uv run --frozen ty check",
+    "check:static:gitleaks": "npm run check:secrets",
+    "check:secrets": "gitleaks git --redact --no-banner . && gitleaks dir --redact --no-banner .",
+    "format": "prettier --write frontend e2e scripts \"*.{js,ts}\" \"*.json\" .prettierrc.json && uv run --frozen ruff check --select I --fix && uv run --frozen ruff format",
     "seed": "uv run --frozen --directory backend python -m app.seed"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
-    "concurrently": "^10.1.0"
+    "concurrently": "^10.1.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0"
+  },
+  "overrides": {
+    "eslint-plugin-jsx-a11y": {
+      "eslint": "$eslint"
+    }
   }
 }

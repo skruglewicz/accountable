@@ -27,7 +27,9 @@ export function ActivityForm({ record, about, onClose }: { record?: Activity; ab
     start: record ? activityFields(record) : blankActivity(start),
     schema: () => activitySchema(start, new Date()),
     save: (activity) =>
-      mutateAsync(record ? { id: record.id, values: changed(record, activity) } : { values: { ...activity, ...about } }),
+      mutateAsync(
+        record ? { id: record.id, values: changed(record, activity) } : { values: { ...activity, ...about } },
+      ),
     onClose,
   })
   const { register } = form
@@ -48,7 +50,12 @@ export function ActivityForm({ record, about, onClose }: { record?: Activity; ab
       </Field>
       <Field label="When it happened" required mono error={errors.occurred_at?.message}>
         {(input) => (
-          <input type="datetime-local" max={localMinute(new Date().toISOString())} {...input} {...register('occurred_at')} />
+          <input
+            type="datetime-local"
+            max={localMinute(new Date().toISOString())}
+            {...input}
+            {...register('occurred_at')}
+          />
         )}
       </Field>
       <Field label="Description" required error={errors.description?.message} className="col-span-2">

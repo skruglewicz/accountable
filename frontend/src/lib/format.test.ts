@@ -1,5 +1,15 @@
 import { expect, test } from 'vitest'
-import { formatAxisMoney, formatDate, formatMoment, formatMoney, formatShortMoney, formatWhen, lateBy, overdueBy, plural } from './format'
+import {
+  formatAxisMoney,
+  formatDate,
+  formatMoment,
+  formatMoney,
+  formatShortMoney,
+  formatWhen,
+  lateBy,
+  overdueBy,
+  plural,
+} from './format'
 
 test.each([
   [0, '$0'],
@@ -52,5 +62,12 @@ test('a count agrees with its word', () => {
 })
 
 test('marks along an axis are never rounded into each other', () => {
-  expect([0, 500, 1000, 1500, 12_500, 1_250_000].map(formatAxisMoney)).toEqual(['$0', '$500', '$1K', '$1.5K', '$12.5K', '$1.25M'])
+  expect([0, 500, 1000, 1500, 12_500, 1_250_000].map(formatAxisMoney)).toEqual([
+    '$0',
+    '$500',
+    '$1K',
+    '$1.5K',
+    '$12.5K',
+    '$1.25M',
+  ])
 })

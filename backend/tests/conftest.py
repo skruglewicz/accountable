@@ -3,14 +3,15 @@ import os
 from dataclasses import replace
 from datetime import date
 from pathlib import Path
+from typing import cast
 
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import select
-
 from app import config
 from app.db import metadata, open_database
 from app.main import create_app
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from sqlalchemy import select
 
 # Nothing in the tests may open the real database, even by mistake.
 os.environ.pop("ACCOUNTABLE_DB", None)
@@ -52,16 +53,21 @@ class Api:
 
     def __init__(self, client: TestClient):
         self.client = client
+        self.app = cast(FastAPI, client.app)
 
     @property
     def engine(self):
-        return self.client.app.state.engine
+        return self.app.state.engine
 
     def set_today(self, today: date):
-        self.client.app.state.settings = replace(self.client.app.state.settings, fixed_today=today)
+        self.app.state.settings = replace(self.app.state.settings, fixed_today=today)
 
     def request(self, method: str, path: str, status: int = 200, /, **json):
-        reply = self.client.request(method, f"/api{path}", json=json) if json else self.client.request(method, f"/api{path}")
+        reply = (
+            self.client.request(method, f"/api{path}", json=json)
+            if json
+            else self.client.request(method, f"/api{path}")
+        )
         assert reply.status_code == status, reply.text
         return reply.json() if reply.content else None
 
@@ -97,7 +103,9 @@ class Api:
     def everything(self):
         """Every row of every table, to show that nothing changed."""
         with self.engine.connect() as conn:
-            return {table.name: conn.execute(select(table).order_by(table.c.id)).all() for table in metadata.sorted_tables}
+            return {
+                table.name: conn.execute(select(table).order_by(table.c.id)).all() for table in metadata.sorted_tables
+            }
 
 
 @pytest.fixture

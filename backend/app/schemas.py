@@ -1,13 +1,23 @@
 """What each request may contain, and the message for each field that isn't valid."""
 
 import re
+from collections.abc import Sequence
 from datetime import date
-from typing import Annotated, Literal
+from typing import Annotated, Any
 from urllib.parse import urlsplit
 
-from pydantic import AwareDatetime, BaseModel, BeforeValidator, AfterValidator, ConfigDict, Field, StringConstraints, field_validator
+from pydantic import (
+    AfterValidator,
+    AwareDatetime,
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    field_validator,
+)
 
-from app.db import ACTIVITY_TYPES, OPEN_STAGES, STAGES, STATUSES
+from app.db import OPEN_STAGES, ActivityType, Stage, Status
 
 MOST_DOLLARS = 1_000_000_000
 LARGEST_ID = 2**63 - 1
@@ -33,7 +43,7 @@ MESSAGES = {
 }
 
 
-def field_messages(errors: list[dict]) -> dict[str, str]:
+def field_messages(errors: Sequence[dict]) -> dict[str, str]:
     """One plain message for each field, in place of the validation library's own."""
     messages = {}
     for error in errors:
@@ -68,8 +78,12 @@ def web_address(text: str) -> str:
     if not re.match(r"[a-z][a-z0-9+.-]*://", text, re.IGNORECASE):
         text = f"https://{text}"
     parts = urlsplit(text)
-    parts.port  # Raises an error if it isn't a number.
-    if parts.scheme not in ("http", "https") or re.search(r"\s", text) or not re.fullmatch(rf"{DOMAIN}(:\d+)?", parts.netloc):
+    _ = parts.port  # Raises an error if it isn't a number.
+    if (
+        parts.scheme not in ("http", "https")
+        or re.search(r"\s", text)
+        or not re.fullmatch(rf"{DOMAIN}(:\d+)?", parts.netloc)
+    ):
         raise ValueError("Not a web address")
     return text
 
@@ -94,8 +108,11 @@ class Body(BaseModel):
 
 
 # In each `Changes` class every field may be left out. A field whose type doesn't allow None can't be emptied.
+LEFT_OUT: Any = None
+
+
 class OrganizationChanges(Body):
-    name: Text = None
+    name: Text = LEFT_OUT
     website: Annotated[Website | None, BeforeValidator(blank_is_empty)] = None
     industry: OptionalText = None
     notes: OptionalText = None
@@ -106,32 +123,37 @@ class NewOrganization(OrganizationChanges):
 
 
 class ContactChanges(Body):
-    name: Text = None
+    name: Text = LEFT_OUT
     email: Annotated[Email | None, BeforeValidator(blank_is_empty)] = None
     phone: OptionalText = None
     job_title: OptionalText = None
-    status: Literal[STATUSES] = None
+    status: Status = LEFT_OUT
     organization_id: Id | None = None
 
 
 class NewContact(ContactChanges):
     name: Text
-    status: Literal[STATUSES] = "lead"
+    status: Status = "lead"
 
 
-class DealChanges(Body):
-    name: Text = None
+class DealDetails(Body):
+    """What adding and changing a deal have in common: all but the close date."""
+
+    name: Text = LEFT_OUT
     organization_id: Id | None = None
     contact_id: Id | None = None
-    stage: Literal[STAGES] = None
-    value: Dollars = None
+    stage: Stage = LEFT_OUT
+    value: Dollars = LEFT_OUT
     probability: Percent | None = None
-    close_date: Day = None
 
 
-class NewDeal(DealChanges):
+class DealChanges(DealDetails):
+    close_date: Day = LEFT_OUT
+
+
+class NewDeal(DealDetails):
     name: Text
-    stage: Literal[STAGES] = "New"
+    stage: Stage = "New"
     value: Dollars
     close_date: Day | None = Field(None, validate_default=True)
 
@@ -145,21 +167,21 @@ class NewDeal(DealChanges):
 
 
 class DealMove(Body):
-    stage: Literal[STAGES]
+    stage: Stage
     before_deal_id: Id | None = None
     close_date: Day | None = None
 
 
 class ActivityChanges(Body):
-    type: Literal[ACTIVITY_TYPES] = None
-    description: Text = None
-    occurred_at: Moment = None
+    type: ActivityType = LEFT_OUT
+    description: Text = LEFT_OUT
+    occurred_at: Moment = LEFT_OUT
     follow_up_date: Day | None = None
-    done: bool = None
+    done: bool = LEFT_OUT
 
 
 class NewActivity(ActivityChanges):
-    type: Literal[ACTIVITY_TYPES]
+    type: ActivityType
     description: Text
     contact_id: Id | None = None
     deal_id: Id | None = None

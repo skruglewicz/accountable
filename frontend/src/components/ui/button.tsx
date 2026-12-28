@@ -27,5 +27,9 @@ type ButtonProps = ComponentProps<'button'> &
 
 export function Button({ className, variant, asChild = false, busy, type = 'button', ...props }: ButtonProps) {
   const classes = cn(buttonVariants({ variant }), className)
-  return asChild ? <Slot.Root className={classes} {...props} /> : <button type={type} aria-disabled={busy || undefined} className={classes} {...props} />
+  return asChild ? (
+    <Slot.Root className={classes} {...props} />
+  ) : (
+    <button type={type} aria-disabled={busy || undefined} className={classes} {...props} />
+  )
 }

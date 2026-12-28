@@ -22,7 +22,14 @@ type Options<Fields, Sent> = {
 }
 
 /** A form for any kind of record. If a save fails, it stays open with what was typed and a message. */
-export function useRecordForm<Fields extends FieldValues, Sent>({ kind, adding, start, schema, save, onClose }: Options<Fields, Sent>) {
+export function useRecordForm<Fields extends FieldValues, Sent>({
+  kind,
+  adding,
+  start,
+  schema,
+  save,
+  onClose,
+}: Options<Fields, Sent>) {
   const { one } = KINDS[kind]
   const form = useForm<Fields, unknown, Sent>({
     defaultValues: start as DefaultValues<Fields>,
@@ -41,7 +48,10 @@ export function useRecordForm<Fields extends FieldValues, Sent>({ kind, adding, 
     toast.success(sentence(`${one} ${adding ? 'added' : 'saved'}`))
     onClose()
   })
-  return { form, dialog: { title: `${adding ? 'Add' : 'Edit'} ${one}`, save: `Save ${one}`, state: form.formState, send, onClose } }
+  return {
+    form,
+    dialog: { title: `${adding ? 'Add' : 'Edit'} ${one}`, save: `Save ${one}`, state: form.formState, send, onClose },
+  }
 }
 
 /** Asks before Back, a refresh or closing the tab loses what was typed. */

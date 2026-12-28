@@ -18,7 +18,12 @@ export function openingSentence(overdue: number, dueToday: number) {
 }
 
 /** "$22,500 more than November" */
-export function compared(now: number, before: number, lastMonth: string, { show, less }: { show: (amount: number) => string; less: string }) {
+export function compared(
+  now: number,
+  before: number,
+  lastMonth: string,
+  { show, less }: { show: (amount: number) => string; less: string },
+) {
   if (now === before) return `Same as ${monthName(lastMonth)}`
   return `${show(Math.abs(now - before))} ${now > before ? 'more' : less} than ${monthName(lastMonth)}`
 }

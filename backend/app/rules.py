@@ -7,7 +7,7 @@ from datetime import date, datetime
 
 from sqlalchemy import Connection, bindparam, insert, select, update
 
-from app.db import OPEN_STAGES, contacts, deals, stage_changes
+from app.db import OPEN_STAGES, add_row, contacts, deals, stage_changes
 
 USUAL_PROBABILITY = {"New": 10, "Qualified": 25, "Proposal": 50, "Negotiation": 75, "Won": 100, "Lost": 0}
 
@@ -27,7 +27,7 @@ def days_past(day: date | None, today: date) -> int | None:
 
 def add_deal(conn: Connection, values: dict, now: datetime) -> int:
     values = _apply({}, _with_organization(conn, {}, values), now.date())
-    deal_id = conn.execute(insert(deals).values(position=0, **values)).inserted_primary_key[0]
+    deal_id = add_row(conn, deals, {"position": 0, **values})
     _place(conn, deal_id, values["stage"], at_top=True)
     if values["stage"] == "Won":
         _make_customer(conn, values.get("contact_id"))
@@ -137,7 +137,9 @@ def _close_gap(conn: Connection, stage: str) -> None:
 
 def _column(conn: Connection, stage: str) -> dict[int, int]:
     """Each deal in a column and its place, from the top."""
-    found = conn.execute(select(deals.c.id, deals.c.position).where(deals.c.stage == stage).order_by(deals.c.position, deals.c.id))
+    found = conn.execute(
+        select(deals.c.id, deals.c.position).where(deals.c.stage == stage).order_by(deals.c.position, deals.c.id)
+    )
     return {deal.id: deal.position for deal in found}
 
 

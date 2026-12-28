@@ -1,11 +1,11 @@
 from datetime import date
 
 import pytest
-from sqlalchemy import delete, func, insert, inspect, select
-
 from app import config, sample_data, seed
 from app.db import activities, contacts, deals, metadata, open_database, organizations, stage_changes
 from conftest import TODAY, fingerprint
+from sqlalchemy import delete, func, insert, inspect, select
+from sqlalchemy.exc import IntegrityError
 
 RECORDS = [organizations, contacts, deals, activities, stage_changes]
 
@@ -39,18 +39,16 @@ def test_an_existing_database_is_left_alone(start, settings):
 
 
 def test_a_database_emptied_by_hand_is_not_filled_again(start, database):
-    with start():
-        with database.begin() as conn:
-            for table in reversed(metadata.sorted_tables):
-                conn.execute(delete(table))
+    with start(), database.begin() as conn:
+        for table in reversed(metadata.sorted_tables):
+            conn.execute(delete(table))
     with start():
         assert count(database, organizations) == 0
 
 
 def test_changes_survive_a_restart(start, database):
-    with start():
-        with database.begin() as conn:
-            conn.execute(insert(organizations).values(name="Made by hand"))
+    with start(), database.begin() as conn:
+        conn.execute(insert(organizations).values(name="Made by hand"))
     with start(), database.connect() as conn:
         assert "Made by hand" in conn.scalars(select(organizations.c.name)).all()
 
@@ -62,7 +60,7 @@ def test_a_first_start_that_fails_leaves_nothing_behind(start, database, monkeyp
         return rows(today) | {deals: [{"name": "No stage or value"}]}
 
     monkeypatch.setattr(sample_data, "rows", broken)
-    with pytest.raises(Exception), start():
+    with pytest.raises(IntegrityError), start():
         pass
     assert inspect(database).get_table_names() == []
 

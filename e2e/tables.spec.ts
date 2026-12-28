@@ -5,7 +5,8 @@ import { expect, loadLargeData, loadSampleData, test } from './fixtures'
 test.beforeEach(() => loadSampleData())
 
 const rows = (page: Page) => page.locator('tbody tr')
-const row = (page: Page, name: string) => rows(page).filter({ has: page.locator('td:first-child').getByText(name, { exact: true }) })
+const row = (page: Page, name: string) =>
+  rows(page).filter({ has: page.locator('td:first-child').getByText(name, { exact: true }) })
 const names = (page: Page) => page.locator('tbody td:first-child').allTextContents()
 const sortBy = (page: Page, name: string) => page.getByRole('columnheader', { name }).getByRole('button').click()
 const search = (page: Page) => page.getByRole('searchbox')
@@ -15,7 +16,9 @@ const read = async <Kind>(page: Page, path: string) => (await (await page.reques
 async function expectOrder(page: Page, column: number, order: string[]) {
   await expect
     .poll(async () => {
-      const places = (await page.locator(`tbody td:nth-child(${column})`).allTextContents()).map((value) => order.indexOf(value))
+      const places = (await page.locator(`tbody td:nth-child(${column})`).allTextContents()).map((value) =>
+        order.indexOf(value),
+      )
       return places.length > 1 && places.every((place, i) => place >= (places[i - 1] ?? 0))
     })
     .toBe(true)
@@ -28,9 +31,19 @@ async function openTable(page: Page, address: string) {
 
 test('an organization is added, found, sorted, edited and deleted', async ({ page }) => {
   await openTable(page, '/organizations')
-  await expect(page.getByRole('columnheader')).toHaveText(['Name', 'Industry', 'Website', 'Contacts', 'Open deals', 'Open value', 'Actions'])
+  await expect(page.getByRole('columnheader')).toHaveText([
+    'Name',
+    'Industry',
+    'Website',
+    'Contacts',
+    'Open deals',
+    'Open value',
+    'Actions',
+  ])
   await expect(page.getByRole('columnheader', { name: 'Name' })).toHaveAttribute('aria-sort', 'ascending')
-  expect(await names(page)).toEqual((await read<Organization[]>(page, 'organizations')).map(({ name }) => name).sort((a, b) => a.localeCompare(b)))
+  expect(await names(page)).toEqual(
+    (await read<Organization[]>(page, 'organizations')).map(({ name }) => name).sort((a, b) => a.localeCompare(b)),
+  )
 
   await page.getByRole('button', { name: 'Add organization' }).click()
   const form = page.getByRole('dialog')
@@ -41,7 +54,10 @@ test('an organization is added, found, sorted, edited and deleted', async ({ pag
   await page.reload()
   await search(page).fill('ZEPHYR')
   await expect(rows(page)).toHaveCount(1)
-  await expect(page.getByRole('link', { name: 'zephyr.example.com' })).toHaveAttribute('href', 'https://zephyr.example.com')
+  await expect(page.getByRole('link', { name: 'zephyr.example.com' })).toHaveAttribute(
+    'href',
+    'https://zephyr.example.com',
+  )
 
   await search(page).fill('')
   await sortBy(page, 'Industry')
@@ -62,7 +78,9 @@ test('an organization is added, found, sorted, edited and deleted', async ({ pag
   const { deals } = await read<{ deals: number }>(page, `organizations/${tarn.id}/links`)
   await page.getByRole('button', { name: 'Delete Tarn Logistics' }).click()
   const question = page.getByRole('dialog', { name: 'Delete Tarn Logistics?' })
-  await expect(question).toContainText(`3 contacts and ${deals} deals will stay, with no organization. This can't be undone.`)
+  await expect(question).toContainText(
+    `3 contacts and ${deals} deals will stay, with no organization. This can't be undone.`,
+  )
   await question.getByRole('button', { name: 'Cancel' }).click()
   await expect(row(page, 'Tarn Logistics')).toBeVisible()
   await page.getByRole('button', { name: 'Delete Tarn Logistics' }).click()
@@ -77,7 +95,15 @@ test('an organization is added, found, sorted, edited and deleted', async ({ pag
 
 test('a contact is added, found, sorted, edited and deleted', async ({ page }) => {
   await openTable(page, '/contacts')
-  await expect(page.getByRole('columnheader')).toHaveText(['Name', 'Status', 'Organization', 'Job title', 'Email', 'Phone', 'Actions'])
+  await expect(page.getByRole('columnheader')).toHaveText([
+    'Name',
+    'Status',
+    'Organization',
+    'Job title',
+    'Email',
+    'Phone',
+    'Actions',
+  ])
   await page.getByRole('button', { name: 'Add contact' }).click()
   const form = page.getByRole('dialog')
   await expect(form.getByLabel('Status')).toHaveValue('lead')
@@ -105,7 +131,9 @@ test('a contact is added, found, sorted, edited and deleted', async ({ page }) =
   const links = await read<{ deals: number; activities: number }>(page, `contacts/${priya.id}/links`)
   await page.getByRole('button', { name: 'Delete Priya Shah' }).click()
   expect(links.activities).toBe(1)
-  await expect(form).toContainText(`${links.deals} deals will stay, with no main contact. 1 activity will be deleted. This can't be undone.`)
+  await expect(form).toContainText(
+    `${links.deals} deals will stay, with no main contact. 1 activity will be deleted. This can't be undone.`,
+  )
   await form.getByRole('button', { name: 'Delete contact' }).click()
   await expect(page.getByText('No contacts match.')).toBeVisible()
   await page.reload()
@@ -118,10 +146,19 @@ test('a contact is added, found, sorted, edited and deleted', async ({ page }) =
 test('a deal is added, found, sorted, edited and deleted', async ({ page }) => {
   await openTable(page, '/deals')
   await expect(page.getByRole('columnheader')).toHaveText([
-    'Name', 'Organization', 'Main contact', 'Stage', 'Value', 'Probability', 'Close date', 'Actions',
+    'Name',
+    'Organization',
+    'Main contact',
+    'Stage',
+    'Value',
+    'Probability',
+    'Close date',
+    'Actions',
   ])
   await expect(page.getByRole('columnheader', { name: 'Close date' })).toHaveAttribute('aria-sort', 'ascending')
-  const byDate = (await read<Deal[]>(page, 'deals')).sort((a, b) => a.close_date.localeCompare(b.close_date) || a.name.localeCompare(b.name))
+  const byDate = (await read<Deal[]>(page, 'deals')).sort(
+    (a, b) => a.close_date.localeCompare(b.close_date) || a.name.localeCompare(b.name),
+  )
   expect(await names(page)).toEqual(byDate.slice(0, 50).map(({ name }) => name))
 
   await page.getByRole('main').getByRole('button', { name: 'Add deal' }).click()
@@ -143,7 +180,9 @@ test('a deal is added, found, sorted, edited and deleted', async ({ page }) => {
   await form.getByRole('button', { name: 'Save deal' }).click()
   await expect(form).toBeHidden()
   await page.reload()
-  await expect(rows(page).first()).toContainText('Kite telemetryTarn LogisticsPriya ShahNegotiation$99,00080%31 Jan 2099')
+  await expect(rows(page).first()).toContainText(
+    'Kite telemetryTarn LogisticsPriya ShahNegotiation$99,00080%31 Jan 2099',
+  )
 
   await sortBy(page, 'Stage')
   await expectOrder(page, 4, ['New', 'Qualified', 'Proposal', 'Negotiation', 'Won', 'Lost'])
@@ -173,11 +212,18 @@ test('the status filter shows its counts and works together with search', async 
   const contacts = await read<Contact[]>(page, 'contacts')
   const filter = page.getByRole('group', { name: 'Status' }).getByRole('button')
   const count = (status: string) => contacts.filter((each) => each.status === status).length
-  await expect(filter).toHaveText([`All ${contacts.length}`, `Lead ${count('lead')}`, `Qualified ${count('qualified')}`, `Customer ${count('customer')}`])
+  await expect(filter).toHaveText([
+    `All ${contacts.length}`,
+    `Lead ${count('lead')}`,
+    `Qualified ${count('qualified')}`,
+    `Customer ${count('customer')}`,
+  ])
   await filter.filter({ hasText: 'Lead' }).click()
   await expect(rows(page)).toHaveCount(count('lead'))
   await search(page).fill('manager')
-  const managers = contacts.filter(({ status, job_title }) => status === 'lead' && job_title?.toLowerCase().includes('manager'))
+  const managers = contacts.filter(
+    ({ status, job_title }) => status === 'lead' && job_title?.toLowerCase().includes('manager'),
+  )
   await expect(rows(page)).toHaveCount(managers.length)
   await page.reload()
   await expect(rows(page)).toHaveCount(managers.length)
@@ -187,7 +233,8 @@ test('the status filter shows its counts and works together with search', async 
 test('choices made faster than the table is drawn are all kept', async ({ page }) => {
   await openTable(page, '/contacts')
   await page.evaluate(() => {
-    const button = (name: string) => [...document.querySelectorAll('button')].find((each) => each.innerText.startsWith(name))!
+    const button = (name: string) =>
+      [...document.querySelectorAll('button')].find((each) => each.innerText.startsWith(name))!
     const [lead, email] = [button('Lead'), button('Email')]
     lead.click()
     email.click()

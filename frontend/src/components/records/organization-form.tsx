@@ -37,7 +37,14 @@ export function OrganizationForm({ record, onClose }: { record?: Organization; o
       </Field>
       <Field label="Website" error={errors.website?.message}>
         {(input) => (
-          <input type="text" inputMode="url" autoComplete="off" spellCheck={false} {...input} {...register('website')} />
+          <input
+            type="text"
+            inputMode="url"
+            autoComplete="off"
+            spellCheck={false}
+            {...input}
+            {...register('website')}
+          />
         )}
       </Field>
       <Field label="Industry" error={errors.industry?.message}>

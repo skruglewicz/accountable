@@ -10,7 +10,7 @@ from app.db import activities, claim_writing, contacts, deals, organizations
 from app.rules import Invalid
 from app.schemas import LARGEST_ID
 
-SINGULAR = {organizations: "organization", contacts: "contact", deals: "deal", activities: "activity"}
+SINGULAR: dict[Table, str] = {organizations: "organization", contacts: "contact", deals: "deal", activities: "activity"}
 LINKS = {"organization_id": organizations, "contact_id": contacts, "deal_id": deals}
 
 
@@ -58,4 +58,4 @@ def check_links(conn: Connection, values: dict) -> None:
 
 
 def count(conn: Connection, table: Table, field: str, record_id: int) -> int:
-    return conn.scalar(select(func.count()).select_from(table).where(table.c[field] == record_id))
+    return conn.execute(select(func.count()).select_from(table).where(table.c[field] == record_id)).scalar_one()

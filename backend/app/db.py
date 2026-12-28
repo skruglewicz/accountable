@@ -2,6 +2,7 @@
 
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any, Literal, get_args
 
 from sqlalchemy import (
     CheckConstraint,
@@ -22,14 +23,19 @@ from sqlalchemy import (
     event,
     false,
     func,
+    insert,
     or_,
     update,
 )
 
-OPEN_STAGES = ("New", "Qualified", "Proposal", "Negotiation")
-STAGES = (*OPEN_STAGES, "Won", "Lost")
-STATUSES = ("lead", "qualified", "customer")
-ACTIVITY_TYPES = ("note", "call", "email")
+Stage = Literal["New", "Qualified", "Proposal", "Negotiation", "Won", "Lost"]
+Status = Literal["lead", "qualified", "customer"]
+ActivityType = Literal["note", "call", "email"]
+
+STAGES: tuple[str, ...] = get_args(Stage)
+OPEN_STAGES = tuple(stage for stage in STAGES if stage not in ("Won", "Lost"))
+STATUSES: tuple[str, ...] = get_args(Status)
+ACTIVITY_TYPES: tuple[str, ...] = get_args(ActivityType)
 
 
 class Moment(TypeDecorator):
@@ -72,10 +78,12 @@ def record_dates() -> list[Column]:
     ]
 
 
-metadata = MetaData(naming_convention={"ck": "ck_%(table_name)s_%(constraint_name)s", "ix": "ix_%(table_name)s_%(column_0_name)s"})
+metadata = MetaData(
+    naming_convention={"ck": "ck_%(table_name)s_%(constraint_name)s", "ix": "ix_%(table_name)s_%(column_0_name)s"}
+)
 
 # With autoincrement, a deleted record's id is never used again, so an old bookmark can't open a different record.
-KEEP_IDS_UNIQUE = {"sqlite_autoincrement": True}
+KEEP_IDS_UNIQUE: dict[str, Any] = {"sqlite_autoincrement": True}
 
 organizations = Table(
     "organizations",
@@ -171,6 +179,11 @@ stage_changes = Table(
     CheckConstraint(column("from_stage") != column("to_stage"), name="stage_changed"),
     **KEEP_IDS_UNIQUE,
 )
+
+
+def add_row(conn: Connection, table: Table, values: dict) -> int:
+    """Adds a record and gives its new id."""
+    return conn.execute(insert(table).values(values).returning(table.c.id)).scalar_one()
 
 
 def claim_writing(conn: Connection) -> None:

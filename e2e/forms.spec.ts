@@ -8,22 +8,32 @@ const FORMS = [
   { address: '/organizations', one: 'organization', required: ['Name'], errors: { Name: 'Enter a name' } },
   { address: '/contacts', one: 'contact', required: ['Name', 'Status'], errors: { Name: 'Enter a name' } },
   {
-    address: '/deals', one: 'deal', required: ['Name', 'Stage', 'Value, US dollars', 'Expected close date'],
-    errors: { Name: 'Enter a name', 'Value, US dollars': 'Enter a whole number of dollars, zero or more', 'Expected close date': 'Choose a date' },
+    address: '/deals',
+    one: 'deal',
+    required: ['Name', 'Stage', 'Value, US dollars', 'Expected close date'],
+    errors: {
+      Name: 'Enter a name',
+      'Value, US dollars': 'Enter a whole number of dollars, zero or more',
+      'Expected close date': 'Choose a date',
+    },
   },
 ]
 
 for (const { address, one, required, errors } of FORMS) {
   test(`the ${one} form marks what is required, and shows each error beside its field`, async ({ page }) => {
     await page.goto(address)
-    await page.getByRole('main').getByRole('button', { name: `Add ${one}` }).click()
+    await page
+      .getByRole('main')
+      .getByRole('button', { name: `Add ${one}` })
+      .click()
     const form = page.getByRole('dialog', { name: `Add ${one}` })
     await expect(form.locator('[aria-required=true]')).toHaveCount(required.length)
     for (const label of required) await expect(form.getByText(`${label} *`, { exact: true })).toBeVisible()
 
     await form.getByRole('button', { name: `Save ${one}` }).click()
     await expect(form.locator('[aria-invalid=true]')).toHaveCount(Object.keys(errors).length)
-    for (const [label, message] of Object.entries(errors)) await expect(form.getByLabel(label)).toHaveAccessibleDescription(message)
+    for (const [label, message] of Object.entries(errors))
+      await expect(form.getByLabel(label)).toHaveAccessibleDescription(message)
     await expect(form.getByLabel('Name')).toBeFocused()
   })
 }
@@ -45,14 +55,18 @@ test('an email and a website are checked, and industries already in use are sugg
   await expect(form.getByLabel('Website')).toHaveAccessibleDescription('Enter a web address, such as acme.com')
   const organizations = (await (await page.request.get('/api/organizations')).json()) as Organization[]
   const inUse = [...new Set(organizations.map(({ industry }) => industry!))].sort((a, b) => a.localeCompare(b))
-  const suggested = await form.locator('datalist option').evaluateAll((options) => (options as HTMLOptionElement[]).map(({ value }) => value))
+  const suggested = await form
+    .locator('datalist option')
+    .evaluateAll((options) => (options as HTMLOptionElement[]).map(({ value }) => value))
   expect(suggested).toEqual(inUse)
 })
 
 test('a status changed elsewhere while a form was open is not undone by saving it', async ({ page }) => {
   await page.goto('/contacts?search=leon+marsh')
   await page.getByRole('button', { name: 'Edit Leon Marsh' }).click()
-  const [leon] = ((await (await page.request.get('/api/contacts')).json()) as Contact[]).filter(({ name }) => name === 'Leon Marsh')
+  const [leon] = ((await (await page.request.get('/api/contacts')).json()) as Contact[]).filter(
+    ({ name }) => name === 'Leon Marsh',
+  )
   await page.request.patch(`/api/contacts/${leon.id}`, { data: { status: 'customer' } })
   await page.getByRole('dialog').getByLabel('Job title').fill('Head of IT')
   await page.getByRole('button', { name: 'Save contact' }).click()
@@ -66,7 +80,10 @@ test.describe('when a save fails', () => {
     test(`the ${one} form stays open with what was typed`, async ({ page }) => {
       const typed = `Typed for the ${one}`
       await page.goto(address)
-      await page.getByRole('button', { name: /^Edit / }).first().click()
+      await page
+        .getByRole('button', { name: /^Edit / })
+        .first()
+        .click()
       const form = page.getByRole('dialog', { name: `Edit ${one}` })
       await form.getByLabel('Name').fill(typed)
       await page.route(`**/api${address}/*`, (route) => route.fulfill({ status: 500, json: null }))
@@ -84,7 +101,9 @@ test.describe('when a save fails', () => {
   test('a record deleted elsewhere says so', async ({ page }) => {
     await page.goto('/contacts?search=hugo')
     await page.getByRole('button', { name: 'Edit Hugo Ferrand' }).click()
-    const [hugo] = ((await (await page.request.get('/api/contacts')).json()) as Contact[]).filter(({ name }) => name === 'Hugo Ferrand')
+    const [hugo] = ((await (await page.request.get('/api/contacts')).json()) as Contact[]).filter(
+      ({ name }) => name === 'Hugo Ferrand',
+    )
     await page.request.delete(`/api/contacts/${hugo.id}`)
     await page.getByRole('dialog').getByLabel('Phone').fill('555 0199')
     await page.getByRole('button', { name: 'Save contact' }).click()
@@ -93,12 +112,15 @@ test.describe('when a save fails', () => {
   })
 })
 
-test("leaving with something typed asks first, and staying keeps it", async ({ page }) => {
+test('leaving with something typed asks first, and staying keeps it', async ({ page }) => {
   await page.goto('/deals')
   const open = page.locator('tbody tr').first().getByRole('link').first()
   const deal = (await open.textContent())!
   await open.click()
-  for (const add of [page.getByRole('main').getByRole('button', { name: 'Edit', exact: true }), page.getByRole('banner').getByRole('button', { name: 'Add deal' })]) {
+  for (const add of [
+    page.getByRole('main').getByRole('button', { name: 'Edit', exact: true }),
+    page.getByRole('banner').getByRole('button', { name: 'Add deal' }),
+  ]) {
     await expect(page.getByRole('heading', { level: 1, name: deal })).toBeVisible()
     await add.click()
     const name = page.getByRole('dialog').getByLabel('Name')

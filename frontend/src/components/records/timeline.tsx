@@ -60,7 +60,13 @@ export function Timeline({ kind, id }: { kind: 'contacts' | 'deals'; id: number 
           )
         }
       </Loaded>
-      {form && <ActivityForm {...form} about={kind === 'contacts' ? { contact_id: id } : { deal_id: id }} onClose={() => setForm(undefined)} />}
+      {form && (
+        <ActivityForm
+          {...form}
+          about={kind === 'contacts' ? { contact_id: id } : { deal_id: id }}
+          onClose={() => setForm(undefined)}
+        />
+      )}
       {deleting && <DeleteActivityDialog activity={deleting} onClose={() => setDeleting(undefined)} />}
     </Panel>
   )

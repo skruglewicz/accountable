@@ -47,7 +47,8 @@ export function dealSchema(today: string, saved?: Deal) {
       if (!isOpen(deal.stage)) {
         // A date that isn't changing is left alone, as in the backend.
         const unchanged = deal.stage === saved?.stage && deal.close_date === saved.close_date
-        if (deal.close_date > today && !unchanged) refuse(`A ${deal.stage.toLowerCase()} deal can't close in the future`)
+        if (deal.close_date > today && !unchanged)
+          refuse(`A ${deal.stage.toLowerCase()} deal can't close in the future`)
       } else if (saved && !isOpen(saved.stage) && deal.close_date < today) {
         refuse('Choose today or a later date')
       }
@@ -114,10 +115,19 @@ export function leaveStage(left: Partial<Left>, { stage, probability, close_date
  */
 export function chooseStage(fields: DealFields, stage: Stage, today: string, saved?: Deal, left = NOTHING_LEFT) {
   const usual = stage === saved?.stage ? saved.probability : USUAL_PROBABILITY[stage]
-  return { probability: left.probability[stage] ?? String(usual), close_date: closeDateAt(fields, stage, today, saved, left) }
+  return {
+    probability: left.probability[stage] ?? String(usual),
+    close_date: closeDateAt(fields, stage, today, saved, left),
+  }
 }
 
-function closeDateAt({ stage: before, close_date }: DealFields, stage: Stage, today: string, saved: Deal | undefined, left: Left) {
+function closeDateAt(
+  { stage: before, close_date }: DealFields,
+  stage: Stage,
+  today: string,
+  saved: Deal | undefined,
+  left: Left,
+) {
   if (isOpen(stage)) {
     if (isOpen(before)) return close_date
     if (left.close_date.open) return left.close_date.open

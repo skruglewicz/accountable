@@ -8,12 +8,20 @@ import { formatMoney } from '@/lib/format'
 import { STAGES } from '@/lib/stages'
 
 const columns: Column<Deal>[] = [
-  text({ id: 'name', header: 'Name', value: ({ name }) => name, cell: (deal) => <RecordLink to="deals" {...deal} />, width: 'w-[19%]' }),
+  text({
+    id: 'name',
+    header: 'Name',
+    value: ({ name }) => name,
+    cell: (deal) => <RecordLink to="deals" {...deal} />,
+    width: 'w-[19%]',
+  }),
   text({
     id: 'organization',
     header: 'Organization',
     value: ({ organization_name }) => organization_name,
-    cell: ({ organization_id, organization_name }) => <RecordLink to="organizations" id={organization_id!} name={organization_name!} />,
+    cell: ({ organization_id, organization_name }) => (
+      <RecordLink to="organizations" id={organization_id!} name={organization_name!} />
+    ),
     width: 'w-[16%]',
   }),
   text({
@@ -30,7 +38,13 @@ const columns: Column<Deal>[] = [
     cell: ({ stage }) => <StageName stage={stage} />,
     width: 'w-[11%]',
   }),
-  number({ id: 'value', header: 'Value', value: ({ value }) => value, cell: ({ value }) => formatMoney(value), width: 'w-[10%]' }),
+  number({
+    id: 'value',
+    header: 'Value',
+    value: ({ value }) => value,
+    cell: ({ value }) => formatMoney(value),
+    width: 'w-[10%]',
+  }),
   number({
     id: 'probability',
     header: 'Probability',

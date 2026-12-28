@@ -35,7 +35,9 @@ test('a page that breaks shows a plain message, and keeps the menu', () => {
     throw new Error('boom')
   }
   const router = createMemoryRouter(
-    [{ ...layout, children: [{ ...layout.children![0], children: [{ path: '/broken', Component: Broken }] }] }] as typeof routes,
+    [
+      { ...layout, children: [{ ...layout.children![0], children: [{ path: '/broken', Component: Broken }] }] },
+    ] as typeof routes,
     { initialEntries: ['/broken'] },
   )
   open('/broken', router)

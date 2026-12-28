@@ -319,7 +319,9 @@ test.describe('when the computer asks for less motion', () => {
           .filter((element) => {
             const { transitionDuration, animationName, animationDuration } = getComputedStyle(element)
             const longest = (times: string) => Math.max(...times.split(',').map(parseFloat))
-            return longest(transitionDuration) > 0.001 || (animationName !== 'none' && longest(animationDuration) > 0.001)
+            return (
+              longest(transitionDuration) > 0.001 || (animationName !== 'none' && longest(animationDuration) > 0.001)
+            )
           })
           .map((element) => element.outerHTML.slice(0, 120)),
       )

@@ -15,10 +15,20 @@ def refused(api, method, path, /, **json):
 
 
 def test_an_organization_is_added_read_changed_and_deleted(api):
-    added = api.post("/organizations", name="Tarn Logistics", website="tarn.example.com", industry="Logistics", notes="Two sites")
+    added = api.post(
+        "/organizations", name="Tarn Logistics", website="tarn.example.com", industry="Logistics", notes="Two sites"
+    )
     assert added | {"created_at": 0, "updated_at": 0} == {
-        "id": 1, "name": "Tarn Logistics", "website": "https://tarn.example.com", "industry": "Logistics", "notes": "Two sites",
-        "contacts": 0, "open_deals": 0, "open_value": 0, "created_at": 0, "updated_at": 0,
+        "id": 1,
+        "name": "Tarn Logistics",
+        "website": "https://tarn.example.com",
+        "industry": "Logistics",
+        "notes": "Two sites",
+        "contacts": 0,
+        "open_deals": 0,
+        "open_value": 0,
+        "created_at": 0,
+        "updated_at": 0,
     }
     assert api.get("/organizations/1") == added
     assert api.get("/organizations") == [added]
@@ -34,8 +44,14 @@ def test_an_organization_is_added_read_changed_and_deleted(api):
 
 def test_a_contact_is_added_read_changed_and_deleted(api):
     api.organization()
-    added = api.post("/contacts", name="Priya Shah", email="priya@tarn.example.com", phone="555-0101",
-                     job_title="Director", organization_id=1)
+    added = api.post(
+        "/contacts",
+        name="Priya Shah",
+        email="priya@tarn.example.com",
+        phone="555-0101",
+        job_title="Director",
+        organization_id=1,
+    )
     assert added["status"] == "lead"
     assert added["organization_name"] == "Tarn Logistics"
     assert api.get("/contacts/1") == added
@@ -111,9 +127,14 @@ def test_good_emails(api, email):
     assert api.contact(email=email)["email"] == email
 
 
-@pytest.mark.parametrize("email", ["priya", "priya@", "@example.com", "priya@example", "a b@example.com", "a@b@example.com", "a@example..com"])
+@pytest.mark.parametrize(
+    "email",
+    ["priya", "priya@", "@example.com", "priya@example", "a b@example.com", "a@b@example.com", "a@example..com"],
+)
 def test_bad_emails(api, email):
-    assert refused(api, "POST", "/contacts", name="C", email=email) == {"email": "Enter an email address, such as name@example.com"}
+    assert refused(api, "POST", "/contacts", name="C", email=email) == {
+        "email": "Enter an email address, such as name@example.com"
+    }
 
 
 @pytest.mark.parametrize(
@@ -133,16 +154,31 @@ def test_good_websites(api, typed, saved):
 
 @pytest.mark.parametrize(
     "website",
-    ["acme", "ftp://acme.com", "javascript:alert(1)", "javascript://acme.com/%0aalert(1)", "mailto:a@acme.com",
-     "https://", "https://acme", "two words.com", "acme.com:port", "https://acme..com", "http://[acme.com"],
+    [
+        "acme",
+        "ftp://acme.com",
+        "javascript:alert(1)",
+        "javascript://acme.com/%0aalert(1)",
+        "mailto:a@acme.com",
+        "https://",
+        "https://acme",
+        "two words.com",
+        "acme.com:port",
+        "https://acme..com",
+        "http://[acme.com",
+    ],
 )
 def test_bad_websites(api, website):
-    assert refused(api, "POST", "/organizations", name="O", website=website) == {"website": "Enter a web address, such as acme.com"}
+    assert refused(api, "POST", "/organizations", name="O", website=website) == {
+        "website": "Enter a web address, such as acme.com"
+    }
 
 
 @pytest.mark.parametrize("value", [-1, 1.5, "lots", None, True])
 def test_bad_values(api, value):
-    assert refused(api, "POST", "/deals", **DEAL | {"value": value}) == {"value": "Enter a whole number of dollars, zero or more"}
+    assert refused(api, "POST", "/deals", **DEAL | {"value": value}) == {
+        "value": "Enter a whole number of dollars, zero or more"
+    }
 
 
 def test_a_value_has_an_upper_limit(api):
@@ -152,7 +188,9 @@ def test_a_value_has_an_upper_limit(api):
 
 @pytest.mark.parametrize("probability", [-1, 101, 33.3, "half"])
 def test_bad_probabilities(api, probability):
-    assert refused(api, "POST", "/deals", **DEAL, probability=probability) == {"probability": "Enter a whole number from 0 to 100"}
+    assert refused(api, "POST", "/deals", **DEAL, probability=probability) == {
+        "probability": "Enter a whole number from 0 to 100"
+    }
 
 
 @pytest.mark.parametrize("probability", [0, 100])
@@ -190,7 +228,9 @@ def test_closed_deals_keep_their_probability_and_cannot_close_in_the_future(api,
     late = {"close_date": f"A {stage.lower()} deal can't close in the future"}
     odd = {"probability": f"A {stage.lower()} deal's probability is always {fixed}%"}
     assert refused(api, "POST", "/deals", **DEAL | {"stage": stage}) == late
-    assert refused(api, "POST", "/deals", **DEAL | {"stage": stage, "close_date": "2026-12-26", "probability": 60}) == odd
+    assert (
+        refused(api, "POST", "/deals", **DEAL | {"stage": stage, "close_date": "2026-12-26", "probability": 60}) == odd
+    )
     deal = api.deal(stage=stage, close_date="2026-12-26")
     assert deal["probability"] == fixed
     path = f"/deals/{deal['id']}"

@@ -32,7 +32,9 @@ function Overview({ data }: { data: DashboardData }) {
     <>
       <div className="mb-6">
         <p className="font-mono tracking-tight text-slate">{formatDate(today)}</p>
-        <p className="mt-1 font-serif text-[44px] leading-[1.08] tracking-[-0.01em]">{openingSentence(overdue, dueToday)}</p>
+        <p className="mt-1 font-serif text-[44px] leading-[1.08] tracking-[-0.01em]">
+          {openingSentence(overdue, dueToday)}
+        </p>
       </div>
       <div className="grid flex-1 grid-cols-[400px_minmax(0,1fr)] gap-5">
         <div className="flex min-w-0 flex-col gap-5">

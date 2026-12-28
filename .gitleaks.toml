@@ -1,0 +1,11 @@
+title = "Accountable"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The git-ignored .env, where the real keys belong, and downloaded libraries"
+paths = [
+  '''(^|[\\/])\.env$''',
+  '''(^|[\\/])(node_modules|\.venv)[\\/]''',
+]

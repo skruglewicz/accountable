@@ -7,7 +7,11 @@ const CONTACTS = [{ id: 7, name: 'Priya Shah', organization_id: 3 }]
 const ORGANIZATIONS = [{ id: 3, name: 'Tarn Logistics' }]
 
 async function openForm(replies = {}) {
-  const backend = fakeBackend({ 'GET /contacts': { body: CONTACTS }, 'GET /organizations': { body: ORGANIZATIONS }, ...replies })
+  const backend = fakeBackend({
+    'GET /contacts': { body: CONTACTS },
+    'GET /organizations': { body: ORGANIZATIONS },
+    ...replies,
+  })
   open('/')
   await userEvent.click(screen.getByRole('button', { name: 'Add deal' }))
   await screen.findByRole('option', { name: 'Priya Shah' })
@@ -69,7 +73,13 @@ test('a deal is saved, and the form closes', async () => {
   await save()
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   expect(sent.find(({ request }) => request === 'POST /deals')!.body).toEqual({
-    name: 'Network upgrade', stage: 'New', value: 48500, probability: 10, close_date: '2099-01-31', organization_id: null, contact_id: null,
+    name: 'Network upgrade',
+    stage: 'New',
+    value: 48500,
+    probability: 10,
+    close_date: '2099-01-31',
+    organization_id: null,
+    contact_id: null,
   })
   expect(await screen.findByText('Deal added')).toBeTruthy()
 })
@@ -81,7 +91,13 @@ test('a failed save keeps the form open, with what was typed and a message', asy
   expect((await screen.findByRole('alert')).textContent).toContain("The deal wasn't saved.")
   expect(field(/^Name/).value).toBe('Network upgrade')
 
-  replies['POST /deals'] = { status: 422, body: { detail: 'Some fields need changing', fields: { contact_id: 'That contact no longer exists. Choose another' } } }
+  replies['POST /deals'] = {
+    status: 422,
+    body: {
+      detail: 'Some fields need changing',
+      fields: { contact_id: 'That contact no longer exists. Choose another' },
+    },
+  }
   await save()
   expect(await screen.findByText('That contact no longer exists. Choose another')).toBeTruthy()
   expect(field(/^Value/).value).toBe('$48,500')
