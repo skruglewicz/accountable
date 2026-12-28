@@ -1,4 +1,4 @@
-The MVP is finished: all seven phases of `docs/plan.md` are done, and all eight success criteria in `docs/intent.md` are met. How each was shown is [below](#success-criteria).
+The MVP is finished: all seven phases of `docs/changes/mvp/plan.md` are done, and all eight success criteria in `docs/changes/mvp/intent.md` are met. How each was shown is [below](#success-criteria).
 
 ## Running it
 
@@ -49,7 +49,7 @@ The MVP is finished: all seven phases of `docs/plan.md` are done, and all eight 
 
 ## Success criteria
 
-The eight in `docs/intent.md`, with how each was shown to be met on 27 Dec 2026, on Windows 11 with Chrome.
+The eight in `docs/changes/mvp/intent.md`, with how each was shown to be met on 27 Dec 2026, on Windows 11 with Chrome.
 
 | Criterion | How it was shown |
 |---|---|
@@ -120,3 +120,4 @@ The eight in `docs/intent.md`, with how each was shown to be met on 27 Dec 2026,
   4. Fixed: `docs/TECH_STACK.md` and `docs/spec.md` listed `@dnd-kit/sortable`, which isn't used.
   5. Fixed: an address with a record id of more than 20 digits was cut short, and could open a different record. It now says the record doesn't exist.
 - Reviewed those fixes too, and fixed a fault in the second: for a deal being added, going between Won and Lost no longer put today in place of an empty or future close date.
+- Reorganized the docs for future changes: the MVP's intent and plan moved to `docs/changes/mvp/`, and `docs/spec.md` now describes the whole product and is the authority on it. Entries above use the old paths.
