@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { Deal } from '@/api/types'
-import { blankDeal, chooseContact, chooseStage, dealChanges, dealFields, dealSchema } from './deal-form'
+import { blankDeal, chooseContact, chooseStage, dealChanges, dealFields, dealSchema, leaveStage } from './deal-form'
 
 const TODAY = '2026-12-26'
 const good = { ...blankDeal('New', TODAY), name: ' Network upgrade ', value: '48500', close_date: '2027-01-31' }
@@ -65,6 +65,10 @@ test('choosing Won or Lost fills in today, and going back to an open stage takes
   expect(chooseStage({ ...good, stage: 'Won', close_date: TODAY }, 'New', TODAY)).toEqual({ probability: '10', close_date: '' })
 })
 
+test.each(['', '2027-01-31'])('for a new deal, going between Won and Lost puts today in place of "%s"', (close_date) => {
+  expect(chooseStage({ ...good, stage: 'Won', close_date }, 'Lost', TODAY).close_date).toBe(TODAY)
+})
+
 test('choosing a main contact fills in an empty organization and leaves a filled one alone', () => {
   const contacts = [{ id: 7, organization_id: 3 }, { id: 8, organization_id: null }]
   expect(chooseContact(good, '7', contacts)).toBe('3')
@@ -96,6 +100,21 @@ test('choosing the saved stage again brings back its own probability and date', 
   expect(chooseStage(chosen, 'New', TODAY, saved)).toEqual({ probability: '10', close_date: '2026-12-01' })
 })
 
+test('a stage chosen again brings back what was typed for it', () => {
+  const typed = { ...dealFields(saved), probability: '65', close_date: '2027-03-01' }
+  const left = leaveStage({}, typed)
+  const won = { ...typed, stage: 'Won' as const, probability: '100', close_date: '2026-12-20' }
+  expect(chooseStage(won, 'Proposal', TODAY, saved, left)).toEqual({ probability: '65', close_date: '2027-03-01' })
+  expect(chooseStage(won, 'New', TODAY, saved, left)).toEqual({ probability: '10', close_date: '2027-03-01' })
+  const reopened = { ...typed, stage: 'New' as const, probability: '10' }
+  expect(chooseStage(reopened, 'Won', TODAY, saved, leaveStage(left, won)).close_date).toBe('2026-12-20')
+})
+
+test('an expected date typed at one open stage is kept at every other, including the saved one', () => {
+  const moved = { ...dealFields(saved), stage: 'Negotiation' as const, probability: '75', close_date: '2027-03-01' }
+  expect(chooseStage(moved, 'Proposal', TODAY, saved)).toEqual({ probability: '60', close_date: '2027-03-01' })
+})
+
 test('reopening a saved deal asks for a new date, today or later', () => {
   expect(chooseStage(dealFields(won), 'New', TODAY, won)).toEqual({ probability: '10', close_date: '' })
   const reopened = { ...dealFields(won), stage: 'New' as const, probability: '10' }
@@ -116,6 +135,15 @@ test('editing sends what changed, and what the stage and main contact would othe
   const sent = (fields: object) => dealChanges(saved, dealSchema(TODAY, saved).parse({ ...dealFields(saved), ...fields }))
   expect(sent({})).toEqual({})
   expect(sent({ value: '$25,000' })).toEqual({ value: 25000 })
-  expect(sent({ stage: 'Negotiation' })).toEqual({ stage: 'Negotiation', probability: 60, close_date: '2026-12-01' })
-  expect(sent({ contact_id: '' })).toEqual({ contact_id: null, organization_id: 3 })
+  expect(sent({ stage: 'Negotiation' })).toEqual({ stage: 'Negotiation', probability: 60 })
+  expect(sent({ stage: 'Won', probability: '100' })).toEqual({ stage: 'Won', probability: 100, close_date: '2026-12-01' })
+})
+
+test("a date or an organization that wasn't changed isn't sent, so a change made elsewhere is kept", () => {
+  const sent = (from: Deal, fields: object) => dealChanges(from, dealSchema(TODAY, from).parse({ ...dealFields(from), ...fields }))
+  expect(sent(saved, { stage: 'Negotiation', probability: '75' })).not.toHaveProperty('close_date')
+  expect(sent(saved, { contact_id: '8' })).toEqual({ contact_id: 8 })
+  expect(sent(saved, { contact_id: '' })).toEqual({ contact_id: null })
+  // The backend would fill in an empty one, so leaving it empty has to be said.
+  expect(sent({ ...saved, organization_id: null }, { contact_id: '8' })).toEqual({ contact_id: 8, organization_id: null })
 })

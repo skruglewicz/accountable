@@ -13,7 +13,10 @@ router = APIRouter(prefix="/activities")
 
 
 def settle(activity: dict, changes: dict, now: datetime) -> dict:
-    """The values to save. "Done" is kept as the moment it was done, and needs a follow-up date."""
+    """The values to save. "Done" is kept as the moment it was done, and needs a follow-up date.
+
+    A new follow-up date is something new to do, so it isn't done yet unless the request says so.
+    """
     values = {field: value for field, value in changes.items() if field != "done"}
     if "occurred_at" in values and values["occurred_at"] > now:
         raise Invalid({"occurred_at": "This can't be in the future. Use the follow-up date for what comes next"})
@@ -22,7 +25,7 @@ def settle(activity: dict, changes: dict, now: datetime) -> dict:
         if not follow_up:
             raise Invalid({"done": "Add a follow-up date first"})
         values["done_at"] = activity.get("done_at") or now
-    elif "done" in changes or not follow_up:
+    elif "done" in changes or not follow_up or follow_up != activity.get("follow_up_date"):
         values["done_at"] = None
     return values
 

@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
+import { useRef } from 'react'
 import { allContacts, allOrganizations, useSave } from '@/api/queries'
 import type { Deal } from '@/api/types'
 import { Field } from '@/components/ui/field'
-import { blankDeal, chooseContact, chooseStage, dealChanges, dealFields, dealSchema, type DealToSend } from '@/lib/deal-form'
+import { blankDeal, chooseContact, chooseStage, dealChanges, dealFields, dealSchema, leaveStage, type DealToSend, type Left } from '@/lib/deal-form'
 import { today } from '@/lib/format'
 import { isOpen, STAGES, type Stage } from '@/lib/stages'
 import { Choices, failed } from './choices'
@@ -23,6 +24,7 @@ export function DealForm({ record, stage = 'New', onClose }: { record?: Deal; st
   })
   const { register, setValue, getValues, clearErrors, watch } = form
   const { errors } = form.formState
+  const left = useRef<Partial<Left>>({})
   const closed = !isOpen(watch('stage'))
   const reopening = !closed && !!record && !isOpen(record.stage)
 
@@ -63,7 +65,8 @@ export function DealForm({ record, stage = 'New', onClose }: { record?: Deal; st
               {...stageField}
               onChange={(event) => {
                 // Worked out before the form takes the new stage, because it depends on the old one.
-                const next = chooseStage(getValues(), event.target.value as Stage, today(), record)
+                const fields = getValues()
+                const next = chooseStage(fields, event.target.value as Stage, today(), record, (left.current = leaveStage(left.current, fields)))
                 void onChange(event)
                 setValue('probability', next.probability)
                 setValue('close_date', next.close_date)

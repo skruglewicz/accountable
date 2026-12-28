@@ -83,26 +83,53 @@ export function dealFields(deal: Deal): DealFields {
 /** What to send for a saved deal. */
 export function dealChanges(saved: Deal, deal: DealToSend) {
   const changes = changed(saved, deal)
-  // The backend fills these in when they're left out, so what the form shows is always sent.
-  if (changes.stage) Object.assign(changes, { probability: deal.probability, close_date: deal.close_date })
-  if (changes.contact_id !== undefined) changes.organization_id = deal.organization_id
+  // What the backend would fill in if it were left out is sent as the form shows it. Anything else is sent only if it
+  // was changed, so a change made elsewhere in the meantime isn't undone.
+  if (changes.stage) {
+    changes.probability = deal.probability
+    if (!isOpen(saved.stage) || !isOpen(deal.stage)) changes.close_date = deal.close_date
+  }
+  if (changes.contact_id && !deal.organization_id) changes.organization_id = null
   return changes
 }
 
-/** What else changes in the form when a stage is chosen. `saved` is the deal as it was, when editing one. */
-export function chooseStage(fields: DealFields, stage: Stage, today: string, saved?: Deal) {
-  if (stage === saved?.stage) return { probability: String(saved.probability), close_date: saved.close_date }
-  const probability = String(USUAL_PROBABILITY[stage])
-  let { close_date } = fields
-  if (!isOpen(stage)) {
-    // A saved deal closes today. For one being added, a past date already typed is when it closed.
-    if (saved || !close_date || close_date > today) close_date = today
-  } else if (!isOpen(fields.stage)) {
-    if (saved) close_date = isOpen(saved.stage) ? saved.close_date : ''
-    // Today was filled in for the closed stage, so it isn't anyone's choice of an expected date.
-    else if (close_date === today) close_date = ''
+/** What the form held at each stage before another was chosen. The open stages share one expected close date. */
+export type Left = {
+  probability: Partial<Record<Stage, string>>
+  close_date: Partial<Record<Stage | 'open', string>>
+}
+const NOTHING_LEFT: Left = { probability: {}, close_date: {} }
+
+/** Remembers what the fields hold, before another stage is chosen. */
+export function leaveStage(left: Partial<Left>, { stage, probability, close_date }: DealFields): Left {
+  return {
+    probability: { ...left.probability, [stage]: probability },
+    close_date: { ...left.close_date, [isOpen(stage) ? 'open' : stage]: close_date },
   }
-  return { probability, close_date }
+}
+
+/**
+ * What else changes in the form when a stage is chosen. `saved` is the deal as it was, when editing one. `left` is what
+ * was typed at the stages chosen before, which comes back with them.
+ */
+export function chooseStage(fields: DealFields, stage: Stage, today: string, saved?: Deal, left = NOTHING_LEFT) {
+  const usual = stage === saved?.stage ? saved.probability : USUAL_PROBABILITY[stage]
+  return { probability: left.probability[stage] ?? String(usual), close_date: closeDateAt(fields, stage, today, saved, left) }
+}
+
+function closeDateAt({ stage: before, close_date }: DealFields, stage: Stage, today: string, saved: Deal | undefined, left: Left) {
+  if (isOpen(stage)) {
+    if (isOpen(before)) return close_date
+    if (left.close_date.open) return left.close_date.open
+    if (saved) return isOpen(saved.stage) ? saved.close_date : ''
+    // Today was filled in for the closed stage, so it isn't anyone's choice of an expected date.
+    return close_date === today ? '' : close_date
+  }
+  // A deal being added keeps its date between Won and Lost, so what was left there before doesn't matter.
+  if ((saved || isOpen(before)) && left.close_date[stage]) return left.close_date[stage]
+  if (stage === saved?.stage) return saved.close_date
+  // A saved deal closes today. For one being added, a past date already typed is when it closed.
+  return saved || !close_date || close_date > today ? today : close_date
 }
 
 /** The organization once a main contact is chosen: theirs if it was empty, otherwise unchanged. */

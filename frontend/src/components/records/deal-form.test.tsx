@@ -45,6 +45,18 @@ test('a stage fills in its probability, and a contact fills in their organizatio
   expect(field(/^Closed on/).value).not.toBe('')
 })
 
+test('looking at another stage loses nothing that was typed', async () => {
+  await openForm()
+  await userEvent.selectOptions(field(/^Stage/), 'Proposal')
+  await userEvent.clear(field(/^Probability/))
+  await userEvent.type(field(/^Probability/), '65')
+  await userEvent.type(field(/^Expected close date/), '2099-01-31')
+  await userEvent.selectOptions(field(/^Stage/), 'Won')
+  await userEvent.selectOptions(field(/^Stage/), 'Proposal')
+  expect(field(/^Probability/).value).toBe('65')
+  expect(field(/^Expected close date/).value).toBe('2099-01-31')
+})
+
 async function fillIn() {
   await userEvent.type(field(/^Name/), 'Network upgrade')
   await userEvent.type(field(/^Value/), '$48,500')

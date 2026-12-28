@@ -23,7 +23,7 @@ The MVP is finished: all seven phases of `docs/plan.md` are done, and all eight 
 - **Dashboard:** opens with a sentence on the follow-ups that are overdue or due today. It shows revenue and deals won this month against last month, open pipeline, expected revenue, twelve months of wins as a line and as bars, open pipeline by stage, the sales funnel, and the ten latest activities and stage changes. It's up to date each time it's opened or the window regains focus.
 - **Follow-ups on the dashboard:** overdue first, eight at a time with "Show all". One marked done stays, crossed out, until you leave the page. "Recently done" lists the last ten, to mark any not done again.
 - **Organizations, Contacts and Deals** are tables with search, sorting and 50 rows to a page. Contacts can also be filtered by status, and each count follows the search. All of it is kept in the address, so refresh and Back return to the same view.
-- **Forms** add and edit each kind of record. Errors show beside their fields, and a failed save keeps what was typed. Editing sends only what changed, so it doesn't undo a change made elsewhere in the meantime. Back, a refresh or closing the tab asks first if something typed would be lost.
+- **Forms** add and edit each kind of record. Errors show beside their fields, and a failed save keeps what was typed. Editing sends only what changed, so it doesn't undo a change made elsewhere in the meantime, with one rare exception under [Left open](#left-open). Back, a refresh or closing the tab asks first if something typed would be lost.
 - **Deleting** asks first, names the record, and gives the real counts of what else is affected. It's permanent: there's no undo and no backup.
 - **Record pages:** every organization, contact and deal has its own page and address, with its details, the records it's linked to, edit and delete. Names in the tables and cards on the board open them. A record that doesn't exist says so, and leads back to its table.
 - **Timelines:** a contact's or a deal's page shows its activities and stage changes, newest first. A contact's includes those of the deals where they're the main contact, each naming its deal. Notes, calls and emails can be added, edited and deleted there, with an optional follow-up date that can be marked done and not done. Stage changes can't be changed.
@@ -37,6 +37,7 @@ The MVP is finished: all seven phases of `docs/plan.md` are done, and all eight 
 
 ## Left open
 
+- Editing a deal can still undo a change made in another window while the form was open, in one rare case: a new main contact is chosen, the organization is left empty, and the other window had filled it in. The form has to send the empty organization, or the backend would fill in the contact's own (`dealChanges` in `frontend/src/lib/deal-form.ts`).
 - A database made during phase 1 still holds the few placeholder records, because an existing database is never changed at startup. `npm run seed` replaces them with the full sample data.
 - Mac and Linux are untested.
 - The tables have no migration tool yet. Add Alembic before the first change to them, or existing data could stop opening.
@@ -107,3 +108,10 @@ The eight in `docs/intent.md`, with how each was shown to be met on 27 Dec 2026,
   - **Offline.** The clone was started again with downloads blocked for its programs, and used in a Chrome that could reach only this computer. The computer's own network stayed on. Every section and the fonts worked, and nothing asked for the internet.
 - Checked that `npm test` runs all three suites and fails if any test fails, by planting a failing test in each in turn, and added it to `AGENTS.md`.
 - Compared the dashboard and pipeline with `docs/mockups/chosen.html` again, this time by measuring matching parts at 1280, 1440 and 1920 pixels wide, and fixed the small differences in spacing, line height, icon size and weight. Names on the dashboard are now underlined only when pointed at, as in the mockup. Left on purpose: the darker red on late badges (the spec sets it), all six board columns fitting at 1280, and more room for large amounts on the revenue axis and at the end of the funnel.
+- Reviewed the MVP against `main` with `docs/REVIEW.md`. It found nothing Important, and five nits:
+  1. Fixed: a follow-up already done stayed done when given a new date, so it never came back to the dashboard. A new date now clears "done" (R11 in the spec says so too).
+  2. Fixed: in the deal form, choosing another stage and then going back lost a probability or close date that had been typed. Both now come back.
+  3. Fixed, but for one rare case under [Left open](#left-open): changing a deal's main contact or stage could undo a change to its organization or close date made in another window. Those are now sent only if they were changed, or if the change of stage sets the date. A new stage still sets the probability, as R21 says.
+  4. Fixed: `docs/TECH_STACK.md` and `docs/spec.md` listed `@dnd-kit/sortable`, which isn't used.
+  5. Fixed: an address with a record id of more than 20 digits was cut short, and could open a different record. It now says the record doesn't exist.
+- Reviewed those fixes too, and fixed a fault in the second: for a deal being added, going between Won and Lost no longer put today in place of an empty or future close date.

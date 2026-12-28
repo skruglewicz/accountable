@@ -50,7 +50,7 @@ These were open questions. The choices below are agreed, and the rest of this sp
 - R8. Probability is a whole number from 0 to 100, fixed at 100 for won deals and 0 for lost ones. A won or lost deal's close date can't be in the future.
 - R9. Industry is free text, with suggestions from the industries already in use.
 - R10. Choosing a main contact fills in the deal's organization if it's empty. The two may differ.
-- R11. An activity can't have happened in the future; the follow-up date is for what comes next. Removing the follow-up date also clears "done".
+- R11. An activity can't have happened in the future; the follow-up date is for what comes next. Removing or changing the follow-up date also clears "done".
 
 ### Tables
 
@@ -180,7 +180,7 @@ The browser talks to Vite on port 5173, which passes `/api` to FastAPI on port 8
 | Loading and saving data | TanStack Query |
 | Tables, long columns | TanStack Table, TanStack Virtual |
 | Charts | Recharts |
-| Drag and drop | `@dnd-kit/core` and `@dnd-kit/sortable`; the newer `@dnd-kit/react` is still below version 1.0 |
+| Drag and drop | `@dnd-kit/core`; the newer `@dnd-kit/react` is still below version 1.0 |
 | Forms | React Hook Form, Zod |
 | Icons, messages | Lucide, Sonner |
 | Fonts, stored with the app | Fontsource |

@@ -12,7 +12,7 @@ Prefer popular, well-supported libraries to custom code, such as for the data ta
 - **Loading and saving data:** TanStack Query
 - **Tables and long lists:** TanStack Table, TanStack Virtual
 - **Charts:** Recharts
-- **Drag and drop:** `@dnd-kit/core` and `@dnd-kit/sortable`
+- **Drag and drop:** `@dnd-kit/core`
 - **Forms:** React Hook Form, Zod
 - **Icons and messages:** Lucide, Sonner
 - **Fonts, stored with the app so it works offline:** Fontsource

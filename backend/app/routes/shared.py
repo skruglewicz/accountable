@@ -39,8 +39,8 @@ Now = Annotated[datetime, Depends(now)]
 def find(conn: Connection, table: Table, record_id: str) -> dict:
     """A record's own row. The id is text because it's from the address, where anything can be typed."""
     row = None
-    if record_id.isascii() and record_id.isdigit() and int(record_id[:20]) <= LARGEST_ID:
-        row = conn.execute(select(table).where(table.c.id == int(record_id[:20]))).mappings().first()
+    if record_id.isascii() and record_id.isdigit() and len(record_id) < 20 and int(record_id) <= LARGEST_ID:
+        row = conn.execute(select(table).where(table.c.id == int(record_id))).mappings().first()
     if not row:
         raise HTTPException(404, f"That {SINGULAR[table]} doesn't exist. It may have been deleted.")
     return dict(row)

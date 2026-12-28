@@ -223,6 +223,11 @@ def test_a_record_that_does_not_exist(api, kind, wrong):
         assert reply == {"detail": f"That {kind[:-1]} doesn't exist. It may have been deleted."}
 
 
+def test_an_address_with_too_many_digits_does_not_open_another_record(api):
+    api.organization()
+    api.get("/organizations/" + "0" * 19 + "19", 404)
+
+
 def test_a_request_that_is_not_json(api):
     reply = api.client.post("/api/organizations", content="{oops", headers={"content-type": "application/json"})
     assert reply.status_code == 422

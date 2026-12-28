@@ -90,8 +90,15 @@ def test_a_follow_up_is_marked_done_and_not_done(api, people):
     assert done["done_at"]
     assert done["overdue_days"] is None
     assert api.patch("/activities/1", done=True, description="Edited")["done_at"] == done["done_at"]
-    assert api.patch("/activities/1", follow_up_date="2027-01-09")["done_at"] == done["done_at"]
     assert api.patch("/activities/1", done=False)["done_at"] is None
+
+
+def test_a_new_follow_up_date_clears_done(api, people):
+    done = api.activity(deal_id=1, follow_up_date="2026-12-24", done=True)
+    assert api.patch("/activities/1", follow_up_date="2026-12-24")["done_at"] == done["done_at"]
+    assert api.patch("/activities/1", follow_up_date="2027-01-09")["done_at"] is None
+    assert [entry["id"] for entry in api.get("/dashboard")["follow_ups"]] == [1]
+    assert api.patch("/activities/1", follow_up_date="2027-01-10", done=True)["done_at"]
 
 
 def test_removing_the_follow_up_date_clears_done(api, people):
