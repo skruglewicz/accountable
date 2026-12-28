@@ -42,6 +42,11 @@ The MVP is finished: all seven phases of `docs/plan.md` are done, and all eight 
 - Mac and Linux are untested.
 - The tables have no migration tool yet. Add Alembic before the first change to them, or existing data could stop opening.
 
+## Ideas for later
+
+- Dashboard: keep the "Sales funnel" chart at a fixed size matching "Deals won by month" and "Open pipeline by stage". It now grows much larger than its neighbors, apparently with the height of "Recent activity".
+- Dashboard: realign the layout grid so there are no blank gaps between panels.
+
 ## Success criteria
 
 The eight in `docs/intent.md`, with how each was shown to be met on 27 Dec 2026, on Windows 11 with Chrome.
