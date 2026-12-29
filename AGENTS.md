@@ -20,6 +20,11 @@ It takes about four minutes. While working:
 - `npm run format` fixes the formatting.
 - `npm run test:api`, `npm run test:web` or `npm run test:e2e` runs one part of `npm test`: backend unit (pytest), frontend type check and unit (Vitest), and end-to-end (Playwright, in Chrome). Unit test coverage must be at least 80% on each side.
 
+Hooks run some of this for you. Never skip one or turn it off:
+
+- `git commit` formats the staged files, then runs every check except the tests (`lefthook.yml`).
+- In Claude Code, `npm run check:quick` runs at the end of each turn, and sends you back once to fix a failure. Editing `.env` is blocked, and so is any shell command that names it (`.claude/settings.json`).
+
 ## When you finish
 
 Update `docs/STATUS.md` when you finish a piece of work

@@ -1,0 +1,16 @@
+# Runs on `git commit`: formats the staged files, then checks everything except the tests.
+glob_matcher: doublestar
+
+pre-commit:
+  piped: true
+  jobs:
+    - name: format frontend
+      glob: ['{frontend,e2e,scripts}/**/*', '*.{js,ts,json}']
+      run: npx prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+    - name: format backend
+      glob: 'backend/**/*.py'
+      run: uv run --frozen ruff check --select I --fix {staged_files} && uv run --frozen ruff format {staged_files}
+      stage_fixed: true
+    - name: check
+      run: npm run check:static

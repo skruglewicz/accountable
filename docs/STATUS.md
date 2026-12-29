@@ -125,3 +125,4 @@ The eight in `docs/changes/mvp/intent.md`, with how each was shown to be met on 
 - Added `docs/STANDARDS.md`, the coding standards, and reviews now check changes against it.
 - Added `npm run check`, `npm run check:quick` and `npm run format`, and fixed what the checks found without changing what the app does. The code was reformatted throughout.
   - Unit test coverage is 99% on the backend and 88% or more on the frontend, with a minimum of 80%. The board had almost none, so it gained unit tests for moving cards by keyboard, reopening a deal, and a move that fails to save.
+- Added three hooks: one formats and checks each commit, one runs `npm run check:quick` when Claude Code finishes a turn, and one stops Claude Code editing `.env`. The last two are scripts in `scripts/`, turned on in `.claude/settings.json`.

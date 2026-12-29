@@ -45,6 +45,7 @@ The checks use:
 - **Lint:** ESLint with the recommended TypeScript, React Hooks and accessibility rules, and ruff. No function may have a cyclomatic complexity above 15.
 - **Types:** tsc (TypeScript 7) for the frontend, ty for the backend
 - **Secrets:** gitleaks, which is installed separately. It scans git's history and the files on disk, apart from `.env` and downloaded libraries.
+- **Git hook:** lefthook, which formats the staged files, adds the result to the commit, then runs the checks. `npm install` sets it up.
 
 The repo root has TypeScript 6 as well, only because typescript-eslint can't read code with TypeScript 7 yet. `package.json` also tells `eslint-plugin-jsx-a11y` to accept ESLint 10, which it works with but doesn't list yet. Remove each once it's no longer needed.
 
