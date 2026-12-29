@@ -60,7 +60,7 @@ export function LinkedDeals({ which }: { which: (deal: Deal) => boolean }) {
 }
 
 function Rows({ none, children }: { none: string; children: ReactNode[] }) {
-  return children.length ? <ul className="flex flex-col gap-4">{children}</ul> : <p className="text-slate">{none}</p>
+  return children.length ? <ul className="flex flex-col gap-4">{children}</ul> : <p className="text-muted">{none}</p>
 }
 
 function Row({ name, beside, below }: { name: ReactNode; beside: ReactNode; below: ReactNode }) {
@@ -70,7 +70,7 @@ function Row({ name, beside, below }: { name: ReactNode; beside: ReactNode; belo
         <span className="font-semibold wrap-anywhere">{name}</span>
         {beside}
       </div>
-      {below && <div className="mt-1 text-[13px] text-slate">{below}</div>}
+      {below && <div className="mt-1 text-[13px] text-muted">{below}</div>}
     </li>
   )
 }

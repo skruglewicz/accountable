@@ -48,7 +48,7 @@ test('it opens with the sentence, and the charts are drawn', async ({ page }) =>
   await expect(panel(page, 'Revenue won by month').locator('.recharts-line-curve')).toHaveCount(1)
   await expect(panel(page, 'Revenue won by month').locator('circle')).toHaveCount(12)
   const wins = data.months.reduce((sum, { deals }) => sum + deals, 0)
-  await expect(panel(page, 'Deals won by month').locator('rect.fill-midnight')).toHaveCount(wins)
+  await expect(panel(page, 'Deals won by month').locator('rect.fill-won')).toHaveCount(wins)
   await expect(panel(page, 'Sales funnel').getByRole('listitem')).toHaveCount(5)
 })
 

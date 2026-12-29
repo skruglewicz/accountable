@@ -21,6 +21,7 @@ The MVP is finished: all seven phases of `docs/changes/mvp/plan.md` are done, an
 - The setup check installs what's missing, and says so if Node.js is too old, uv is missing or a port is taken.
 - The database has its five tables, with their limits and links. It's created and filled on the first start and left alone after that.
 - The menu opens all five sections.
+- **Light and dark mode:** a sun and moon switch in the menu changes every page. The app starts in light mode, and the choice is remembered in that browser.
 - **Dashboard:** opens with a sentence on the follow-ups that are overdue or due today. It shows revenue and deals won this month against last month, open pipeline, expected revenue, twelve months of wins as a line and as bars, open pipeline by stage, the sales funnel, and the ten latest activities and stage changes. It's up to date each time it's opened or the window regains focus.
 - **Follow-ups on the dashboard:** overdue first, eight at a time with "Show all". One marked done stays, crossed out, until you leave the page. "Recently done" lists the last ten, to mark any not done again.
 - **Organizations, Contacts and Deals** are tables with search, sorting and 50 rows to a page. Contacts can also be filtered by status, and each count follows the search. All of it is kept in the address, so refresh and Back return to the same view.
@@ -128,3 +129,7 @@ The eight in `docs/changes/mvp/intent.md`, with how each was shown to be met on 
 - Added three hooks: one formats and checks each commit, one runs `npm run check:quick` when Claude Code finishes a turn, and one stops Claude Code editing `.env`. The last two are scripts in `scripts/`, turned on in `.claude/settings.json`.
 - Added CI in `.github/workflows/ci.yml`: every push to GitHub is scanned for secrets, then runs `npm run check`.
 - Added `docs/IMPROVE.md`, the steps for improving the harness at the end of each change, and `AGENTS.md` now says when to follow it.
+- Added dark mode, planned in `docs/changes/dark-mode/`, with screenshots of the dashboard and pipeline in both modes. It has 379 backend, 324 frontend and 92 browser tests.
+  - Colors are named by their job in `frontend/src/index.css`, each with a light and a dark value. A unit test checks the contrast in both modes, and that no color is missing its dark value.
+  - `index.html` applies the remembered mode and links `index.css` itself, so a page opened in dark mode never shows light mode first. Live reload and a production build still work.
+  - Light mode was compared pixel by pixel on 27 screens before and after. Apart from the switch, the only differences were faint ones in the smoothing of rounded edges, which go away when the switch is hidden.

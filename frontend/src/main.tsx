@@ -4,8 +4,10 @@ import { createRoot } from 'react-dom/client'
 import { createBrowserRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { createClient } from './api/client'
-import './index.css'
+import { matchBrowserBar } from './lib/mode'
 import { routes } from './routes'
+
+matchBrowserBar()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

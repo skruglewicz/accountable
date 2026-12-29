@@ -31,7 +31,7 @@ function Overview({ data }: { data: DashboardData }) {
   return (
     <>
       <div className="mb-6">
-        <p className="font-mono tracking-tight text-slate">{formatDate(today)}</p>
+        <p className="font-mono tracking-tight text-muted">{formatDate(today)}</p>
         <p className="mt-1 font-serif text-[44px] leading-[1.08] tracking-[-0.01em]">
           {openingSentence(overdue, dueToday)}
         </p>

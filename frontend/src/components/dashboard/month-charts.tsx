@@ -19,8 +19,8 @@ import { formatAxisMoney, formatMoney, formatShortMoney, monthShort, plural } fr
 
 type Months = DashboardData['months']
 
-const tick = { fill: 'var(--color-slate)', fontFamily: 'var(--font-mono)', fontSize: 12 }
-const mark = 'fill-midnight font-mono text-xs font-semibold'
+const tick = { fill: 'var(--color-muted)', fontFamily: 'var(--font-mono)', fontSize: 12 }
+const mark = 'fill-ink font-mono text-xs font-semibold'
 const monthAxis = {
   dataKey: 'month',
   tickFormatter: monthShort,
@@ -50,7 +50,7 @@ export function RevenueChart({ months }: { months: Months }) {
         margin={{ top: 24, right: 0, bottom: 0, left: 0 }}
         aria-label="Revenue won by month. The arrow keys show each month's amount."
       >
-        <CartesianGrid vertical={false} stroke="var(--color-mist)" strokeOpacity={0.55} />
+        <CartesianGrid vertical={false} stroke="var(--color-soft)" strokeOpacity={0.55} />
         {/* The padding keeps the first and last labels clear of the money axis and the panel's edge. */}
         <XAxis {...monthAxis} padding={{ left: 26, right: 30 }} />
         <YAxis
@@ -63,7 +63,7 @@ export function RevenueChart({ months }: { months: Months }) {
         />
         <Tooltip
           isAnimationActive={false}
-          cursor={{ stroke: 'var(--color-mist)' }}
+          cursor={{ stroke: 'var(--color-soft)' }}
           content={(props) => <Tip {...props} show={({ revenue }) => formatMoney(revenue)} />}
         />
         <Line
@@ -72,8 +72,8 @@ export function RevenueChart({ months }: { months: Months }) {
           strokeWidth={4}
           strokeLinecap="round"
           strokeLinejoin="round"
-          dot={{ r: 5, fill: 'var(--color-midnight)', fillOpacity: 1, stroke: 'var(--color-white)', strokeWidth: 2 }}
-          activeDot={{ r: 7, fill: 'var(--color-midnight)', stroke: 'var(--color-white)', strokeWidth: 2 }}
+          dot={{ r: 5, fill: 'var(--color-won)', fillOpacity: 1, stroke: 'var(--color-panel)', strokeWidth: 2 }}
+          activeDot={{ r: 7, fill: 'var(--color-won)', stroke: 'var(--color-panel)', strokeWidth: 2 }}
           isAnimationActive={false}
         >
           <LabelList
@@ -122,12 +122,12 @@ export function WinsChart({ months }: { months: Months }) {
         />
         <Bar
           dataKey="deals"
-          fill="var(--color-midnight)"
+          fill="var(--color-won)"
           maxBarSize={28}
           isAnimationActive={false}
           shape={(props: BarShapeProps) => <Stack {...props} blocks={blocks} />}
         >
-          <LabelList dataKey="deals" position="top" offset={7} fill="var(--color-midnight)" className={mark} />
+          <LabelList dataKey="deals" position="top" offset={7} fill="var(--color-ink)" className={mark} />
         </Bar>
       </BarChart>
     </MonthPanel>
@@ -147,7 +147,7 @@ function Stack({ x, y, width, height, payload, blocks }: BarShapeProps & { block
       width={width}
       height={each - (blocks ? 3 : 0)}
       rx={Math.min(5, each / 3)}
-      className="fill-midnight"
+      className="fill-won"
     />
   ))
 }
@@ -167,12 +167,12 @@ function MonthPanel({ title, beside, months, measure, show, height, children }: 
   if (!months.some(({ deals }) => deals)) {
     return (
       <Panel title={title}>
-        <p className="text-slate">No deals won in these months.</p>
+        <p className="text-muted">No deals won in these months.</p>
       </Panel>
     )
   }
   return (
-    <Panel title={title} beside={beside && <span className="text-slate">{beside}</span>}>
+    <Panel title={title} beside={beside && <span className="text-muted">{beside}</span>}>
       <div className="relative">
         <ResponsiveContainer width="100%" height={height}>
           {children}
@@ -209,7 +209,7 @@ function Tip({ active, payload, show }: TipProps) {
   const month = payload?.[0]?.payload
   if (!active || !month) return null
   return (
-    <div className="rounded-lg bg-midnight px-3 py-2 text-[13px] text-white">
+    <div className="rounded-lg bg-selected px-3 py-2 text-[13px] text-on-selected">
       {fullMonth(month.month)}
       <div className="font-mono font-medium tracking-tight">{show(month)}</div>
     </div>

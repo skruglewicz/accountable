@@ -87,7 +87,7 @@ function Entry({ entry, nameDeal, onEdit, onDelete }: EntryProps) {
       <EntryIcon entry={entry} />
       <div className="min-w-0 flex-1">
         <p className="font-medium whitespace-pre-wrap wrap-anywhere">{entry.description}</p>
-        <p className="mt-0.5 flex flex-wrap gap-x-3 text-[13px] text-slate">
+        <p className="mt-0.5 flex flex-wrap gap-x-3 text-[13px] text-muted">
           <span>{activity ? TYPE_NAMES[activity.type] : 'Stage change'}</span>
           {nameDeal && entry.deal_id !== null && <RecordLink to="deals" id={entry.deal_id} name={entry.deal_name!} />}
           <time dateTime={entry.occurred_at} className="font-mono tracking-tight">

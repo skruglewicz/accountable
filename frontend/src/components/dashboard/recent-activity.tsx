@@ -15,7 +15,7 @@ export function RecentActivity({ data: { recent, today } }: { data: DashboardDat
               <EntryIcon entry={entry} />
               <div className="min-w-0 flex-1">
                 <p className="line-clamp-2 wrap-anywhere">{entry.description}</p>
-                <p className="flex flex-wrap items-baseline gap-x-2.5 text-slate">
+                <p className="flex flex-wrap items-baseline gap-x-2.5 text-muted">
                   <AboutLink entry={entry} />
                   <time dateTime={entry.occurred_at} className="font-mono text-xs tracking-tight">
                     {formatWhen(entry.occurred_at, today)}
@@ -26,7 +26,7 @@ export function RecentActivity({ data: { recent, today } }: { data: DashboardDat
           ))}
         </ol>
       ) : (
-        <p className="text-slate">No activity yet.</p>
+        <p className="text-muted">No activity yet.</p>
       )}
     </Panel>
   )

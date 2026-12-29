@@ -3,7 +3,7 @@ import { CircleAlert, LoaderCircle } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Button } from './ui/button'
 
-const panel = 'flex flex-col items-center gap-4 rounded-2xl bg-white px-6 py-16 text-center text-slate'
+const panel = 'flex flex-col items-center gap-4 rounded-2xl bg-panel px-6 py-16 text-center text-muted'
 
 /** `label` is without the dots at the end, such as "Loading deals". */
 export function LoadingState({ label }: { label: string }) {
@@ -19,7 +19,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry: () 
   return (
     <div role="alert" className={panel}>
       <CircleAlert aria-hidden className="size-6 text-raspberry-ink" />
-      <p className="text-midnight">{message}</p>
+      <p className="text-ink">{message}</p>
       <Button onClick={onRetry}>Try again</Button>
     </div>
   )

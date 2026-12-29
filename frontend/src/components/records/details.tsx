@@ -13,7 +13,7 @@ export function Details({ children }: { children: ReactNode }) {
 export function Detail({ name, children }: { name: string; children: ReactNode }) {
   return (
     <div>
-      <dt className="text-[13px] text-slate">{name}</dt>
+      <dt className="text-[13px] text-muted">{name}</dt>
       <dd className="mt-0.5 wrap-anywhere">{children || '–'}</dd>
     </div>
   )

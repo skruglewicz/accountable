@@ -14,12 +14,12 @@ export function StagesChart({ data: { open, stages } }: { data: DashboardData })
     <Panel title="Open pipeline by stage">
       {open.count ? (
         <>
-          <p className="text-slate">Total value</p>
+          <p className="text-muted">Total value</p>
           <Segments stages={stages} of="value" share={1} />
-          <p className="text-slate">Expected revenue, same scale</p>
+          <p className="text-muted">Expected revenue, same scale</p>
           <Segments stages={stages} of="expected" share={open.value ? open.expected / open.value : 0} />
           <table className="w-full">
-            <thead className="text-[13px] text-slate">
+            <thead className="text-[13px] text-muted">
               <tr>
                 <th className="pb-1 text-left font-medium">Stage</th>
                 <th className="pb-1 text-right font-medium">Total</th>
@@ -40,7 +40,7 @@ export function StagesChart({ data: { open, stages } }: { data: DashboardData })
           </table>
         </>
       ) : (
-        <p className="text-slate">No open deals.</p>
+        <p className="text-muted">No open deals.</p>
       )}
     </Panel>
   )
@@ -70,7 +70,7 @@ export function FunnelChart({ funnel }: { funnel: DashboardData['funnel'] }) {
   if (!count) {
     return (
       <Panel title="Sales funnel" className="col-span-2">
-        <p className="mb-4 text-slate">No deals yet.</p>
+        <p className="mb-4 text-muted">No deals yet.</p>
         <Button onClick={() => addDeal('New')}>
           <Plus aria-hidden />
           Add deal
@@ -82,7 +82,7 @@ export function FunnelChart({ funnel }: { funnel: DashboardData['funnel'] }) {
     // It fills the space beside the lists, up to a point: "Show all" can make those very long.
     <Panel
       title="Sales funnel"
-      beside={<span className="text-slate">Value of all deals that reached each stage</span>}
+      beside={<span className="text-muted">Value of all deals that reached each stage</span>}
       className="col-span-2 flex max-h-[900px] flex-col"
     >
       <ol className="flex flex-1 flex-col gap-2.5">
@@ -98,7 +98,7 @@ export function FunnelChart({ funnel }: { funnel: DashboardData['funnel'] }) {
               }}
             />
             <span className="ml-2.5 font-mono font-bold tracking-tight">{formatMoney(value)}</span>
-            <span className="ml-2.5 font-mono tracking-tight whitespace-nowrap text-slate">
+            <span className="ml-2.5 font-mono tracking-tight whitespace-nowrap text-muted">
               {plural(count, 'deal')}
             </span>
           </li>

@@ -13,8 +13,7 @@ import { AboutLink } from './about-link'
 /** How many show before "Show all". */
 const FIRST = 8
 
-const quiet =
-  'py-1 font-medium underline decoration-mist underline-offset-4 transition-colors hover:decoration-midnight'
+const quiet = 'py-1 font-medium underline decoration-soft underline-offset-4 transition-colors hover:decoration-ink'
 
 /** What to do next, and what was done lately. One marked in either list keeps its place there until it's left. */
 export function FollowUps({ data: { today, follow_ups, recently_done } }: { data: DashboardData }) {
@@ -63,7 +62,7 @@ export function FollowUps({ data: { today, follow_ups, recently_done } }: { data
           ))}
         </ul>
       ) : (
-        <p className="text-slate">
+        <p className="text-muted">
           {waiting
             ? "No follow-ups to do. Add one with an activity, on a contact's or a deal's page."
             : 'Nothing marked done yet.'}
@@ -99,19 +98,19 @@ function FollowUp({ entry, today, done, onMark, onFailed }: FollowUpProps) {
           aria-label={`Mark done: ${brief(entry.description)}`}
           checked={done}
           onChange={mark}
-          className="peer mt-px block size-5 cursor-pointer appearance-none rounded-md bg-white inset-ring-2 inset-ring-slate/70 checked:bg-sea checked:inset-ring-0"
+          className="peer mt-px block size-5 cursor-pointer appearance-none rounded-md bg-panel inset-ring-2 inset-ring-muted/70 checked:bg-sea checked:inset-ring-0"
         />
         <Check
           aria-hidden
           strokeWidth={3}
-          className="pointer-events-none absolute top-[9px] left-2 hidden size-4 peer-checked:block"
+          className="pointer-events-none absolute top-[9px] left-2 hidden size-4 text-midnight peer-checked:block"
         />
       </label>
       <div className="ml-0.5 min-w-0 flex-1">
-        <p className={cn('line-clamp-4 text-[15px] font-medium wrap-anywhere', done && 'text-slate line-through')}>
+        <p className={cn('line-clamp-4 text-[15px] font-medium wrap-anywhere', done && 'text-muted line-through')}>
           {entry.description}
         </p>
-        <p className="text-slate">
+        <p className="text-muted">
           <AboutLink entry={entry} />
         </p>
       </div>
@@ -128,7 +127,7 @@ function Due({
   if (!done && overdue_days !== null) return <OverdueBadge days={overdue_days} />
   if (!done && follow_up_date === today) return <strong className="text-[13px] font-bold">Today</strong>
   return (
-    <span className="font-mono text-[13px] tracking-tight whitespace-nowrap text-slate">
+    <span className="font-mono text-[13px] tracking-tight whitespace-nowrap text-muted">
       {done && done_at ? formatWhen(done_at, today) : formatDate(follow_up_date!)}
     </span>
   )

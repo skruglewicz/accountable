@@ -8,9 +8,9 @@ import { cn } from '@/lib/utils'
 export function Card({ deal, className }: { deal: Deal; className?: string }) {
   const { fill, tint } = STAGE_COLORS[deal.stage]
   return (
-    <div className={cn('rounded-2xl bg-white px-4 py-3.5 text-left', className)}>
+    <div className={cn('rounded-2xl bg-panel px-4 py-3.5 text-left', className)}>
       <strong className="block text-[15px] leading-tight font-semibold wrap-anywhere">{deal.name}</strong>
-      <span className="block truncate text-slate">{deal.organization_name ?? 'No organization'}</span>
+      <span className="block truncate text-muted">{deal.organization_name ?? 'No organization'}</span>
       <span className="mt-2.5 mb-1.5 block font-mono text-[19px] leading-[1.45] font-semibold tracking-tight">
         {formatMoney(deal.value)}
       </span>
@@ -21,7 +21,7 @@ export function Card({ deal, className }: { deal: Deal; className?: string }) {
         <span className="font-mono text-[13px] tracking-tight">{deal.probability}%</span>
       </span>
       <span className="mt-2 flex flex-wrap items-center gap-1.5 text-[13px]">
-        <span className="font-mono tracking-tight text-slate">{formatDate(deal.close_date)}</span>
+        <span className="font-mono tracking-tight text-muted">{formatDate(deal.close_date)}</span>
         {deal.late_days !== null && <LateBadge days={deal.late_days} />}
       </span>
     </div>

@@ -2,7 +2,7 @@ import { useId, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
 const input =
-  'w-full rounded-[10px] bg-page px-3.5 py-2.5 text-midnight [select&]:px-2.5 [input&]:read-only:text-slate aria-invalid:bg-raspberry-tint disabled:text-slate'
+  'w-full rounded-[10px] bg-page px-3.5 py-2.5 text-ink [select&]:px-2.5 [input&]:read-only:text-muted aria-invalid:bg-raspberry-tint disabled:text-muted'
 
 /** What to spread on the input, so its label, its error and its look belong to it. */
 export type FieldInput = {

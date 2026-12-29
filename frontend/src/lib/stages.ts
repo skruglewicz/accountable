@@ -21,6 +21,6 @@ export const STAGE_COLORS: Record<Stage, { fill: string; on: string; tint: strin
   Qualified: { fill: 'bg-marigold', on: 'text-midnight', tint: 'bg-marigold/25' },
   Proposal: { fill: 'bg-coral', on: 'text-midnight', tint: 'bg-coral/25' },
   Negotiation: { fill: 'bg-cerulean', on: 'text-white', tint: 'bg-cerulean/20' },
-  Won: { fill: 'bg-midnight', on: 'text-white', tint: 'bg-midnight/15' },
+  Won: { fill: 'bg-won', on: 'text-on-won', tint: 'bg-won/15' },
   Lost: { fill: 'bg-slate', on: 'text-white', tint: 'bg-slate/15' },
 }

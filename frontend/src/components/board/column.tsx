@@ -100,7 +100,7 @@ export const Column = memo(function Column({ stage, all, deals, space, register,
           type="button"
           aria-label={`Add deal to ${stage}`}
           onClick={() => onAdd(stage)}
-          className="grid size-[30px] place-items-center rounded-full bg-white transition-colors hover:bg-mist"
+          className="grid size-[30px] place-items-center rounded-full bg-panel transition-colors hover:bg-soft"
         >
           <Plus aria-hidden className="size-4" />
         </button>
@@ -120,8 +120,10 @@ export const Column = memo(function Column({ stage, all, deals, space, register,
                 style={{ transform: `translateY(${start}px)` }}
               >
                 {row === SPACE ? (
-                  <div className="rounded-2xl bg-mist" style={{ height: space!.height }}>
-                    {space!.showCard && <Card deal={space!.deal} className="h-full ring-3 ring-cerulean ring-inset" />}
+                  <div className="rounded-2xl bg-soft" style={{ height: space!.height }}>
+                    {space!.showCard && (
+                      <Card deal={space!.deal} className="h-full bg-lifted ring-3 ring-cerulean ring-inset" />
+                    )}
                   </div>
                 ) : (
                   <DraggableCard deal={row as Deal} />
@@ -156,7 +158,10 @@ const DraggableCard = memo(function DraggableCard({ deal }: { deal: Deal }) {
       }}
       className="cursor-grab rounded-2xl -outline-offset-3 focus-visible:-outline-offset-3"
     >
-      <Card deal={deal} className="transition-shadow hover:shadow-[0_4px_14px_rgb(7_59_76/0.14)]" />
+      <Card
+        deal={deal}
+        className="transition-[background-color,box-shadow] hover:bg-lifted hover:shadow-[0_4px_14px_rgb(7_59_76/0.14)]"
+      />
     </div>
   )
 })

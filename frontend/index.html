@@ -3,9 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f0f4f5" />
+    <!-- lib/mode.ts fills this in with the page's color. -->
+    <meta name="theme-color" content="" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>Accountable</title>
+    <!-- Both are here, not in main.tsx, so a page opened in dark mode never shows light mode first. -->
+    <link rel="stylesheet" href="/src/index.css" />
+    <script>
+      if (localStorage.getItem('accountable-mode') === 'dark') document.documentElement.dataset.mode = 'dark'
+    </script>
   </head>
   <body>
     <div id="root"></div>

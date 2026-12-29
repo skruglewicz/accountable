@@ -10,8 +10,8 @@ const buttonVariants = cva(
       variant: {
         /** The main action: one per view. */
         primary: 'bg-sea text-midnight hover:bg-sea-hover [&_svg]:size-[18px]',
-        secondary: 'bg-page text-midnight hover:bg-mist',
-        delete: 'bg-raspberry-ink text-white hover:bg-raspberry-ink/90',
+        secondary: 'bg-page text-ink hover:bg-soft',
+        delete: 'bg-delete text-white hover:bg-delete/90',
       },
     },
     defaultVariants: { variant: 'secondary' },

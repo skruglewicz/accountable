@@ -5,7 +5,7 @@ export function IconButton(props: ComponentProps<'button'>) {
   return (
     <button
       type="button"
-      className="inline-grid size-9 place-items-center rounded-full text-slate transition-colors hover:bg-mist hover:text-midnight [&_svg]:size-4"
+      className="inline-grid size-9 place-items-center rounded-full text-muted transition-colors hover:bg-soft hover:text-ink [&_svg]:size-4"
       {...props}
     />
   )

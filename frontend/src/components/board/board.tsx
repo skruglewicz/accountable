@@ -246,7 +246,9 @@ export function Board({ deals, onMove, onAdd }: BoardProps) {
         ))}
       </div>
       <DragOverlay dropAnimation={null}>
-        {byPointer && <Card deal={moving.deal} className="cursor-grabbing shadow-[0_12px_32px_rgb(7_59_76/0.28)]" />}
+        {byPointer && (
+          <Card deal={moving.deal} className="cursor-grabbing bg-lifted shadow-[0_12px_32px_rgb(7_59_76/0.28)]" />
+        )}
       </DragOverlay>
       <div aria-live="assertive" className="sr-only">
         {said}

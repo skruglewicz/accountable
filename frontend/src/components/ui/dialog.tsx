@@ -18,7 +18,7 @@ export function Dialog({ title, description, onClose, onCloseAutoFocus, children
   return (
     <Radix.Root open onOpenChange={(open) => !open && onClose()}>
       <Radix.Portal>
-        <Radix.Overlay className="fixed inset-0 z-20 grid place-items-center overflow-y-auto overscroll-contain bg-midnight/50 p-6">
+        <Radix.Overlay className="fixed inset-0 z-20 grid place-items-center overflow-y-auto overscroll-contain bg-backdrop p-6">
           <Radix.Content
             onInteractOutside={(event) => event.preventDefault()}
             onCloseAutoFocus={(event) => {
@@ -28,10 +28,10 @@ export function Dialog({ title, description, onClose, onCloseAutoFocus, children
               if (opener instanceof HTMLElement) opener.focus()
             }}
             {...(!description && { 'aria-describedby': undefined })}
-            className="relative w-full max-w-[520px] rounded-2xl bg-white p-7 outline-none"
+            className="relative w-full max-w-[520px] rounded-2xl bg-panel p-7 outline-none"
           >
             <Radix.Title className="pr-10 text-xl font-semibold tracking-tight wrap-anywhere">{title}</Radix.Title>
-            {description && <Radix.Description className="mt-1.5 text-slate">{description}</Radix.Description>}
+            {description && <Radix.Description className="mt-1.5 text-muted">{description}</Radix.Description>}
             <div className="mt-5">{children}</div>
             <Radix.Close
               aria-label="Close"

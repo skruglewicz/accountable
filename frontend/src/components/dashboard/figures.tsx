@@ -6,7 +6,7 @@ import { formatMoney, plural } from '@/lib/format'
 export function Figures({ data: { months, open } }: { data: DashboardData }) {
   const [last, now] = months.slice(-2)
   return (
-    <section aria-label="Headline figures" className="rounded-2xl bg-white px-6 py-[22px]">
+    <section aria-label="Headline figures" className="rounded-2xl bg-panel px-6 py-[22px]">
       <dl className="flex flex-wrap justify-between gap-x-6 gap-y-4">
         <Figure
           name="Revenue won this month"
@@ -30,7 +30,7 @@ function Figure({ name, value, note }: { name: string; value: string; note: stri
     <div>
       <dt>{name}</dt>
       <dd className="font-mono text-[23px] leading-[1.4] font-semibold tracking-tight">{value}</dd>
-      <dd className="text-[13px] text-slate">{note}</dd>
+      <dd className="text-[13px] text-muted">{note}</dd>
     </div>
   )
 }

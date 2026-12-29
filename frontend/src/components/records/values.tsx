@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils'
 
 // How a record's values look, in tables and on pages.
 
-const link = 'underline decoration-mist underline-offset-4 transition-colors hover:decoration-midnight'
+const link = 'underline decoration-soft underline-offset-4 transition-colors hover:decoration-ink'
 
 /** A record's name, which opens its page. `quiet` underlines it only when pointed at, for the dashboard's lists. */
 export function RecordLink({ to, id, name, quiet }: { to: Kind; id: number; name: string; quiet?: boolean }) {

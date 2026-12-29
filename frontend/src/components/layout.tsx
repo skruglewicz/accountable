@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { NavLink, Outlet, ScrollRestoration, useLocation, useOutletContext } from 'react-router'
 import type { Stage } from '@/lib/stages'
+import { ModeSwitch } from './mode-switch'
 import { DealForm } from './records/deal-form'
 import { Button } from './ui/button'
 import { Toaster } from './ui/toaster'
@@ -32,7 +33,7 @@ export function Layout() {
     <div className="flex min-h-dvh flex-col has-data-fill:h-[max(100dvh,560px)]">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-9 focus:z-10 focus:rounded-full focus:bg-white focus:px-4 focus:py-2"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-9 focus:z-10 focus:rounded-full focus:bg-panel focus:px-4 focus:py-2"
       >
         Skip to content
       </a>
@@ -45,16 +46,19 @@ export function Layout() {
             <NavLink
               key={to}
               to={to}
-              className="rounded-full px-[15px] py-[9px] font-medium transition-colors hover:bg-white aria-[current]:bg-midnight aria-[current]:text-white"
+              className="rounded-full px-[15px] py-[9px] font-medium transition-colors hover:bg-panel aria-[current]:bg-selected aria-[current]:text-on-selected"
             >
               {name}
             </NavLink>
           ))}
         </nav>
-        <Button variant="primary" className="ml-auto" onClick={() => addDeal('New')}>
-          <Plus aria-hidden />
-          Add deal
-        </Button>
+        <div className="ml-auto flex items-center gap-3">
+          <ModeSwitch />
+          <Button variant="primary" onClick={() => addDeal('New')}>
+            <Plus aria-hidden />
+            Add deal
+          </Button>
+        </div>
       </header>
       <main
         id="main"

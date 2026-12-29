@@ -6,9 +6,9 @@
 @theme {
   /* Only the brand's colors exist: Tailwind's own are cleared. */
   --color-*: initial;
+
+  /* Fixed colors: the same in both modes, with the same text on them. */
   --color-white: #ffffff;
-  --color-page: #f0f4f5;
-  --color-mist: #cdd8db;
   --color-midnight: #073b4c;
   --color-slate: #4a6b78;
   --color-sea: #06d6a0;
@@ -17,9 +17,26 @@
   --color-coral: #f78c6b;
   --color-cerulean: #118ab2;
   --color-raspberry: #ef476f;
+  --color-delete: #c81e4a;
+
+  /* Colors named for their job. */
+  --color-page: #f0f4f5;
+  --color-panel: #ffffff;
+  --color-ink: #073b4c;
+  --color-muted: #4a6b78;
+  /* Buttons pointed at, grid lines and the space a card would land in. */
+  --color-soft: #cdd8db;
+  /* The menu item, filter or mode that's on, messages and chart tooltips. */
+  --color-selected: #073b4c;
+  --color-on-selected: #ffffff;
+  --color-won: #073b4c;
+  --color-on-won: #ffffff;
+  /* A card that's pointed at or being moved. */
+  --color-lifted: #ffffff;
+  --color-backdrop: rgb(7 59 76 / 0.5);
   --color-raspberry-tint: #fde6ec;
 
-  /* Darker shades, for small text on white or the page. */
+  /* Small text on panels or the page. */
   --color-sea-ink: #04795b;
   --color-marigold-ink: #8a5a00;
   --color-coral-ink: #a8452a;
@@ -35,13 +52,37 @@
   --tracking-tight: -0.02em;
 }
 
+/* Dark mode. Components never ask which mode is on, so these are its only colors. */
+[data-mode='dark'] {
+  color-scheme: dark;
+
+  --color-page: #04232e;
+  --color-panel: #000000;
+  --color-ink: #cdd8db;
+  --color-muted: #9db3bc;
+  --color-soft: #0e4356;
+  --color-selected: #0e4356;
+  --color-on-selected: #cdd8db;
+  --color-won: #cdd8db;
+  --color-on-won: #073b4c;
+  --color-lifted: #0e4356;
+  --color-backdrop: rgb(7 59 76 / 0.8);
+  --color-raspberry-tint: #4a1424;
+
+  --color-sea-ink: #06d6a0;
+  --color-marigold-ink: #ffc145;
+  --color-coral-ink: #f78c6b;
+  --color-cerulean-ink: #4db8dc;
+  --color-raspberry-ink: #ff8fa8;
+}
+
 @layer base {
   html {
     color-scheme: light;
   }
 
   body {
-    @apply bg-page font-sans text-sm text-midnight;
+    @apply bg-page font-sans text-sm text-ink;
   }
 
   button:not(:disabled) {

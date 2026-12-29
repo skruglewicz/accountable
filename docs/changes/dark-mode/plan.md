@@ -32,36 +32,36 @@ The outcome is in `docs/changes/dark-mode/intent.md`. The requirement (R50) and 
 
 Nothing should look different at the end of this phase.
 
-- [ ] Before any edit, take light mode screenshots of every section, a record page, a form, a delete question, a message and a chart tooltip, to compare with later. Keep them outside the repo.
-- [ ] Add the job names to `index.css` with today's values:
+- [x] Before any edit, take light mode screenshots of every section, a record page, a form, a delete question, a message and a chart tooltip, to compare with later. Keep them outside the repo.
+- [x] Add the job names to `index.css` with today's values:
   - `panel`, `ink`, `muted` and `soft` (buttons pointed at, grid lines, the space for a card)
   - `selected` and `on-selected` (menu item, filter, switch, messages, tooltips)
   - `won` and `on-won`, `lifted` (a card pointed at or dragged), `backdrop` and `delete`
-- [ ] Move the components to those names. Fixed colors keep theirs: Midnight text on Sea Green, Marigold, Coral and Sea Mist, and white on Cerulean, Slate and the delete button.
-- [ ] Give the tick in the follow-up checkbox its own Midnight color. It takes the page's text color today, which would turn pale on Sea Green.
-- [ ] Take the screenshots again and compare them pixel by pixel. Fix any difference.
+- [x] Move the components to those names. Fixed colors keep theirs: Midnight text on Sea Green, Marigold, Coral and Sea Mist, and white on Cerulean, Slate and the delete button.
+- [x] Give the tick in the follow-up checkbox its own Midnight color. It takes the page's text color today, which would turn pale on Sea Green.
+- [x] Take the screenshots again and compare them pixel by pixel. Fix any difference.
 
 ### Phase 2: Dark values
 
-- [ ] Write the contrast tests for dark mode first, and see them fail.
-- [ ] Add one `[data-mode='dark']` block to `index.css` with the spec's values, including `color-scheme: dark` for scrollbars, date pickers and drop-down lists.
-- [ ] Turn dark mode on by hand and look at every screen from phase 1, plus loading, error and empty states, a late badge, a form error and a card being dragged.
+- [x] Write the contrast tests for dark mode first, and see them fail.
+- [x] Add one `[data-mode='dark']` block to `index.css` with the spec's values, including `color-scheme: dark` for scrollbars, date pickers and drop-down lists.
+- [x] Turn dark mode on by hand and look at every screen from phase 1, plus loading, error and empty states, a late badge, a form error and a card being dragged.
 
 ### Phase 3: The switch
 
-- [ ] Write the switch's unit tests and `e2e/mode.spec.ts` first, and see them fail.
-- [ ] Build `mode.ts` and the switch: two buttons in a group named "Color mode", called "Light mode" and "Dark mode", each saying whether it's on.
-- [ ] Apply the remembered mode in `index.html` before the page is drawn, and link `index.css` there so the styles are ready too.
-- [ ] Keep the browser's own bar in step by reading the `page` color, so its value isn't written twice.
-- [ ] Check that the menu fits on one line at 1280 pixels wide.
+- [x] Write the switch's unit tests and `e2e/mode.spec.ts` first, and see them fail.
+- [x] Build `mode.ts` and the switch: two buttons in a group named "Color mode", called "Light mode" and "Dark mode", each saying whether it's on.
+- [x] Apply the remembered mode in `index.html` before the page is drawn, and link `index.css` there so the styles are ready too.
+- [x] Keep the browser's own bar in step by reading the `page` color, so its value isn't written twice.
+- [x] Check that the menu fits on one line at 1280 pixels wide.
 
 ### Phase 4: Finish
 
-- [ ] Review every screen in both modes with the `brand` and `web-design-guidelines` skills, and fix what they find.
-- [ ] Repeat the light mode comparison from phase 1, ignoring only the menu row, where the switch is new.
-- [ ] Run `npm run check` until it passes.
-- [ ] Save the four screenshots, at 1440 by 900 with the sample data.
-- [ ] Update `docs/STATUS.md`.
+- [x] Review every screen in both modes with the `brand` and `web-design-guidelines` skills, and fix what they find.
+- [x] Repeat the light mode comparison from phase 1, ignoring only the menu row, where the switch is new.
+- [x] Run `npm run check` until it passes.
+- [x] Save the four screenshots, at 1440 by 900 with the sample data.
+- [x] Update `docs/STATUS.md`.
 
 Commits are left to you, at the end of each phase if you like.
 

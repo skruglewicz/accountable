@@ -43,11 +43,11 @@ function Found<K extends Kind>({ kind, id, Form, children }: RecordPageProps<K> 
       beside={
         record && (
           <div className="flex shrink-0 gap-2.5">
-            <Button className="bg-white" onClick={() => setEditing(record)}>
+            <Button className="bg-panel" onClick={() => setEditing(record)}>
               <Pencil aria-hidden />
               Edit
             </Button>
-            <Button className="bg-white" onClick={() => setDeleting(true)}>
+            <Button className="bg-panel" onClick={() => setDeleting(true)}>
               <Trash2 aria-hidden />
               Delete
             </Button>

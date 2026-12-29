@@ -95,7 +95,7 @@ export function RecordForm({ title, save, state, send, onClose, children }: Reco
           </p>
         )}
         <div className="col-span-2 mt-2 flex items-center gap-2.5">
-          <span className="mr-auto text-[13px] text-slate">* Required</span>
+          <span className="mr-auto text-[13px] text-muted">* Required</span>
           <Button onClick={onClose}>Cancel</Button>
           <Button type="submit" variant="primary" busy={isSubmitting}>
             {isSubmitting ? 'Saving…' : save}

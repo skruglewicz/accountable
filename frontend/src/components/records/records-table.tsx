@@ -92,12 +92,12 @@ export function RecordsTable<Record extends { id: number; name: string }>({
   const plural = title.toLowerCase()
 
   return (
-    <div className="rounded-2xl bg-white p-5">
+    <div className="rounded-2xl bg-panel p-5">
       <div className="flex items-center gap-5">
         <div className="relative w-80">
           <Search
             aria-hidden
-            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-slate"
+            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted"
           />
           <input
             type="search"
@@ -106,7 +106,7 @@ export function RecordsTable<Record extends { id: number; name: string }>({
             placeholder={`Search ${plural}…`}
             autoComplete="off"
             spellCheck={false}
-            className="w-full rounded-[10px] bg-page py-2.5 pr-3 pl-10 placeholder:text-slate"
+            className="w-full rounded-[10px] bg-page py-2.5 pr-3 pl-10 placeholder:text-muted"
             value={view.search}
             // One step for Back however much is typed.
             onChange={({ target }) => show({ search: target.value }, { replace: true })}
@@ -143,9 +143,9 @@ export function RecordsTable<Record extends { id: number; name: string }>({
                         show({ sort: { id, desc: sorted ? !view.sort.desc : !!column.columnDef.sortDescFirst } })
                       }
                       className={cn(
-                        'group flex w-full items-center gap-1 rounded-md px-3 py-2 text-left text-[13px] font-medium text-slate transition-colors hover:text-midnight',
+                        'group flex w-full items-center gap-1 rounded-md px-3 py-2 text-left text-[13px] font-medium text-muted transition-colors hover:text-ink',
                         right && 'flex-row-reverse text-right',
-                        sorted && 'font-semibold text-midnight',
+                        sorted && 'font-semibold text-ink',
                       )}
                     >
                       {column.columnDef.header as string}
@@ -201,14 +201,14 @@ export function RecordsTable<Record extends { id: number; name: string }>({
           </tbody>
         </table>
       ) : (
-        <div className="flex flex-col items-center gap-4 px-6 py-16 text-slate">
+        <div className="flex flex-col items-center gap-4 px-6 py-16 text-muted">
           <p>{`No ${plural} match.`}</p>
           <Button onClick={() => show({ search: '', status: '' })}>Clear search</Button>
         </div>
       )}
 
       <div className="mt-4 flex items-center gap-2.5 px-3">
-        <p role="status" className="mr-auto font-mono text-[13px] tracking-tight text-slate">
+        <p role="status" className="mr-auto font-mono text-[13px] tracking-tight text-muted">
           {rows.length ? `${start + 1} to ${start + shown.length} of ${rows.length}` : `0 of ${records.length}`}
         </p>
         {pages > 1 && (
@@ -253,7 +253,7 @@ function StatusFilter({ statuses, chosen, counts, onChoose }: StatusFilterProps)
           type="button"
           aria-pressed={status === chosen}
           onClick={() => onChoose(status)}
-          className="rounded-full px-3.5 py-2 font-medium transition-colors hover:bg-page aria-pressed:bg-midnight aria-pressed:text-white"
+          className="rounded-full px-3.5 py-2 font-medium transition-colors hover:bg-page aria-pressed:bg-selected aria-pressed:text-on-selected"
         >
           {name}{' '}
           <span className="font-mono text-[13px] tracking-tight">{status ? (counts.get(status) ?? 0) : all}</span>
