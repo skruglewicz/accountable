@@ -24,6 +24,7 @@ Hooks run some of this for you. Never skip one or turn it off:
 
 - `git commit` formats the staged files, then runs every check except the tests (`lefthook.yml`).
 - In Claude Code, `npm run check:quick` runs at the end of each turn, and sends you back once to fix a failure. Editing `.env` is blocked, and so is any shell command that names it (`.claude/settings.json`).
+- Every push to GitHub runs the secret scan, then `npm run check`, on Linux (`.github/workflows/ci.yml`).
 
 ## When you finish
 
