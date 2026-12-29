@@ -127,3 +127,4 @@ The eight in `docs/changes/mvp/intent.md`, with how each was shown to be met on 
   - Unit test coverage is 99% on the backend and 88% or more on the frontend, with a minimum of 80%. The board had almost none, so it gained unit tests for moving cards by keyboard, reopening a deal, and a move that fails to save.
 - Added three hooks: one formats and checks each commit, one runs `npm run check:quick` when Claude Code finishes a turn, and one stops Claude Code editing `.env`. The last two are scripts in `scripts/`, turned on in `.claude/settings.json`.
 - Added CI in `.github/workflows/ci.yml`: every push to GitHub is scanned for secrets, then runs `npm run check`.
+- Added `docs/IMPROVE.md`, the steps for improving the harness at the end of each change, and `AGENTS.md` now says when to follow it.
