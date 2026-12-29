@@ -41,7 +41,9 @@ The MVP is finished: all seven phases of `docs/changes/mvp/plan.md` are done, an
 
 - Editing a deal can still undo a change made in another window while the form was open, in one rare case: a new main contact is chosen, the organization is left empty, and the other window had filled it in. The form has to send the empty organization, or the backend would fill in the contact's own (`dealChanges` in `frontend/src/lib/deal-form.ts`).
 - A database made during phase 1 still holds the few placeholder records, because an existing database is never changed at startup. `npm run seed` replaces them with the full sample data.
-- Mac and Linux are untested.
+- Mac is untested. CI is set up to run every check on Linux, but the app hasn't been tried there by hand.
+- If the browser blocks storage, choosing a mode changes the page but not the switch, which still shows the old mode (`changeMode` in `frontend/src/lib/mode.ts`, called by `mode-switch.tsx`). Found by reading the code, not reproduced.
+- In dark mode, a card being moved is the same Deep Teal as the space it would land in, so the two blend together. A fix changes a color in `docs/spec.md` too.
 - The tables have no migration tool yet. Add Alembic before the first change to them, or existing data could stop opening.
 
 ## Ideas for later
@@ -133,3 +135,5 @@ The eight in `docs/changes/mvp/intent.md`, with how each was shown to be met on 
   - Colors are named by their job in `frontend/src/index.css`, each with a light and a dark value. A unit test checks the contrast in both modes, and that no color is missing its dark value.
   - `index.html` applies the remembered mode and links `index.css` itself, so a page opened in dark mode never shows light mode first. Live reload and a production build still work.
   - Light mode was compared pixel by pixel on 27 screens before and after. Apart from the switch, the only differences were faint ones in the smoothing of rounded edges, which go away when the switch is hidden.
+- Reviewed dark mode against `main` with `docs/REVIEW.md`. It found nothing Important, and two nits, both under [Left open](#left-open): the switch when storage is blocked, and the color of a card being moved.
+- Improved the harness after dark mode. Screens left wrong after a failure had now come up twice (the keyboard's place in phase 7 of the MVP, the switch here), so `docs/REVIEW.md` asks reviewers to check for it. `docs/IMPROVE.md` now has each round record its findings here, so repeats can be found.
