@@ -31,6 +31,7 @@ From any contact or deal, the salesperson can log an activity (a note, call or e
 - R3. Forms mark required fields and show each error beside its field. Leaving a form with something typed, by Back, a refresh or closing the tab, asks first.
 - R4. Every page has a loading state, an error state with "Try again", and an empty state that offers the next step, such as "No deals yet. Add deal".
 - R5. Everything works by keyboard, including moving cards on the board.
+- R50. A switch in the menu, on every page, chooses light or dark mode, and the whole app changes at once. The app starts in light mode, whatever the device's own setting. The choice is remembered in that browser, and a page opened or refreshed in dark mode never shows light mode first.
 
 ### Records
 
@@ -142,6 +143,8 @@ Example: "Delete Priya Shah? 2 deals will stay, with no main contact. 4 activiti
 |---|---|---|---|
 | Where the rules live | Backend | One tested place for stage rules and figures | Frontend: rules repeated for board and form |
 | Search, sort and filter | In the browser, on the full list | Instant, and simple at 1,000 records | Backend queries: needed only for much more data |
+| Light or dark choice | In the browser | It's about the screen, not the business data, and is known before the page is drawn | Database: a new table and a wait at startup |
+| Dark colors | A second set of values for the same named colors | One place to change, and components don't need to know the mode | A dark variant on each component: scattered, and easy to miss one |
 | Stage changes | Their own table | They have different fields and can't be edited | A fourth activity type: special cases everywhere |
 
 ### Structure
@@ -225,14 +228,16 @@ JSON under `/api`.
 
 ### Look and feel
 
-The layout follows `docs/mockups/chosen.html`, with screenshots beside it:
+The layout follows `docs/mockups/chosen.html`, with screenshots beside it. The mockup shows light mode; dark mode has the same layout:
 
-- **Menu and pipeline:** the menu runs across the top, with "Add deal" at its right. Each board column has a solid header in its stage color, and each card has a probability bar.
+- **Menu and pipeline:** the menu runs across the top, with the light and dark switch and then "Add deal" at its right. Each board column has a solid header in its stage color, and each card has a probability bar.
 - **Dashboard:** it opens with one sentence in Instrument Serif about the follow-ups that are overdue and due today. Follow-ups and recent activity are on the left, with the headline figures and charts on the right.
 
 The other pages use the same menu, panels and type. All pages follow these rules, from the `brand` skill.
 
 - **Fonts:** Instrument Sans for headings and body. JetBrains Mono for money, percentages, dates and counts. Instrument Serif for at most one accent line per page.
+- **Modes:** light and dark differ only in color. The rules below give light mode's colors, and "Dark mode" gives what changes.
+- **Light and dark switch:** a sun and a moon side by side, with the current mode highlighted like the selected menu item. Each half has a name for screen readers, which also hear which one is on.
 - **Surfaces:** page `#F0F4F5` with white, rounded panels. No outlines, no border on one edge of a panel, no line across the top of the page. Gradients at most as a faint fill under the line chart.
 - **Text:** Midnight `#073B4C`, with `#4A6B78` for secondary text.
 - **Buttons:** the main action is Sea Green with Midnight text, one per view. Delete is `#C81E4A` with white text.
@@ -252,15 +257,41 @@ The other pages use the same menu, panels and type. All pages follow these rules
 - Sea Green, Marigold and Coral are faint against white, so charts using them also label their values. Color is never the only signal. Raspberry only ever means late, overdue or an error, never a stage.
 - **Money** is shown as `$48,500`. Only chart axes shorten it, as `$48K`. **Dates** are shown as `25 Dec 2026`.
 - **Words:** plain and short, no exclamation marks. "Add deal", "Mark done", "Late by 5 days".
-- **Screens:** light mode, designed for 1280 to 1920 pixels wide. The board scrolls sideways if six columns don't fit.
+- **Screens:** designed for 1280 to 1920 pixels wide. The board scrolls sideways if six columns don't fit.
 - **Motion:** brief, and off when the computer asks for reduced motion.
+
+#### Dark mode
+
+| Use | Light | Dark |
+|---|---|---|
+| Page, and fields and quiet buttons on panels | `#F0F4F5` | `#04232E` |
+| Panels, cards, dialogs | white | black |
+| Text | Midnight `#073B4C` | Sea Mist `#CDD8DB` |
+| Secondary text | `#4A6B78` | `#9DB3BC` |
+| Selected menu item, filter and mode; messages; chart tooltips | Midnight, white text | Deep Teal `#0E4356`, Sea Mist text |
+| Buttons pointed at, the space a card would land in, chart grid lines | Sea Mist `#CDD8DB` | Deep Teal `#0E4356` |
+| Won stage, its bars and line chart points | Midnight, white text | Sea Mist, Midnight text |
+| Late badge, and fields with an error | `#FDE6EC` | `#4A1424` |
+
+| Small text | Light | Dark |
+|---|---|---|
+| Green | `#04795B` | Sea Green `#06D6A0` |
+| Yellow | `#8A5A00` | Marigold `#FFC145` |
+| Orange | `#A8452A` | Coral `#F78C6B` |
+| Blue | `#0C6A8A` | `#4DB8DC` |
+| Late, overdue, errors | `#C81E4A` | `#FF8FA8` |
+
+- The other stage fills, the main action and the delete button are the same in both modes, with the same text on them.
+- Text reaches at least 4.5:1 on the page, on panels, on Deep Teal and on tinted badges, as in light mode. Deep Teal, `#9DB3BC`, `#4DB8DC`, `#FF8FA8` and `#4A1424` are additions to the brand's palette.
+- Shadows don't show on black, so a card that's pointed at or being moved turns Deep Teal. Behind a dialog, the page is covered with Midnight at 80% instead of 50%, so the black dialog stands out from the black panels.
+- Scrollbars, date pickers, drop-down lists and the browser's own bar follow the mode.
 
 ## Testing
 
 `npm run check` runs the formatting, lint, type and secret checks listed in `docs/TECH_STACK.md`, then `npm test`. `npm test` runs all three suites and fails if any fails, or if the unit tests cover less than 80% of the frontend or the backend. The unit suites run side by side, then the browser tests. Tests use temporary databases and their own ports, and can set the date the backend treats as today.
 
 - **Backend (pytest):** every stage rule from every route in, card positions, deletions and their counts, late and overdue on the days either side, each dashboard figure against a small hand-worked set of deals, sample data against R42 to R44, and changes surviving a restart.
-- **Frontend (Vitest):** formatting, form checks, search, filter and sort, board totals, and moving cards by keyboard.
+- **Frontend (Vitest):** formatting, form checks, search, filter and sort, board totals, moving cards by keyboard, and text contrast in both modes.
 - **Browser (Playwright, installed Chrome):** the journeys below, failing on any console error, plus R49 with 1,000 of each record.
 
 | Outcome | Requirements | Checked with |
@@ -271,14 +302,15 @@ The other pages use the same menu, panels and type. All pages follow these rules
 | Pipeline and stage rules | R21 to R31 | Backend and browser tests |
 | Timelines and follow-ups | R11, R17 to R21, R37, R38 | Backend and browser tests |
 | Dashboard matches the data | R32 to R40 | Backend and browser tests |
-| Sharp and on brand | Look and feel | Every screen by eye, and a `web-design-guidelines` review |
+| Light and dark mode | R50 | Browser test: the switch works by mouse and keyboard, and the choice survives a refresh |
+| Sharp and on brand | Look and feel | Every screen by eye in both modes, and a `web-design-guidelines` review |
 | Used end to end | Everything | A full walkthrough in a real browser, with a clean console |
 
 ## Not included
 
 - Sign-in, user accounts, several users, or a record of who did what
 - Use from beyond the computer it runs on
-- A dark mode, or a layout for phones
+- Following the device's own dark mode setting, or a layout for phones
 - AI features
 - Email, calendar or phone integrations
 - Currencies other than US dollars, or cents
