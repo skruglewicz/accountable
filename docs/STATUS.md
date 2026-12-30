@@ -47,9 +47,14 @@ The MVP is finished: all seven phases of `docs/changes/mvp/plan.md` are done, an
 - The tables have no migration tool yet. Add Alembic before the first change to them, or existing data could stop opening.
 
 ## Ideas for later
-
-- Dashboard: keep the "Sales funnel" chart at a fixed size matching "Deals won by month" and "Open pipeline by stage". It now grows much larger than its neighbors, apparently with the height of "Recent activity".
-- Dashboard: realign the layout grid so there are no blank gaps between panels.
+- Dashboard redesign: use three columns, left, middle and right, and keep every panel, as in `docs/mockups/new-dashboard.jpg`.
+- Dashboard redesign: "Follow-ups" fills the left column, from top to bottom, and lists every follow-up, with a vertical scroll bar when they don't all fit. This replaces "Show all".
+- Dashboard redesign: "Revenue won this month", with the other three headline figures, spans the top of the middle and right columns.
+- Dashboard redesign: "Revenue won by month" spans the middle and right columns, under the headline figures.
+- Dashboard redesign: "Recent activity" goes in the right column, under "Revenue won by month".
+- Dashboard redesign: "Deals won by month" goes in the middle column, under "Revenue won by month".
+- Dashboard redesign: "Open pipeline by stage" goes in the middle column, under "Deals won by month".
+- Dashboard redesign: "Sales funnel" goes in the middle column, under "Open pipeline by stage".
 
 ## Success criteria
 
