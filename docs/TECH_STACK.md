@@ -46,7 +46,7 @@ The checks use:
 - **Types:** tsc (TypeScript 7) for the frontend, ty for the backend
 - **Secrets:** gitleaks, which is installed separately. It scans git's history and the files on disk, apart from `.env` and downloaded libraries.
 - **Git hook:** lefthook, which formats the staged files, adds the result to the commit, then runs the checks. `npm install` sets it up.
-- **CI:** GitHub Actions, on every push to any branch. It scans for secrets first, then runs `npm run check` on Linux. If a check fails, the run has the Playwright report to download.
+- **CI:** GitHub Actions, on every push to any branch. It scans for secrets first, then runs `npm run check:quick` on Linux, which leaves out the end-to-end tests.
 
 The repo root has TypeScript 6 as well, only because typescript-eslint can't read code with TypeScript 7 yet. `package.json` also tells `eslint-plugin-jsx-a11y` to accept ESLint 10, which it works with but doesn't list yet. Remove each once it's no longer needed.
 

@@ -18,7 +18,6 @@ export default defineConfig({
   // The tests share one database, so they run one at a time.
   workers: 1,
   forbidOnly: !!process.env.CI,
-  // CI uploads the report when a test fails.
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: { baseURL: address, channel: 'chrome', viewport: { width: 1440, height: 900 }, trace: 'retain-on-failure' },
   webServer: [

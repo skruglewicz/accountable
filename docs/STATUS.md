@@ -41,7 +41,7 @@ The MVP is finished: all seven phases of `docs/changes/mvp/plan.md` are done, an
 
 - Editing a deal can still undo a change made in another window while the form was open, in one rare case: a new main contact is chosen, the organization is left empty, and the other window had filled it in. The form has to send the empty organization, or the backend would fill in the contact's own (`dealChanges` in `frontend/src/lib/deal-form.ts`).
 - A database made during phase 1 still holds the few placeholder records, because an existing database is never changed at startup. `npm run seed` replaces them with the full sample data.
-- Mac is untested. CI is set up to run every check on Linux, but the app hasn't been tried there by hand.
+- Mac is untested. CI is set up to run every check but the end-to-end tests on Linux, but the app hasn't been tried there by hand.
 - If the browser blocks storage, choosing a mode changes the page but not the switch, which still shows the old mode (`changeMode` in `frontend/src/lib/mode.ts`, called by `mode-switch.tsx`). Found by reading the code, not reproduced.
 - In dark mode, a card being moved is the same Deep Teal as the space it would land in, so the two blend together. A fix changes a color in `docs/spec.md` too.
 - The tables have no migration tool yet. Add Alembic before the first change to them, or existing data could stop opening.
@@ -143,3 +143,4 @@ The eight in `docs/changes/mvp/intent.md`, with how each was shown to be met on 
 - Reviewed dark mode against `main` with `docs/REVIEW.md`. It found nothing Important, and two nits, both under [Left open](#left-open): the switch when storage is blocked, and the color of a card being moved.
 - Improved the harness after dark mode. Screens left wrong after a failure had now come up twice (the keyboard's place in phase 7 of the MVP, the switch here), so `docs/REVIEW.md` asks reviewers to check for it. `docs/IMPROVE.md` now has each round record its findings here, so repeats can be found.
 - Added two Claude Code subagents in `.claude/agents/`, both on Sonnet: `reviewer`, which reviews a branch against `docs/REVIEW.md` and only reads, and `ui-check`, which checks the running app in the browser with the Playwright MCP server and saves screenshots in `.playwright-mcp/ui-check/`.
+- Changed CI to run `npm run check:quick` instead of `npm run check`, so it leaves out the end-to-end tests, and removed the step that uploaded the Playwright report.

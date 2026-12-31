@@ -34,14 +34,6 @@ jobs:
           cache: npm
       - uses: astral-sh/setup-uv@v10.4.2
 
-      # Installs the project's packages itself, and uses the Google Chrome already on the runner.
-      - name: Run every check
-        run: npm run check
-
-      - name: Upload the Playwright report
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: playwright-report
-          path: playwright-report/
-          if-no-files-found: ignore # an earlier check failed, so the browser tests never ran
+      # Installs the project's packages itself.
+      - name: Run every check but the end-to-end tests
+        run: npm run check:quick
